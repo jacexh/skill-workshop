@@ -64,7 +64,7 @@ Use all ten steps in causal order during discovery. Advance through explicit int
 5. **Roles and external authorities**: identify who may decide or initiate the intent in business terms; record each accepted permission as a Business Rule that names the Role.
 6. **Constraints and required next intents**: expose authoritative facts, rules, and any occurrence that requires or enables another business action; clarify whether the occurrence stands as a successful business fact independently of that action. A required next intent follows without a new human decision; an action the occurrence only enables stays a Command that a Role chooses. Stress each required next intent with the [policy probes](#policy-probes) and keep the resulting Policy candidates on the board; step 10 assigns each one to its deciding context.
 7. **Problems and ambiguity**: make contradictions, assumptions, missing facts, and material Hotspots explicit.
-8. **Aggregates and core business objects**: cluster identity and immediate consistency around candidate Aggregate Roots. Stress each candidate with the [aggregate probes](#aggregate-probes), then compare the no-split candidate with the strongest split, merge, or deletion under the same probe answers before recommending one.
+8. **Aggregates and core business objects**: derive candidate Aggregate Roots from the Commands with the [aggregate probes](#aggregate-probes), and show each candidate's lifecycle on the board as its business states and the Commands that move it. Start each candidate as its own small Root that references other Roots by identity, and widen a boundary only for a true invariant. Compare the no-split candidate with the strongest split, merge, or deletion under the same probe answers before recommending one.
 9. **Bounded Contexts**: separate language, authority, policy, lifecycle, and model purpose where they diverge. Start from the timeline segments and swimlanes, stress each candidate with the [boundary probes](#boundary-probes), and keep a context only when at least one probe separates it from its neighbours.
 10. **Context collaboration**: identify semantic dependencies, named published contracts, translation, and downstream reliance. Use a published synchronous command/query when the caller needs an immediate authoritative answer, a producer-owned Published Fact Contract when another context relies on what occurred, and a receiver-owned Asynchronous Intent Contract when one context asks another authority to act later. Record each downstream reaction as a Policy of the downstream context: the consumer of a Published Fact Contract, or the sender that decides to use an Asynchronous Intent Contract. Record each dependency once as `Upstream -> Downstream` in the [Context Map shape](../../templates/artifact-layout.md#context-map-writing); the upstream owns the named meaning, and the accepted map remains acyclic. When two contexts depend on each other, break the cycle by naming one authority for the shared meaning, replacing the reverse call with a Published Fact Contract, or splitting the shared concern into its own context.
 
@@ -91,10 +91,10 @@ A probe is a question whose every answer maps to a modeling action. Ask it in th
 
 | Probe | Ask | Answer -> action |
 |---|---|---|
-| Command-time invariant | At the moment `<command>` is accepted, what must be true or it is rejected? | The facts it names belong inside one consistency boundary. |
-| Concurrent change | Two `<Roles>` change `<object A>` and `<object B>` at the same time; must one of them fail? | Must fail: one Aggregate. Both may succeed: separate Aggregates. |
-| Now or later | Is `<rule>` enforced when the command is accepted, or corrected afterwards? | Now: one Aggregate. Later: separate Aggregates plus a required next intent. |
-| Deletion | If `<candidate>` merges into `<Root>`, which decision becomes unclear? | A named decision: keep the candidate. None: merge it. |
+| Decision | When `<command>` is accepted or rejected, which Business Rule decides, and which state does it read and change? | The concept with its own identity and lifecycle that owns that state handles the command as a candidate Root; state of another Root that the decision only reads stays an identity reference. |
+| True invariant | `<rule>` spans `<A>` and `<B>`; must it hold every time either changes, or may the business notice and correct a violation afterwards? | Every time: one consistency boundary. Afterwards: separate Roots; step 6 decides whether the correction is a Policy or a Command a Role chooses. |
+| Lifecycle dependency | `<B>` is created within `<A>` or ends when `<A>` ends; which true invariant needs them in one boundary? | A named true invariant: one boundary. None: `<B>` references `<A>` by identity, and a Policy ends `<B>` after `<A>` ends. |
+| Contention | A true invariant widens `<Root>` over `<state>`; how often do independent Roles change that state at once, and how far does it grow? | Rarely and bounded: keep the boundary. Often or unbounded: ask whether the business accepts correcting the invariant afterwards; if so, apply the True invariant probe's Afterwards action. |
 
 ### Policy probes
 
@@ -127,7 +127,7 @@ An answer that changes a business right, obligation, value, authority, decision,
 
 ## Confirmation and writing
 
-The integrated proposal is ready when the assumption sweep is complete; every Bounded Context passed at least one boundary probe; every Aggregate Root passed the command-time invariant probe and states its consistency boundary; the no-split alternative was compared for each Root; every required next intent is a Policy, a Process Aggregate Root, or part of one consistency boundary; each dependency is recorded once and the map is acyclic; and every remaining Hotspot is non-blocking. Until then, the next probe or missing fact is the current question.
+The integrated proposal is ready when the assumption sweep is complete; every Bounded Context passed at least one boundary probe; every Aggregate Root owns the decision of at least one Command, showed its lifecycle on the board, and states the true invariants of its consistency boundary; the no-split alternative was compared for each Root; every required next intent is a Policy, a Process Aggregate Root, or part of one consistency boundary; each dependency is recorded once and the map is acyclic; and every remaining Hotspot is non-blocking. Until then, the next probe or missing fact is the current question.
 
 Present one compact integrated proposal:
 
