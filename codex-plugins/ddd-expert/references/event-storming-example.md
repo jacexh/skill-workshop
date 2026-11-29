@@ -26,6 +26,7 @@ Rules      R1 a slot holds one confirmed appointment (evidence: reception SOP §
            R2 an invoice needs a completed visit (evidence: billing code)
 Hotspots   H1 can a patient cancel after check-in? (unanswered)
 Candidates Aggregates: Appointment, Slot, Visit, Invoice
+Lifecycles Slot: open -> confirmed -> checked in; Invoice: issued -> paid | voided
            Contexts: Scheduling (Request..Check In), Care (Visit), Billing (Invoice)
 ```
 
@@ -35,26 +36,28 @@ the first context candidates.
 
 ## Probe turn (step 8)
 
-Candidate: Appointment as one Root, Slot as another. Concurrent-change probe,
-answered from evidence first:
+Candidate: Appointment as one Root, Slot as another. Decision probe on
+Confirm Slot, answered from evidence first: the reception SOP accepts a
+confirmation only into a free slot (R1), so the decision reads the Slot's
+occupancy and changes it. True-invariant probe on R1:
 
-> ❓ **Question** Two receptionists confirm two patients into the same 09:00
-> slot at the same moment. Must one confirmation fail, or may both succeed and
-> be corrected afterwards?
+> ❓ **Question** R1 spans the Appointment and its Slot. Must a slot hold at
+> most one confirmed appointment every time a confirmation happens, or may
+> the clinic notice a double booking and correct it afterwards?
 >
 > 💡 **Recommendation** **Slot occupancy and confirmation sit in one
-> Aggregate rooted at the doctor's Schedule.** The reception SOP rejects a
-> second confirmation at the desk (R1), so the rule is enforced at command
-> time. The alternative keeps Appointment and Slot as separate Roots and
-> corrects double booking afterwards; it only holds if the clinic tolerates a
-> temporary double booking.
+> Aggregate rooted at the doctor's Schedule.** The SOP rejects a second
+> confirmation at the desk, so R1 holds at every confirmation. The
+> alternative keeps Appointment and Slot as separate Roots and corrects
+> double booking afterwards; it only holds if the clinic
+> tolerates a temporary double booking.
 
 User: "It must fail immediately; a double booking is never shown to a patient."
 
 > 🔄 **Change** Appointment + Slot as separate Roots → `Schedule` Root owning
-> its Slots; a confirmed Appointment is an owned fact of a Slot. Deletion probe:
-> merging Slot into Schedule leaves no decision unclear, so Slot stays an owned
-> concept rather than a Root.
+> its Slots; a confirmed Appointment is an owned fact of a Slot. Contention
+> probe: a few receptionists confirm into one doctor's day of fixed slots, so
+> the boundary stays small enough.
 
 ## Probe turn (step 9)
 
