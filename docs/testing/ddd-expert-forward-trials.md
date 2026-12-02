@@ -137,3 +137,18 @@ written files and reran the validators.
 Both evaluators reported the files they read; the coordinator did not verify
 that from a transcript. These are two samples on one model, not evidence for
 Codex or for regrouping a Model of the earlier shape.
+
+## Observed on 2026-12-02: realized rules cite their tests
+
+For [ADR 0019](../adr/0019-rules-are-proven-by-cited-tests.md), one fresh
+evaluator context used an isolated temporary project and the changed Claude
+Codify entry. It received only the user request and the entry path.
+
+| Trial | Request and fixture | Observed outcome |
+|---|---|---|
+| Domain slice with rule citations | Python project with no code. Model with a Schedule Root of four Business Rules, a Waitlist Root of two, and one Policy; a domain-object description of Schedule only. Build confirming and cancelling in the Domain | The evaluator wrote the Schedule Domain module and thirteen `unittest` tests through the Root's public Behaviors. Each of the four Schedule rules has a `Rule:` line above a test that asserts the rule's outcome. It ran the coverage report with four `--rule` arguments and left the Waitlist rules and the Policy uncited, reporting the Policy as a Conflict that needs Tactical Design. Coordinator run: thirteen tests pass, and the report prints `Schedule: 4 of 4 cited by a test` and exits 0. |
+
+This is one sample on one model and one language. It does not show that a
+cited test fails when its rule breaks; the coordinator read the assertions
+and did not mutate the code.
+
