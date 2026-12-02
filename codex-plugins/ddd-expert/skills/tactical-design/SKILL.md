@@ -21,7 +21,7 @@ confirmed Aggregate Root and Business Rules
 
 ## Entry boundary
 
-Read the affected `context-map.md`, `model.md`, relevant project decisions, and existing `domain-objects.md`. For the current Root, treat the context purpose, Root definition and consistency boundary, Business Rules, Policies, and the Published Fact Contracts this context owns in `context-map.md` as business authority. Start with the Root and affected slice identified by the request; ask only when that choice is materially ambiguous.
+Read the affected `context-map.md`, `model.md`, relevant project decisions, and existing `domain-objects.md`. For the current Root, treat the context purpose, Root definition and consistency boundary, the Business Rules in its `model.md` subsection, Policies, and the Published Fact Contracts this context owns in `context-map.md` as business authority. Start with the Root and affected slice identified by the request; ask only when that choice is materially ambiguous.
 
 If tactical refinement exposes a needed correction to business meaning, a Bounded Context boundary, Aggregate Root identity, or a strategic Business Rule, make it as a [correction](../../references/workflow.md#progressive-refinement) in the current conversation and carry the accepted change into the Root-level artifact review, so the tactical model rests on no known contradiction.
 
@@ -147,7 +147,7 @@ For a Domain Service, present its complete template description with any affecte
 For a newly designed Root, show its integrated compact slice when its composition is complete. Before confirming any newly designed slice, verify that:
 
 - every pressure is traceable to its Business Rules, Policies, or owned Published Fact Contract and assigned to one Behavior; each Behavior cites its Business Rules, and each Consumed by line cites its Policy;
-- every accepted decision rule is a Business Rule in `model.md`;
+- every accepted decision rule is a Business Rule in `model.md`, in the subsection of the Root that decides it, and every Business Rule of this Root is cited by a Behavior;
 - every Root and retained Entity states its identity, and its uniqueness scope where the business limits it;
 - every external-authority need is classified as Supplied Fact or Domain-owned Port, and every Supplied Fact names its owning authority; a need whose timing only the Architecture Design entries reveal takes the Supplied Fact default and is handed on as an open decision;
 - every material behavior owner, target, and Lifecycle State transition is resolved;
@@ -161,7 +161,7 @@ Complete when every material decision that would change composition or ownership
 For an already-confirmed Root, check the supplied description against the template
 and accepted authority. Resolve only material gaps that prevent a faithful write.
 
-Use the workflow contract's confirmation rule for the integrated Root. Before any object write, read the [artifact layout and write checks](../../templates/artifact-layout.md). Write or replace accepted descriptions while preserving unrelated content. At completion of a Root or Domain Service slice, revisit the affected `ddd-expert` current artifacts and relevant project decisions as a whole, updating only accepted content changed by the completed design. Run the write checks for changed artifacts, then continue with the next affected slice within the requested scope. `domain-objects.md` contains only current accepted descriptions in the template's layout. Pressure sets, probe answers, comparison tables, and rejected alternatives remain conversational working state.
+Use the workflow contract's confirmation rule for the integrated Root. Before any object write, read the [artifact layout and write checks](../../templates/artifact-layout.md). Write or replace accepted descriptions while preserving unrelated content. At completion of a Root or Domain Service slice, revisit the affected `ddd-expert` current artifacts and relevant project decisions as a whole, updating only accepted content changed by the completed design. Run the write checks for changed artifacts, with `--root` for a completed Root, then continue with the next affected slice within the requested scope. `domain-objects.md` contains only current accepted descriptions in the template's layout. Pressure sets, probe answers, comparison tables, and rejected alternatives remain conversational working state.
 
 ## Completion
 

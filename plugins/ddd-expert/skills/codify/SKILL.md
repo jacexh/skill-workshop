@@ -11,7 +11,7 @@ Read the [workflow contract](../../references/workflow.md) for scope, existing a
 
 ## Contract
 
-Read the user's current scope, any delivery constraints confirmed by the EventStorming assumption sweep, open decisions handed on by earlier steps, affected `model.md` and `domain-objects.md`, the affected `architecture.md` when it exists, relevant project decisions and instructions, and the implementation and tests. Read `context-map.md` when cross-context meaning is affected.
+Read the user's current scope, the Delivery Constraints in `model.md` and any that the spec or the conversation holds for this change, open decisions handed on by earlier steps, affected `model.md` and `domain-objects.md`, the affected `architecture.md` when it exists, relevant project decisions and instructions, and the implementation and tests. Read `context-map.md` when cross-context meaning is affected.
 
 `context-map.md`, `model.md`, and `domain-objects.md` define accepted business meaning, Aggregate boundaries, Policies, and Domain-object state and behavior ownership; they are semantic constraints. `architecture.md`, when it exists, is the context's **closed contract catalog**: its Query Repositories, Application Ports, Inbound Sources, tasks, and mechanisms. Software structure that none of them records is implementation latitude, not a missing modeling step.
 

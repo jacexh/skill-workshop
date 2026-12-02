@@ -120,3 +120,20 @@ bodies against the pre-PR files. The 12-script release suite, four changed skill
 frontmatters, and diff checks passed. The `f6d4061` recording trials above were
 not rerun after this restoration; they are evidence for that tested revision,
 not proof of final-layout interview quality or automatic skill selection.
+
+## Observed on 2026-12-02: Model entries have owners
+
+For [ADR 0018](../adr/0018-model-entries-have-owners.md), two fresh evaluator
+contexts used isolated temporary projects and the changed Claude skill
+entries. Each received only the user request, the entry path, and the raw
+fixture; expected outcomes were excluded. The coordinator inspected the
+written files and reran the validators.
+
+| Trial | Request and fixture | Observed outcome |
+|---|---|---|
+| Recording with mixed statements | Empty project. One spoken paragraph confirms a Scheduling context with Schedule and Waitlist, six decisions and invariants, one reaction with its failure outcome, two reads, a 300 ms confirmation promise, "Billing is someone else's problem", and "it runs on Kubernetes with MySQL"; record only | `model.md` holds four rules under `### Schedule` and two under `### Waitlist`, one Policy, two Read Needs, and one Delivery Constraint. The Billing statement is in Purpose. The Kubernetes and MySQL statement is in no artifact and is reported as a project decision. Coordinator run: `valid Model: 6 Business Rules, 1 Policies, no domain-objects.md to cross-check; Context Map names match`, with no note. |
+| Catalog from Model inputs | Project with a Context Map, a Scheduling Model in the new shape with two Read Needs and two Delivery Constraints, and its domain objects; derive and write the catalog with confirmation delegated | One Query Repository whose Read needs cell cites both Read Needs by name. One mechanism cites `Morning booking burst`. The evaluator left `Confirmation latency` without a mechanism and reported the reason. Coordinator run: `note: Delivery Constraint "Confirmation latency" is cited by no catalog row`, then a valid Architecture with a current view. No other artifact changed. |
+
+Both evaluators reported the files they read; the coordinator did not verify
+that from a transcript. These are two samples on one model, not evidence for
+Codex or for regrouping a Model of the earlier shape.

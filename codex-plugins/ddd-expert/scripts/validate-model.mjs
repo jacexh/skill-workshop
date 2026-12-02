@@ -3,13 +3,20 @@
 import fs from "node:fs";
 import path from "node:path";
 
+const usage = "usage: validate-model.mjs <model.md> [--root <Aggregate Root>]";
 const arguments_ = process.argv.slice(2);
-if (arguments_.length !== 1 || arguments_[0].startsWith("--")) {
-  console.error("usage: validate-model.mjs <model.md>");
-  process.exit(2);
+// --root names the Aggregate Root whose description a write completed: every Business Rule
+// of that Root must then be cited by a Behavior.
+let completedRoot = null;
+const positional = [];
+for (let index = 0; index < arguments_.length; index += 1) {
+  if (arguments_[index] === "--root" && arguments_[index + 1]) completedRoot = arguments_[++index].trim();
+  else if (arguments_[index].startsWith("--")) { console.error(usage); process.exit(2); }
+  else positional.push(arguments_[index]);
 }
+if (positional.length !== 1) { console.error(usage); process.exit(2); }
 
-const file = arguments_[0];
+const file = positional[0];
 let source;
 try {
   source = fs.readFileSync(file, "utf8");
@@ -60,6 +67,46 @@ function entryNames(lines, heading, label) {
 const modelLines = linesOf(source);
 const rules = entryNames(modelLines, "## Business Rules", "Business Rule");
 const policies = entryNames(modelLines, "## Policies", "Policy");
+entryNames(modelLines, "## Read Needs", "Read Need");
+entryNames(modelLines, "## Delivery Constraints", "Delivery Constraint");
+
+// Owners: each Business Rule sits in the `### <Aggregate Root>` subsection of the Root that
+// decides it. A Model with no such subsection has the earlier flat shape.
+const roots = new Set();
+const ruleOwner = new Map();
+const subsections = [];
+{
+  let section = null;
+  let owner = null;
+  for (const line of modelLines) {
+    if (/^##\s/.test(line)) { section = line.trim(); owner = null; continue; }
+    if (section === "## Aggregate Roots") {
+      const trimmed = line.trim();
+      if (!trimmed.startsWith("|") || !trimmed.endsWith("|")) continue;
+      const name = plain(trimmed.slice(1, -1).split("|")[0]);
+      if (name !== "" && name !== "Aggregate Root" && !/^:?-{3,}/.test(name)) roots.add(name);
+    }
+    if (section !== "## Business Rules") continue;
+    const heading = line.match(/^###\s+(.+)$/);
+    if (heading) { owner = plain(heading[1]); subsections.push(owner); continue; }
+    const entry = line.match(/^-\s+\*\*(.+?)\*\*/);
+    if (entry) ruleOwner.set(plain(entry[1]).replace(/:$/, "").trim(), owner);
+  }
+}
+const grouped = subsections.some((name) => roots.has(name));
+if (grouped) {
+  for (const name of new Set(subsections)) {
+    if (!roots.has(name)) errors.push(`Business Rules subsection "${name}" names no Aggregate Root of the Model`);
+  }
+  for (const [name, owner] of ruleOwner) {
+    if (owner === null) errors.push(`Business Rule "${name}" sits outside an Aggregate Root subsection`);
+  }
+} else if (rules.size > 0) {
+  notes.push("Business Rules are not grouped by Aggregate Root");
+}
+if (completedRoot !== null && !(grouped && roots.has(completedRoot))) {
+  errors.push(`--root "${completedRoot}" needs a Business Rules subsection of that Aggregate Root`);
+}
 
 // Domain objects: each object's Lifecycle States, Behaviors, and Domain Events.
 const objects = [];
@@ -113,26 +160,57 @@ const objectByName = new Map(objects.map((object) => [object.name.replace(/\s+/g
 
 // Each `Rules:` citation names a Business Rule, or the Policy a reaction realizes, of this Model.
 const citedRules = new Set();
+const citingSections = new Map();
 for (const object of objects) {
   for (const behavior of object.behaviors) {
     const citation = behavior.text.match(/\bRules?:\s*(.*)$/);
     if (!citation) continue;
     for (const name of quoted(citation[1])) {
       citedRules.add(name);
+      if (!citingSections.has(name)) citingSections.set(name, new Set());
+      citingSections.get(name).add(object.section);
       if (!rules.has(name) && !policies.has(name)) {
         errors.push(`${object.name} Behavior "${behavior.name}" cites "${name}", which is not a Business Rule or Policy in the Model`);
       }
     }
   }
 }
+function listed(names) {
+  const shown = names.slice(0, 20).map((name) => `"${name}"`).join(", ");
+  return shown + (names.length > 20 ? `, and ${names.length - 20} more` : "");
+}
 if (hasDomainObjects && rules.size > 0) {
   const uncited = [...rules].filter((name) => !citedRules.has(name));
   if (citedRules.size === 0) notes.push("no Behavior cites a Business Rule");
-  else if (uncited.length > 0) {
-    const shown = uncited.slice(0, 20).map((name) => `"${name}"`).join(", ");
-    const more = uncited.length > 20 ? `, and ${uncited.length - 20} more` : "";
-    notes.push(`${uncited.length} of ${rules.size} Business Rules are cited by no Behavior: ${shown}${more}`);
+  else if (!grouped && uncited.length > 0) {
+    notes.push(`${uncited.length} of ${rules.size} Business Rules are cited by no Behavior: ${listed(uncited)}`);
   }
+}
+// A Root with a description realizes each of its rules in a Behavior. The gap is a note while
+// Tactical Design may still follow, and an error for the Root that --root names as complete.
+if (grouped && hasDomainObjects) {
+  const described = new Set(objects.map((object) => object.name));
+  if (completedRoot !== null && roots.has(completedRoot) && !described.has(completedRoot)) {
+    errors.push(`--root "${completedRoot}" has no description in domain-objects.md`);
+  }
+  for (const root of roots) {
+    if (!described.has(root)) continue;
+    const owned = [...ruleOwner].filter(([, owner]) => owner === root).map(([name]) => name);
+    const uncited = owned.filter((name) => !citedRules.has(name));
+    if (root === completedRoot) {
+      for (const name of uncited) errors.push(`Business Rule "${name}" of ${root} is cited by no Behavior`);
+    } else if (uncited.length > 0 && citedRules.size > 0) {
+      notes.push(`${uncited.length} of ${owned.length} Business Rules of ${root} are cited by no Behavior: ${listed(uncited)}`);
+    }
+    for (const name of owned) {
+      const sections = citingSections.get(name);
+      if (sections && !sections.has(root) && !sections.has("Domain Services")) {
+        notes.push(`Business Rule "${name}" of ${root} is cited only by Behaviors of another Aggregate`);
+      }
+    }
+  }
+} else if (completedRoot !== null && grouped) {
+  errors.push(`--root "${completedRoot}" has no description in domain-objects.md`);
 }
 
 // Each Domain Event names its recording Behaviors in its own Aggregate, the Policies that

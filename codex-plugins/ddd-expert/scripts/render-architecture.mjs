@@ -123,13 +123,15 @@ export function parseDomainObjects(source) {
   return owners;
 }
 
-// model.md: the context name, its Aggregate Roots, and its Policies.
+// model.md: the context name, its Aggregate Roots, its Policies, and the Read Needs and
+// Delivery Constraints that catalog rows cite.
 export function parseModel(source) {
   const all = lines(source);
   const title = all.find((line) => /^#\s/.test(line));
   const name = title ? plain(title.replace(/^#\s+/, "").replace(/\s+Model$/, "")) : null;
   const roots = [];
   const policies = [];
+  const inputs = [];
   let section = null;
   for (const line of all) {
     if (/^##\s/.test(line)) { section = line.replace(/^##\s+/, "").trim(); continue; }
@@ -141,8 +143,12 @@ export function parseModel(source) {
       const policy = line.match(/^-\s+\*\*(.+?):\*\*/);
       if (policy) policies.push(policy[1].trim());
     }
+    if (section === "Read Needs" || section === "Delivery Constraints") {
+      const input = line.match(/^-\s+\*\*(.+?):\*\*/);
+      if (input) inputs.push({ kind: section.replace(/s$/, ""), name: input[1].trim() });
+    }
   }
-  return { name, roots, policies };
+  return { name, roots, policies, inputs };
 }
 
 // context-map.md: the contexts whose messages this context subscribes to, the asynchronous

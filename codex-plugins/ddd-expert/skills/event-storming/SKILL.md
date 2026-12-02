@@ -72,7 +72,7 @@ Workshop Events stay in the conversation as analytical evidence. A proposed prod
 
 Derive strategic boundaries from business language, authority, policy, lifecycle, and model purpose. Admit a concern only when it changes a business right, obligation, value, authority, decision, outcome, or required next action. Treat implementation observations as evidence about that business meaning; later design owns the realization.
 
-Derive Business Rules precise enough for a concrete scenario to contradict and for Tactical Design to derive essential business pressures. When drafting or revising them, apply the [business rule writing guidance](../../templates/artifact-layout.md#business-rule-writing), and to Policies the [policy writing guidance](../../templates/artifact-layout.md#policy-writing).
+Derive Business Rules precise enough for a concrete scenario to contradict and for Tactical Design to derive essential business pressures. When drafting or revising them, apply the [business rule writing guidance](../../templates/artifact-layout.md#business-rule-writing), and to Policies the [policy writing guidance](../../templates/artifact-layout.md#policy-writing). Give each Business Rule the Aggregate Root that decides or protects it, under [Model writing](../../templates/artifact-layout.md#model-writing). A statement that no Root decides is another kind of statement, or it shows a missing Root; resolve which before the integrated proposal.
 
 ## Probes
 
@@ -110,7 +110,7 @@ A probe is a question whose every answer maps to a modeling action. Ask it in th
 Persist only accepted current knowledge:
 
 - `docs/ddd-expert/context-map.md` owns the Bounded Context inventory and semantic dependencies.
-- `docs/ddd-expert/context/<context-slug>/model.md` owns one context's purpose, essential language, Aggregate Roots, Business Rules, and Policies.
+- `docs/ddd-expert/context/<context-slug>/model.md` owns one context's purpose, essential language, Aggregate Roots, the Business Rules of each Root, Policies, Read Needs, and Delivery Constraints.
 
 `model.md` remains strategic. Tactical Design records object definition, Facts, Lifecycle State, behavior, Domain-owned Ports where present, and actual Domain Events in `domain-objects.md`; conversational working state remains transient.
 
@@ -123,21 +123,21 @@ Before the integrated proposal, revisit every assumption stated on the board, pl
 - volume, latency, availability, audit, retention, or compliance expectations;
 - existing data, published APIs, or clients that must keep working.
 
-An answer that changes a business right, obligation, value, authority, decision, outcome, or required next action becomes a Business Rule or reopens the affected step. Every other answer is a **delivery constraint**: record it in the project's spec or issue when one exists, otherwise carry it in the conversation as Architecture Design and Codify input. The sweep is complete when every board assumption and touched delivery dimension has become a Business Rule, a delivery constraint, or a non-blocking Hotspot handed on as an [open decision](../../references/workflow.md#progressive-refinement).
+An answer that changes a business right, obligation, value, authority, decision, outcome, or required next action becomes a Business Rule or reopens the affected step. Every other answer is a Read Need or a **delivery constraint**. One that holds for as long as the model holds enters the integrated proposal and `model.md`, under [Model writing](../../templates/artifact-layout.md#model-writing). One that only this change has, such as an acceptance scenario, goes in the project's spec or issue when one exists, otherwise in the conversation as Architecture Design and Codify input. The sweep is complete when every board assumption and touched delivery dimension has become a Business Rule, a Read Need, a delivery constraint, or a non-blocking Hotspot handed on as an [open decision](../../references/workflow.md#progressive-refinement).
 
 ## Confirmation and writing
 
-The integrated proposal is ready when the assumption sweep is complete; every Bounded Context passed at least one boundary probe; every Aggregate Root owns the decision of at least one Command, showed its lifecycle on the board, and states the true invariants of its consistency boundary; the no-split alternative was compared for each Root; every required next intent is a Policy, a Process Aggregate Root, or part of one consistency boundary; each dependency is recorded once and the map is acyclic; and every remaining Hotspot is non-blocking. Until then, the next probe or missing fact is the current question.
+The integrated proposal is ready when the assumption sweep is complete; every Bounded Context passed at least one boundary probe; every Aggregate Root owns the decision of at least one Command, showed its lifecycle on the board, and states the true invariants of its consistency boundary; every Business Rule names the Root that decides it; the no-split alternative was compared for each Root; every required next intent is a Policy, a Process Aggregate Root, or part of one consistency boundary; each dependency is recorded once and the map is acyclic; and every remaining Hotspot is non-blocking. Until then, the next probe or missing fact is the current question.
 
 Present one compact integrated proposal:
 
 - scope and exclusions;
 - Bounded Contexts, their purpose, and the probe that separates each;
 - Aggregate Roots and their consistency boundary;
-- Business Rules;
+- Business Rules, under the Root that decides each;
 - Policies and their deciding context;
 - semantic dependencies and named contracts;
-- delivery constraints from the assumption sweep;
+- Read Needs and delivery constraints from the assumption sweep;
 - open decisions, each with its default and the step that settles it.
 
 Reuse an already-confirmed integrated proposal. Otherwise obtain its confirmation under the workflow contract before writing.
