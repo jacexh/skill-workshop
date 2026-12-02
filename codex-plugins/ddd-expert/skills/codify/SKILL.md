@@ -11,7 +11,7 @@ Read the [workflow contract](../../references/workflow.md) for scope, existing a
 
 ## Contract
 
-Read the user's current scope, any delivery constraints confirmed by the EventStorming assumption sweep, open decisions handed on by earlier steps, affected `model.md` and `domain-objects.md`, the affected `architecture.md` when it exists, relevant project decisions and instructions, and the implementation and tests. Read `context-map.md` when cross-context meaning is affected.
+Read the user's current scope, the Delivery Constraints in `model.md` and any that the spec or the conversation holds for this change, open decisions handed on by earlier steps, affected `model.md` and `domain-objects.md`, the affected `architecture.md` when it exists, relevant project decisions and instructions, and the implementation and tests. Read `context-map.md` when cross-context meaning is affected.
 
 `context-map.md`, `model.md`, and `domain-objects.md` define accepted business meaning, Aggregate boundaries, Policies, and Domain-object state and behavior ownership; they are semantic constraints. `architecture.md`, when it exists, is the context's **closed contract catalog**: its Query Repositories, Application Ports, Inbound Sources, tasks, and mechanisms. Software structure that none of them records is implementation latitude, not a missing modeling step.
 
@@ -39,11 +39,21 @@ Use the active-language router to load the smallest complete House Style leaf se
 
 ## Verify
 
+Prove each Business Rule and Policy that this slice realizes or changes with a test at the level of the object that decides it. A Business Rule takes a Domain test through the public Behavior of its Root or Domain Service, with a substitute only for a Domain-owned Port. A Policy takes a test from its trigger to its reaction and its failure outcome; use real infrastructure only when the failure outcome must survive a process stop. Assert what a caller can observe, so the test fails when the rule breaks. Mark the test with a comment line `Rule: <name>[, <name>]` or `Policy: <name>`. One test may prove several rules, and an existing test that proves a rule needs only the line.
+
+Run the [rule coverage report](../../scripts/rule-coverage.mjs) on the context's code, with one `--rule` for each of those rules and Policies. It fails for each one that no test cites:
+
+```sh
+node "<plugin-root>/scripts/rule-coverage.mjs" "<project-root>/docs/ddd-expert/context/<context-slug>/model.md" --tests "<context code path>" --rule "<Rule name>"
+```
+
+Rules that the slice leaves unchanged need no new test; the report lists them without failing.
+
 Run repository tests and checks proportionate to the changed behavior and risk. Inspect the final diff and verification evidence to confirm the accepted Domain model is coherently realized across the affected code, obsolete parallel responsibility is gone, and no unintended files are included.
 
 ## Completion
 
-End with the implemented behavior, changed files, verification results, stated assumptions, including each open decision realized under its default, Domain concepts introduced beyond the accepted artifacts, mechanisms added beyond `architecture.md`, and residual risk. Completion requires the accepted Domain model and any contract catalog to be faithfully realized, with the requested behavior, every delivery constraint, relevant House Style, and verification agreeing in the final code.
+End with the implemented behavior, changed files, verification results with the rule coverage report, stated assumptions, including each open decision realized under its default, Domain concepts introduced beyond the accepted artifacts, mechanisms added beyond `architecture.md`, and residual risk. Completion requires the accepted Domain model and any contract catalog to be faithfully realized, with the requested behavior, every delivery constraint, relevant House Style, and verification agreeing in the final code.
 
 ## References
 

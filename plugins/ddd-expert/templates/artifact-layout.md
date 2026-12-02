@@ -16,7 +16,7 @@ docs/ddd-expert/
 ## Ownership
 
 - `context-map.md` owns the Bounded Context inventory and semantic dependencies, naming each contract. See [Context Map writing](#context-map-writing).
-- `model.md` owns one context's purpose, essential language, Aggregate Roots, every Business Rule of the context, and the Policies the context decides.
+- `model.md` owns one context's purpose, essential language, Aggregate Roots, the Business Rules that each Root decides, the Policies the context decides, and its Read Needs and Delivery Constraints. See [Model writing](#model-writing).
 - `domain-objects.md` owns confirmed current Root, Entity, and Domain Service descriptions in the [domain-object template](domain-objects.md): Roots and their Entities are grouped by Aggregate, and Domain Services have a separate context-level section. A Behavior cites its governing Business Rules by name.
 - `architecture.md` owns one context's closed contract catalog in the [architecture template](architecture.md): its Query Repositories, Application Ports, Inbound Sources, tasks, and technical mechanisms on seams. See [Architecture writing](#architecture-writing).
 - `architecture.html` is the generated view of the whole context for people. It owns no content.
@@ -67,6 +67,34 @@ A map written before these rules fails the validator. Slim it in the same
 write. A detail that has no home in a `model.md` or contract source becomes a
 proposed Business Rule of its owning context and needs confirmation before it
 leaves the map.
+
+## Model writing
+
+Every entry in `model.md` has one owner, and its section is that owner.
+
+| Statement | Home |
+|---|---|
+| What the context owns, or leaves to another authority | Purpose; a dependency on another context belongs in the Context Map |
+| A decision, permission, transition, outcome, or invariant of an Aggregate Root | Business Rules, in the `### <Aggregate Root>` subsection of the Root that decides or protects it |
+| A reaction that follows a fact later | Policies |
+| A read or a report: who reads which modeled facts, with the scope, order, or counting rule that the business sets | Read Needs |
+| A standing expectation on volume, latency, availability, audit, retention, compliance, or compatibility | Delivery Constraints |
+
+A statement that no Root decides is not a Business Rule. It is one of the
+other statements, a realization fact for the project's decision mechanism, or
+evidence of a missing Root. A decision across Roots that no Root owns stays
+with the Root whose Command it decides; Tactical Design may give its Behavior
+to a Domain Service.
+
+Read Needs and Delivery Constraints are the inputs of Architecture Design,
+whose rows cite them by name. Each holds for as long as the model holds. An
+acceptance scenario, or a constraint that only one change has, stays in the
+spec or issue.
+
+A Model whose Business Rules have no Aggregate Root subsection has the earlier
+shape, and the validator notes it. EventStorming regroups such a Model as a
+recording of the whole context. A move into a Root subsection keeps accepted
+meaning. A move out of Business Rules, or a removal, needs confirmation.
 
 ## Business rule writing
 
@@ -136,10 +164,10 @@ decision.
 | Tasks | object that a task advances | one per object | a different worker or a different retry semantics |
 | Mechanisms | technical mechanism on one seam | one per delivery constraint or Policy failure outcome | — |
 
-- **Read needs** come from Business Rules in `model.md`, query contracts that
-  `context-map.md` says this context supplies, and delivery constraints. Name
-  each read need with the modeled facts it returns. A read need that needs a
-  fact that `model.md` or `domain-objects.md` does not hold is a correction to
+- **Read needs** come from Read Needs in `model.md` and query contracts that
+  `context-map.md` says this context supplies. A Read needs cell cites each
+  Read Need by name. Name each read need with the modeled facts it returns.
+  A read need that needs a fact that `model.md` or `domain-objects.md` does not hold is a correction to
   that artifact, not a new query concept. Query and presentation code assemble
   views from modeled facts.
 - A **Query Repository** reads only data that this context writes. A read of
@@ -157,12 +185,13 @@ decision.
   synchronous APIs, a Root's Repository, a Domain-owned Port, a cataloged Query
   Repository, Application Port, Inbound Source, or task, or `<Context>
   subscriber` for the subscriber of a context that the Context Map says this
-  context reacts to. It serves a delivery constraint
-  or a Policy failure outcome, stated in full. A mechanism that only realizes a
+  context reacts to. It serves a Delivery Constraint of `model.md`, cited by
+  name, or a Policy failure outcome or a delivery constraint that the Model
+  does not hold, stated in full. A mechanism that only realizes a
   command-time Business Rule is Codify's realization of that rule and is not
   listed.
-- Every **Reason** names its accepted source: a read need, a Context Map
-  contract, a delivery constraint, a Policy, or a project decision. Existing
+- Every **Reason** names its accepted source: a Read Need, a Context Map
+  contract, a Delivery Constraint, a Policy, or a project decision. Existing
   code is evidence of the current state, never a Reason. Each cell states the
   current structure; issues, pull requests, and design history stay in the
   spec.
@@ -225,8 +254,14 @@ It cross-checks the sibling `domain-objects.md` and the Context Map:
 node "<plugin-root>/scripts/validate-model.mjs" "<project-root>/docs/ddd-expert/context/<context-slug>/model.md"
 ```
 
-An `invalid Model:` line is a failed validation: a citation or a Lifecycle
-State transition that resolves nowhere. A `note:` line names a gap that the
+When Tactical Design completes a Root, add `--root "<Aggregate Root>"`: the
+validator then fails for each Business Rule of that Root that no Behavior
+cites. Add `--transitions` to print each object's Lifecycle State transitions
+as one Behavior, From, To table.
+
+An `invalid Model:` line is a failed validation: a Business Rule without an
+owning Root, or a citation or a Lifecycle State transition that resolves
+nowhere. A `note:` line names a gap that the
 accepted model may intend. The check is complete when every note that names an
 entry this write changed is corrected or reported with the reason it stands.
 
@@ -236,7 +271,8 @@ of a context that has `architecture.md`, regenerate each affected view with the
 [view renderer](../scripts/render-architecture.mjs), then run the
 [Architecture validator](../scripts/validate-architecture.mjs). The validator
 checks the catalog shape, resolves each mechanism seam against the catalog and
-the sibling `domain-objects.md` and `context-map.md`, and fails when
+the sibling `domain-objects.md` and `context-map.md`, notes each Read Need or
+Delivery Constraint of `model.md` that no row cites, and fails when
 `architecture.html` differs from a fresh render:
 
 ```sh

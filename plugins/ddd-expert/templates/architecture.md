@@ -10,7 +10,7 @@ Omit a section with no rows, except Query Repositories and Application Ports, wh
 
 | Query Repository | Reads | Read needs | Store | Reason |
 |---|---|---|---|---|
-| <Concept>QueryRepository | <Concept> facts: <modeled facts it returns> | <Read need>; <read need> | <Storage technology> | <Why this concept needs its own read contract; a second one over the same concept names its different store or read model> |
+| <Concept>QueryRepository | <Concept> facts: <modeled facts it returns> | `<Read Need>`; `<Read Need>` | <Storage technology> | <Why this concept needs its own read contract; a second one over the same concept names its different store or read model> |
 
 ## Application Ports
 
@@ -34,4 +34,4 @@ Omit a section with no rows, except Query Repositories and Application Ports, wh
 
 | Mechanism | Seam | Serves |
 |---|---|---|
-| <Mechanism> | <Application, a Root's Repository, a Domain-owned Port, a cataloged contract, Inbound Source or task, or `<Context> subscriber`> | <The delivery constraint or Policy failure outcome, stated in full> |
+| <Mechanism> | <Application, a Root's Repository, a Domain-owned Port, a cataloged contract, Inbound Source or task, or `<Context> subscriber`> | <The `<Delivery Constraint>` by name, or the Policy failure outcome stated in full> |

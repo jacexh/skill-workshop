@@ -76,6 +76,12 @@ catalog.Mechanisms.forEach((mechanism, index) => {
   }
 });
 
+// A Read Need or Delivery Constraint of the Model that no row cites may need no contract.
+const cited = new Set([...source.matchAll(/`([^`]+)`/g)].map((match) => match[1].trim()));
+for (const input of model ? model.inputs : []) {
+  if (!cited.has(input.name)) console.log(`note: ${input.kind} "${input.name}" is cited by no catalog row`);
+}
+
 let view = "draft checked against " + (artifactsDir || "its directory") + "; view not compared";
 if (!artifactsDir) {
   const viewPath = path.join(path.dirname(file), "architecture.html");

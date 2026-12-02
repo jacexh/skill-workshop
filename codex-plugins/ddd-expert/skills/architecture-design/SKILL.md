@@ -25,7 +25,7 @@ Work on one Bounded Context at a time. Read:
 - `context-map.md`;
 - the context's `model.md`, and its `domain-objects.md` when it exists;
 - any existing `architecture.md`;
-- confirmed delivery constraints and relevant project decisions;
+- relevant project decisions, and delivery constraints that the spec or the conversation holds for this change;
 - open decisions handed on by earlier steps, from the spec or the conversation;
 - a Codify ⚠️ Conflict against the catalog, when one brought you here;
 - the context's existing code, as evidence of its current state only.
@@ -38,11 +38,11 @@ For a **Codify Conflict**, start from the need, the checked row, and the propose
 
 Derive each section from its sources, in this order. Each step reuses what the earlier steps produced.
 
-1. **Read needs to modeled facts.** Collect the read needs: Business Rules in `model.md` that state a query or a reading, query contracts that `context-map.md` says this context supplies, and delivery constraints that name a read. State each read need with the facts that `model.md` and `domain-objects.md` hold. When a read need needs a fact that neither holds, do not invent a query concept for it; make it a [correction](../../references/workflow.md#progressive-refinement) through the step that owns the fact. An existing read that matches no source is a missing fact: ask whether it is a read need.
+1. **Read needs to modeled facts.** Collect the read needs: the Read Needs in `model.md`, query contracts that `context-map.md` says this context supplies, and delivery constraints of this change that name a read. In a Model of the [earlier shape](../../templates/artifact-layout.md#model-writing), also take the Business Rules that state a query or a reading. State each read need with the facts that `model.md` and `domain-objects.md` hold. When a read need needs a fact that neither holds, do not invent a query concept for it; make it a [correction](../../references/workflow.md#progressive-refinement) through the step that owns the fact. An existing read that matches no source is a missing fact: ask whether it is a read need.
 2. **Facts to Query Repositories.** Group the read needs by the concept whose facts they return: one Query Repository per Root or per read model this context maintains. A read of data that another authority writes is not a Query Repository; it goes to step 3.
 3. **External dependencies to Application Ports.** Collect every authority the context reaches: each Context Map contract it uses or Asynchronous Intent Contract it sends, each external system that a project decision or a Supplied Fact names, its own Published Fact Contracts, and its task queue. Give each authority one Port that covers its capabilities in the authority's published language.
 4. **Inbound Sources.** Add one row for each external system outside the Context Map that sends this context input. Context Map subscribers follow from `context-map.md` and are not listed.
-5. **Tasks and mechanisms.** Add a task for each Policy failure outcome that needs a durable retry, each deferred or polling step, and each periodic piece of work, one per object it advances. Add a mechanism for each delivery constraint on volume, latency, or availability, and for each Policy failure outcome that needs durable delivery ([ddd-collaboration.md](../../references/ddd-collaboration.md)), on its seam.
+5. **Tasks and mechanisms.** Add a task for each Policy failure outcome that needs a durable retry, each deferred or polling step, and each periodic piece of work, one per object it advances. Add a mechanism for each Delivery Constraint in `model.md`, or delivery constraint of this change, on volume, latency, or availability, and for each Policy failure outcome that needs durable delivery ([ddd-collaboration.md](../../references/ddd-collaboration.md)), on its seam.
 
 Apply the granularity of [Architecture writing](../../templates/artifact-layout.md#architecture-writing) at every step: a second row over one concept, authority, or object needs one of the named Reasons.
 
@@ -56,11 +56,11 @@ Settle each open decision whose evidence the catalog supplies. When the derivati
 
 Present the catalog only when all of these hold:
 
-- every read need maps to a Query Repository or an Application Port, using modeled facts only;
+- every read need maps to a Query Repository or an Application Port, using modeled facts only, and the row cites each Read Need of `model.md` by name;
 - every authority the context reaches has exactly one Application Port, unless a named Reason splits it;
 - every concept has at most one Query Repository and every object at most one task, unless a named Reason splits it;
 - every row's Reason names an accepted source, and none names existing code, an issue, or design history;
-- every delivery constraint on volume, latency, or availability has a mechanism on a seam, or is listed as needing none;
+- every delivery constraint on volume, latency, or availability has a mechanism on a seam that cites it, or is listed as needing none;
 - every Policy failure outcome that needs a durable retry has a task, or an existing task's retry covers it;
 - the [Architecture validator](../../scripts/validate-architecture.mjs) passes on the draft with `--artifacts` pointing at the context directory.
 

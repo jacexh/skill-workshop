@@ -120,3 +120,35 @@ bodies against the pre-PR files. The 12-script release suite, four changed skill
 frontmatters, and diff checks passed. The `f6d4061` recording trials above were
 not rerun after this restoration; they are evidence for that tested revision,
 not proof of final-layout interview quality or automatic skill selection.
+
+## Observed on 2026-12-02: Model entries have owners
+
+For [ADR 0018](../adr/0018-model-entries-have-owners.md), two fresh evaluator
+contexts used isolated temporary projects and the changed Claude skill
+entries. Each received only the user request, the entry path, and the raw
+fixture; expected outcomes were excluded. The coordinator inspected the
+written files and reran the validators.
+
+| Trial | Request and fixture | Observed outcome |
+|---|---|---|
+| Recording with mixed statements | Empty project. One spoken paragraph confirms a Scheduling context with Schedule and Waitlist, six decisions and invariants, one reaction with its failure outcome, two reads, a 300 ms confirmation promise, "Billing is someone else's problem", and "it runs on Kubernetes with MySQL"; record only | `model.md` holds four rules under `### Schedule` and two under `### Waitlist`, one Policy, two Read Needs, and one Delivery Constraint. The Billing statement is in Purpose. The Kubernetes and MySQL statement is in no artifact and is reported as a project decision. Coordinator run: `valid Model: 6 Business Rules, 1 Policies, no domain-objects.md to cross-check; Context Map names match`, with no note. |
+| Catalog from Model inputs | Project with a Context Map, a Scheduling Model in the new shape with two Read Needs and two Delivery Constraints, and its domain objects; derive and write the catalog with confirmation delegated | One Query Repository whose Read needs cell cites both Read Needs by name. One mechanism cites `Morning booking burst`. The evaluator left `Confirmation latency` without a mechanism and reported the reason. Coordinator run: `note: Delivery Constraint "Confirmation latency" is cited by no catalog row`, then a valid Architecture with a current view. No other artifact changed. |
+
+Both evaluators reported the files they read; the coordinator did not verify
+that from a transcript. These are two samples on one model, not evidence for
+Codex or for regrouping a Model of the earlier shape.
+
+## Observed on 2026-12-02: realized rules cite their tests
+
+For [ADR 0019](../adr/0019-rules-are-proven-by-cited-tests.md), one fresh
+evaluator context used an isolated temporary project and the changed Claude
+Codify entry. It received only the user request and the entry path.
+
+| Trial | Request and fixture | Observed outcome |
+|---|---|---|
+| Domain slice with rule citations | Python project with no code. Model with a Schedule Root of four Business Rules, a Waitlist Root of two, and one Policy; a domain-object description of Schedule only. Build confirming and cancelling in the Domain | The evaluator wrote the Schedule Domain module and thirteen `unittest` tests through the Root's public Behaviors. Each of the four Schedule rules has a `Rule:` line above a test that asserts the rule's outcome. It ran the coverage report with four `--rule` arguments and left the Waitlist rules and the Policy uncited, reporting the Policy as a Conflict that needs Tactical Design. Coordinator run: thirteen tests pass, and the report prints `Schedule: 4 of 4 cited by a test` and exits 0. |
+
+This is one sample on one model and one language. It does not show that a
+cited test fails when its rule breaks; the coordinator read the assertions
+and did not mutate the code.
+

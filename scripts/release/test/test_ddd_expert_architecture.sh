@@ -213,4 +213,24 @@ PY
 node "$VALIDATOR" "$tmp/none/context/scheduling/architecture.md" --artifacts "$tmp/none/context/scheduling" | grep -Fq "Query Repositories 0" ||
   fail "validator rejected None. for an empty Query Repositories section"
 
+# A Read Need or Delivery Constraint of the Model that no catalog row cites is noted.
+make_project "$tmp/inputs"
+cat >>"$tmp/inputs/context/scheduling/model.md" <<'EOF'
+
+## Read Needs
+
+- **Open Slots:** Reception reads a doctor's open Slots before it confirms.
+
+## Delivery Constraints
+
+- **Confirmation latency:** Confirmation answers within 300 ms.
+EOF
+python3 -c "import sys; p=sys.argv[1]; s=open(p).read(); s=s.replace('Confirmation answers within 300 ms','\x60Confirmation latency\x60'); open(p,'w').write(s)" \
+  "$tmp/inputs/context/scheduling/architecture.md"
+inputs="$(node "$VALIDATOR" "$tmp/inputs/context/scheduling/architecture.md" --artifacts "$tmp/inputs/context/scheduling")" ||
+  fail "validator rejected a catalog whose Model holds Read Needs"
+printf '%s\n' "$inputs" | grep -Fxq 'note: Read Need "Open Slots" is cited by no catalog row' ||
+  fail "uncited Read Need was not noted: $inputs"
+if printf '%s\n' "$inputs" | grep -Fq 'Confirmation latency'; then fail "a cited Delivery Constraint was noted: $inputs"; fi
+
 echo "PASS ddd-expert Architecture catalog validator, view renderer, and shipped template"

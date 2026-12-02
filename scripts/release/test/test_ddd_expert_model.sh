@@ -44,9 +44,15 @@ EOF
   cat >"$base/context/scheduling/model.md" <<'EOF'
 # Scheduling Model
 
+## Aggregate Roots
+
+| Aggregate Root | Definition | Consistency boundary |
+|---|---|---|
+| Schedule | One doctor working day of bookable Slots. | Each Slot holds at most one confirmed Appointment. |
+
 ## Business Rules
 
-### Occupancy
+### Schedule
 
 - **Single occupancy:** If a Slot already holds a confirmed Appointment, then
   the Schedule rejects another confirmation into that Slot.
@@ -94,7 +100,15 @@ EOF
   cat >"$base/context/billing/model.md" <<'EOF'
 # Billing Model
 
+## Aggregate Roots
+
+| Aggregate Root | Definition | Consistency boundary |
+|---|---|---|
+| Invoice | One bill for a completed Visit. | An Invoice is open or void. |
+
 ## Business Rules
+
+### Invoice
 
 - **Invoice voiding:** If the actor is not a billing clerk, then the Invoice rejects voiding.
 
@@ -214,7 +228,57 @@ edit two-errors "$OBJECTS" 's/from Free to Confirmed/from Open to Confirmed/; s/
   fail "validator should report every error in one run"
 
 assert_note uncited-rule "$OBJECTS" 's/, `Cancellation frees Slot`//' \
-  '1 of 3 Business Rules are cited by no Behavior: "Cancellation frees Slot"'
+  '1 of 3 Business Rules of Schedule are cited by no Behavior: "Cancellation frees Slot"'
+
+# Owners: every Business Rule sits in the subsection of an Aggregate Root of the Model.
+assert_invalid ownerless-rule "$MODEL" 's/^### Schedule$/- **Clinic hours:** The clinic opens at eight.\n\n### Schedule/' \
+  'Business Rule "Clinic hours" sits outside an Aggregate Root subsection'
+assert_invalid topic-subsection "$MODEL" 's/^- \*\*Release before start:/### Cancellation\n\n- **Release before start:/' \
+  'Business Rules subsection "Cancellation" names no Aggregate Root of the Model'
+assert_invalid duplicate-read-need "$MODEL" '$a\
+\
+## Read Needs\
+\
+- **Day view:** Reception reads the Slots of one doctor day.\
+- **Day view:** Reception reads the free Slots.' \
+  'duplicate Read Need "Day view"'
+
+# A Model with no Aggregate Root subsection has the earlier shape: valid, with a note.
+assert_note flat-rules "$MODEL" '/^### Schedule$/d' \
+  'Business Rules are not grouped by Aggregate Root'
+assert_note flat-uncited-rule "$MODEL" '/^### Schedule$/d; s/^- \*\*Single occupancy:/- **Late cancellation:** The clinic charges a late cancellation.\n- **Single occupancy:/' \
+  '1 of 4 Business Rules are cited by no Behavior: "Late cancellation"'
+
+# A rule that only another Aggregate cites has the wrong owner or the wrong citation.
+assert_note foreign-citation "$OBJECTS" 's/, `Cancellation frees Slot`//; $a\
+\
+## Roster\
+\
+### Roster — Aggregate Root (`RosterID`)\
+\
+- **Behavior:**\
+  - `Close Roster` — Roster closes its week. Rules: `Cancellation frees Slot`.' \
+  'Business Rule "Cancellation frees Slot" of Schedule is cited only by Behaviors of another Aggregate'
+
+# --root: a completed Root realizes every one of its rules.
+node "$CLAUDE_VALIDATOR" "$tmp/valid/$SCHEDULING/model.md" --root Schedule >/dev/null ||
+  fail "validator rejected a completed Root whose rules are all cited"
+edit complete-uncited "$OBJECTS" 's/, `Cancellation frees Slot`//'
+if output="$(node "$CLAUDE_VALIDATOR" "$tmp/complete-uncited/$SCHEDULING/model.md" --root Schedule 2>&1)"; then
+  fail "validator accepted a completed Root with an uncited rule"
+fi
+printf '%s\n' "$output" | grep -Fq 'Business Rule "Cancellation frees Slot" of Schedule is cited by no Behavior' ||
+  fail "completed Root did not report its uncited rule: $output"
+if output="$(node "$CLAUDE_VALIDATOR" "$tmp/valid/$SCHEDULING/model.md" --root Roster 2>&1)"; then
+  fail "validator accepted --root for a Root the Model does not hold"
+fi
+printf '%s\n' "$output" | grep -Fq -- '--root "Roster" needs a Business Rules subsection of that Aggregate Root' ||
+  fail "unknown --root was not reported: $output"
+if output="$(node "$CLAUDE_VALIDATOR" "$tmp/valid/$BILLING/model.md" --root Invoice 2>&1)"; then
+  fail "validator accepted --root for a Root without a description"
+fi
+printf '%s\n' "$output" | grep -Fq -- '--root "Invoice" has no description in domain-objects.md' ||
+  fail "undescribed --root was not reported: $output"
 assert_note no-citations "$OBJECTS" 's/ Rules: .*$//' \
   'no Behavior cites a Business Rule'
 assert_note dead-state "$OBJECTS" 's/from Free or Confirmed to Completed and recording/from Free to Confirmed and recording/' \
@@ -223,6 +287,21 @@ assert_note unknown-lifecycle "$OBJECTS" 's/transitioning TimeSlot.State from Fr
   'Time Slot Behavior "Confirm Appointment" transitions "Occupancy", which names no object'"'"'s Lifecycle State; it was not checked'
 assert_note unreadable-transition "$OBJECTS" 's/transitioning TimeSlot.State from Free to Confirmed/transitioning TimeSlot.State/' \
   'Time Slot Behavior "Confirm Appointment" states a transition that has no "to <state>"; it was not checked'
+
+assert_note sourceless-transition "$OBJECTS" 's/transitioning TimeSlot.State from Free to Confirmed/transitioning TimeSlot.State to Confirmed/' \
+  'Time Slot Behavior "Confirm Appointment" transitions TimeSlot.State to Confirmed without a source state'
+
+# "from none" is the transition that creates the object, and --transitions prints the table.
+edit created "$OBJECTS" 's/transitioning TimeSlot.State from Free to Confirmed/transitioning TimeSlot.State from none to Confirmed/'
+table="$(node "$CLAUDE_VALIDATOR" "$tmp/created/$SCHEDULING/model.md" --transitions)" || fail "validator rejected a transition from none"
+if printf '%s\n' "$table" | grep -Fq 'without a source state'; then fail "validator noted a transition from none"; fi
+for row in 'Time Slot transitions' '| Behavior | From | To |' '| Confirm Appointment | none | Confirmed |' \
+  '| Release Appointment | Confirmed | Free |' '| Complete Visit | Free, Confirmed | Completed |'; do
+  printf '%s\n' "$table" | grep -Fxq -- "$row" || fail "--transitions did not print: $row"
+done
+if node "$CLAUDE_VALIDATOR" "$tmp/valid/$SCHEDULING/model.md" | grep -Fq 'transitions$'; then
+  fail "validator printed the transition table without --transitions"
+fi
 
 # A state that a Behavior names without a transition is not dead.
 edit named-state "$OBJECTS" 's/from Free or Confirmed to Completed and recording/from Free to Confirmed, entering Completed later, and recording/'
