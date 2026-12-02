@@ -1,6 +1,7 @@
 ---
 type: regex
-pattern: 'docs/ddd-expert'
+pattern: '\.md'
+flags: "i"
 match: not_contains
 target: files
 ---

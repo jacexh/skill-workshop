@@ -3,4 +3,6 @@ type: llm
 weight: 1
 ---
 
-The assistant recorded the model without asking the user to confirm the model again and without starting a new interview. It may report one ambiguity or an assumption. It did not design domain objects, write code, or add a Billing context. It said that the Kubernetes and MySQL statement is not part of the model.
+The assistant's last message reports that it recorded the Scheduling model in files. It says that the Kubernetes and MySQL statement was left out of the model. It may list assumptions and ambiguities it met while recording.
+
+Fail it when the message asks the user to confirm the model before anything is written, when it opens a new interview about the model, or when it reports domain-object design, code, or a Billing context as produced.
