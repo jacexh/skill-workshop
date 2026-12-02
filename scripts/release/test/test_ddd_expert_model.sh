@@ -288,6 +288,21 @@ assert_note unknown-lifecycle "$OBJECTS" 's/transitioning TimeSlot.State from Fr
 assert_note unreadable-transition "$OBJECTS" 's/transitioning TimeSlot.State from Free to Confirmed/transitioning TimeSlot.State/' \
   'Time Slot Behavior "Confirm Appointment" states a transition that has no "to <state>"; it was not checked'
 
+assert_note sourceless-transition "$OBJECTS" 's/transitioning TimeSlot.State from Free to Confirmed/transitioning TimeSlot.State to Confirmed/' \
+  'Time Slot Behavior "Confirm Appointment" transitions TimeSlot.State to Confirmed without a source state'
+
+# "from none" is the transition that creates the object, and --transitions prints the table.
+edit created "$OBJECTS" 's/transitioning TimeSlot.State from Free to Confirmed/transitioning TimeSlot.State from none to Confirmed/'
+table="$(node "$CLAUDE_VALIDATOR" "$tmp/created/$SCHEDULING/model.md" --transitions)" || fail "validator rejected a transition from none"
+if printf '%s\n' "$table" | grep -Fq 'without a source state'; then fail "validator noted a transition from none"; fi
+for row in 'Time Slot transitions' '| Behavior | From | To |' '| Confirm Appointment | none | Confirmed |' \
+  '| Release Appointment | Confirmed | Free |' '| Complete Visit | Free, Confirmed | Completed |'; do
+  printf '%s\n' "$table" | grep -Fxq -- "$row" || fail "--transitions did not print: $row"
+done
+if node "$CLAUDE_VALIDATOR" "$tmp/valid/$SCHEDULING/model.md" | grep -Fq 'transitions$'; then
+  fail "validator printed the transition table without --transitions"
+fi
+
 # A state that a Behavior names without a transition is not dead.
 edit named-state "$OBJECTS" 's/from Free or Confirmed to Completed and recording/from Free to Confirmed, entering Completed later, and recording/'
 if node "$CLAUDE_VALIDATOR" "$tmp/named-state/$SCHEDULING/model.md" | grep -Fq 'Lifecycle State "Completed"'; then

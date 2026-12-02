@@ -151,7 +151,7 @@ For a newly designed Root, show its integrated compact slice when its compositio
 - every Root and retained Entity states its identity, and its uniqueness scope where the business limits it;
 - every external-authority need is classified as Supplied Fact or Domain-owned Port, and every Supplied Fact names its owning authority; a need whose timing only the Architecture Design entries reveal takes the Supplied Fact default and is handed on as an open decision;
 - every material behavior owner, target, and Lifecycle State transition is resolved;
-- every Lifecycle State is entered and left by a named Behavior, or is the initial or terminal state;
+- every Lifecycle State is entered and left by a named Behavior, or is the initial or terminal state, and every transition states its source states; show the transitions of an object with a Lifecycle State as one Behavior, From, To table;
 - every retained or changed object has a reason to exist;
 - the strongest credible alternative was compared under the same pressures;
 - every description matches the template, including Port Methods, recording Behaviors, and reacting Policies.

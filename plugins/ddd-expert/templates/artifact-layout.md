@@ -256,7 +256,8 @@ node "<plugin-root>/scripts/validate-model.mjs" "<project-root>/docs/ddd-expert/
 
 When Tactical Design completes a Root, add `--root "<Aggregate Root>"`: the
 validator then fails for each Business Rule of that Root that no Behavior
-cites.
+cites. Add `--transitions` to print each object's Lifecycle State transitions
+as one Behavior, From, To table.
 
 An `invalid Model:` line is a failed validation: a Business Rule without an
 owning Root, or a citation or a Lifecycle State transition that resolves

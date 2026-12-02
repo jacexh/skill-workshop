@@ -3,14 +3,17 @@
 import fs from "node:fs";
 import path from "node:path";
 
-const usage = "usage: validate-model.mjs <model.md> [--root <Aggregate Root>]";
+const usage = "usage: validate-model.mjs <model.md> [--root <Aggregate Root>] [--transitions]";
 const arguments_ = process.argv.slice(2);
 // --root names the Aggregate Root whose description a write completed: every Business Rule
 // of that Root must then be cited by a Behavior.
 let completedRoot = null;
+// --transitions prints each object's Lifecycle State transitions as one table.
+let showTransitions = false;
 const positional = [];
 for (let index = 0; index < arguments_.length; index += 1) {
   if (arguments_[index] === "--root" && arguments_[index + 1]) completedRoot = arguments_[++index].trim();
+  else if (arguments_[index] === "--transitions") showTransitions = true;
   else if (arguments_[index].startsWith("--")) { console.error(usage); process.exit(2); }
   else positional.push(arguments_[index]);
 }
@@ -263,11 +266,13 @@ function pieces(text) {
 }
 
 // Read "<lifecycle> [from <states>] to <states>" against one object's declared states.
-// Text may follow the target states, so only the first target must be a declared state.
+// "from none" is the transition that creates the object. Text may follow the target states,
+// so only the first target must be a declared state.
 function readTransition(lifecycle, fromText, toText, states) {
   const unknown = [];
   const from = [];
   for (const piece of fromText === null ? [] : pieces(fromText)) {
+    if (/^none$/i.test(plain(piece))) continue;
     if (/^(any|every)\b/i.test(piece.trim())) from.push(...states);
     else if (leadingState(piece, states)) from.push(leadingState(piece, states));
     else unknown.push(plain(piece));
@@ -285,6 +290,7 @@ function readTransition(lifecycle, fromText, toText, states) {
 }
 
 let transitionCount = 0;
+const transitions = [];
 for (const object of objects) object.touched = new Set();
 for (const object of objects) {
   for (const behavior of object.behaviors) {
@@ -315,6 +321,13 @@ for (const object of objects) {
         continue;
       }
       transitionCount += 1;
+      if (fromText === null) notes.push(`${where} transitions ${lifecycle} to ${transition.to.join(" or ") || plain(toText)} without a source state`);
+      transitions.push({
+        object: target.name,
+        behavior: object === target ? behavior.name : `${object.name}.${behavior.name}`,
+        from: fromText === null ? "not stated" : transition.from.length === 0 ? "none" : transition.from.join(", "),
+        to: transition.to.join(", "),
+      });
       for (const state of transition.unknown) {
         errors.push(`${where} transitions ${lifecycle} through "${state}", which is not a Lifecycle State of ${target.name}`);
       }
@@ -390,3 +403,11 @@ console.log(
   `${hasDomainObjects ? `${objects.length} domain objects, ${transitionCount} transitions` : "no domain-objects.md to cross-check"}; ` +
   contextMapCheck,
 );
+if (showTransitions) {
+  for (const object of objects) {
+    const rows = transitions.filter((transition) => transition.object === object.name);
+    if (rows.length === 0) continue;
+    console.log(`\n${object.name} transitions\n\n| Behavior | From | To |\n|---|---|---|`);
+    for (const row of rows) console.log(`| ${row.behavior} | ${row.from} | ${row.to} |`);
+  }
+}
