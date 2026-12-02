@@ -7,6 +7,10 @@ the Claude track; the Codex track has no equivalent runner.
 claude plugin eval plugins/ddd-expert --allow-tools Write Edit Bash --no-publish
 ```
 
+A run that is granted Bash needs the sandbox tools `bubblewrap` and `socat`;
+without them every run is refused before it starts and the scores mean
+nothing. Results go to `evals/results/`, which git ignores.
+
 Each run starts sessions on your account. Use `--case <glob>` for one case,
 `--runs 1` for a first look, and `--max-cost-usd` for a hard limit.
 
