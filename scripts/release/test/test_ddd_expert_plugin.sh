@@ -9,11 +9,11 @@ const path = require("node:path");
 const root = process.argv[2];
 const read = p => fs.readFileSync(p, "utf8");
 const json = p => JSON.parse(read(p));
-const skills = ["architecture-design", "codify", "declare-ownership", "event-storming", "guard", "tactical-design"];
-// declare-ownership is user-invoked; each host declares that in its own invocation mechanism.
+const skills = ["codify", "consult", "design", "guard", "map", "setup", "using-house-style", "walk"];
+// These skills are user-invoked; each host declares that in its own invocation mechanism.
+const userInvoked = ["guard", "setup", "walk"];
 const claudeOnlyLine = "disable-model-invocation: true\n";
-const codexOnlyFile = "declare-ownership/agents/openai.yaml";
-const templates = ["architecture.md", "artifact-layout.md", "context-map.md", "domain-objects.md", "model.md"];
+const codexOnlyFiles = userInvoked.map(s => s + "/agents/openai.yaml");
 const tracks = ["plugins/ddd-expert", "codex-plugins/ddd-expert"];
 
 function filesUnder(dir) {
@@ -35,7 +35,6 @@ for (const [index, track] of tracks.entries()) {
   assert.equal(manifest.hooks, undefined, "DDD Expert remains hookless");
   assert.equal(fs.existsSync(path.join(plugin, "hooks")), false);
   assert.deepEqual(fs.readdirSync(path.join(plugin, "skills")).sort(), skills);
-  assert.deepEqual(fs.readdirSync(path.join(plugin, "templates")).sort(), templates);
 
   for (const skill of skills) {
     const text = read(path.join(plugin, "skills", skill, "SKILL.md"));
@@ -87,32 +86,27 @@ for (const [index, track] of tracks.entries()) {
   }
   const entries = skills.map(s => path.join(plugin, "skills", s, "SKILL.md"));
   const reached = reachable(entries);
-  for (const dir of ["references", "templates", "scripts"]) {
-    for (const file of filesUnder(path.join(plugin, dir))) {
+  // The workflow contract and every House Style guide must be reachable from a skill entry.
+  for (const dir of ["references", "skills"]) {
+    for (const file of filesUnder(path.join(plugin, dir)).filter(p => p.endsWith(".md"))) {
       assert.ok(reached.has(file), "resource unreachable from skills: " + file);
-    }
-  }
-  for (const skill of ["event-storming", "tactical-design"]) {
-    const reachedFromDesign = reachable([path.join(plugin, "skills", skill, "SKILL.md")]);
-    for (const resource of ["templates/artifact-layout.md", "templates/domain-objects.md",
-      "templates/context-map.md", "templates/model.md", "scripts/validate-context-map.mjs",
-      "scripts/validate-model.mjs"]) {
-      assert.ok(reachedFromDesign.has(path.join(plugin, resource)), skill + " cannot reach " + resource);
     }
   }
 }
 
-const claudeDeclare = read(path.join(root, tracks[0], "skills/declare-ownership/SKILL.md"));
-assert.ok(claudeDeclare.includes("\n" + claudeOnlyLine), "Claude declare-ownership is user-invoked");
-assert.match(read(path.join(root, tracks[1], "skills", codexOnlyFile)), /allow_implicit_invocation: false/,
-  "Codex declare-ownership is user-invoked");
+for (const [i, skill] of userInvoked.entries()) {
+  const claudeSkill = read(path.join(root, tracks[0], "skills", skill, "SKILL.md"));
+  assert.ok(claudeSkill.includes("\n" + claudeOnlyLine), "Claude " + skill + " is user-invoked");
+  assert.match(read(path.join(root, tracks[1], "skills", codexOnlyFiles[i])), /allow_implicit_invocation: false/,
+    "Codex " + skill + " is user-invoked");
+}
 
-// The two packages share semantic instructions and executable resources.
-for (const dir of ["skills", "references", "templates", "scripts"]) {
+// The two packages share the same skills and references.
+for (const dir of ["skills", "references", "scripts"]) {
   const left = path.join(root, tracks[0], dir);
   const right = path.join(root, tracks[1], dir);
   const inventory = base => filesUnder(base).map(p => path.relative(base, p)).sort();
-  const rightInventory = inventory(right).filter(f => dir !== "skills" || f !== codexOnlyFile);
+  const rightInventory = inventory(right).filter(f => dir !== "skills" || !codexOnlyFiles.includes(f));
   assert.deepEqual(inventory(left), rightInventory, dir + ": mirror inventory");
   for (const relative of inventory(left)) {
     const leftText = read(path.join(left, relative)).replace(claudeOnlyLine, "");

@@ -1,6 +1,6 @@
 # ADR 0018: Model Entries Have Owners
 
-- Status: Accepted
+- Status: Superseded by [ADR 0020](0020-ddd-expert-journey-led-redesign.md)
 - Date: 2026-12-02
 - Refines: the `model.md` content in [ADR 0009](0009-sparse-current-ddd-artifacts.md) and the writing contract in [ADR 0011](0011-ddd-artifact-writing-contract.md)
 - Amends: the rule in [ADR 0013](0013-subdomain-scaled-design-and-assumption-sweep.md) that delivery constraints stay in the spec or the conversation

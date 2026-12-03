@@ -1,6 +1,6 @@
 # ADR 0009: Sparse Current DDD Artifacts and Pressure-Led Tactical Design
 
-- Status: Accepted
+- Status: Superseded by [ADR 0020](0020-ddd-expert-journey-led-redesign.md)
 - Date: 2026-08-19
 - Amended by: [ADR 0013](0013-subdomain-scaled-design-and-assumption-sweep.md) (Model Subdomain classification and the EventStorming assumption sweep)
 - Amended by: [ADR 0014](0014-architecture-design-wireframe.md) (per-context architecture wireframe)

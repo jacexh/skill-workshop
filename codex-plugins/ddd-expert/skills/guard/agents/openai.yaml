@@ -1,0 +1,7 @@
+interface:
+  display_name: "DDD Expert Guard"
+  short_description: "Check that the code still follows the design"
+  default_prompt: "Use $ddd-expert:guard to check that the code of this Bounded Context still follows its design."
+
+policy:
+  allow_implicit_invocation: false

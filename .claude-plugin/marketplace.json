@@ -43,7 +43,7 @@
     {
       "name": "ddd-expert",
       "source": "./plugins/ddd-expert",
-      "description": "Strategic EventStorming, sparse Tactical Design, architecture design, implementation, and review",
+      "description": "Domain-Driven Design for a whole product: walk user journeys, map Bounded Contexts, design each context, codify it, and guard the code against the design",
       "version": "1.18.12",
       "author": {
         "name": "xuhao"

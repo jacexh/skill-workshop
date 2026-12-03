@@ -43,15 +43,19 @@ for i in $(seq 0 $((count - 1))); do
     echo "FAIL $name .skills path does not exist: $skills_path"
     exit 1
   }
-  [ ! -f "$skills_dir/setup/SKILL.md" ] || {
-    echo "FAIL $name must not expose fallback setup skill"
-    exit 1
-  }
-
   readme="$ROOT/${path#./}/README.md"
-  if [ -f "$readme" ] && grep -Fq "\$${name}:setup" "$readme"; then
-    echo "FAIL $name README must not tell users to run setup"
-    exit 1
+  # A hook-bearing plugin loads its hooks from the manifest, so it must not
+  # bring back a fallback setup skill that installs them. A hookless plugin may
+  # name a skill `setup` for another purpose.
+  if [ "$(jq -r '.hooks | type' "$manifest")" != "null" ]; then
+    [ ! -f "$skills_dir/setup/SKILL.md" ] || {
+      echo "FAIL $name must not expose fallback setup skill"
+      exit 1
+    }
+    if [ -f "$readme" ] && grep -Fq "\$${name}:setup" "$readme"; then
+      echo "FAIL $name README must not tell users to run setup"
+      exit 1
+    fi
   fi
   # The public Codex install command is `codex plugin add`; block stale
   # published docs that tell users to run an unrecognized subcommand.

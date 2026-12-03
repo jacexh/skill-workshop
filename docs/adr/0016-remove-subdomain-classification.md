@@ -1,6 +1,7 @@
 # ADR 0016: Remove Subdomain Classification
 
 - Status: Accepted
+- Retained by: [ADR 0020](0020-ddd-expert-journey-led-redesign.md)
 - Date: 2026-11-08
 - Amends: the Subdomain classification and Subdomain-scaled Tactical Design in [ADR 0013](0013-subdomain-scaled-design-and-assumption-sweep.md); the assumption sweep stays
 

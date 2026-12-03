@@ -1,6 +1,6 @@
 # ADR 0013: Subdomain-Scaled Tactical Design and the EventStorming Assumption Sweep
 
-- Status: Accepted
+- Status: Superseded by [ADR 0020](0020-ddd-expert-journey-led-redesign.md)
 - Date: 2026-11-05
 - Amends: the Model contents and the EventStorming-to-Tactical-Design handoff in [ADR 0009](0009-sparse-current-ddd-artifacts.md)
 - Amended by: [ADR 0016](0016-remove-subdomain-classification.md) (Subdomain classification removed)

@@ -1,0 +1,17 @@
+# Conformance
+
+What code must satisfy to follow a design. `design` derives the seams by the Seams row, `codify` writes code that satisfies every row, and `guard` checks every row.
+
+| In the design | In the code |
+|---|---|
+| Aggregates | Each Aggregate Root is exactly one Domain type, with one Repository, defined in the Domain, that loads and saves the whole Aggregate. The Domain holds no business concept that the design does not. |
+| State Transitions | Each row is one command on the Aggregate Root with the same guard, transition, and Domain Event. No command exists outside the table, and nothing changes state except a command. |
+| Guards | The Aggregate decides each guard from its own state and from facts passed to the command. Application fetches a fact of another Aggregate through its Query Repository, and a fact of another context or an external system through its Application Port. |
+| Invariants | The Aggregate enforces each one itself. |
+| Entities | Each listed Entity lives inside its Aggregate and changes only through the Aggregate Root. |
+| Domain Services | Each listed Domain Service is one Domain operation, and no other exists. A Domain-owned Port exists only where the design lists one. |
+| Ubiquitous Language | Domain code names each concept by the English term of the table. |
+| Application | Application reaches the Domain only through commands, Domain Services, and Repositories. It fetches facts, calls, saves, and publishes; the Domain makes every business decision. One command changes one Aggregate, and a second Aggregate changes through an Event Handler. |
+| Seams | One Query Repository per Aggregate Root, shared by every client, and the listed ones that read across Aggregates. One Application Port per authority, which is another context or an external system. One Event Handler per event, whether it arrives as a Domain Event, an Integration Message, a callback of an external system, or on the schedule. The endpoints that serve users and other contexts call commands and Query Repositories, and add no seam of their own. |
+| Trade-offs | The code does not serve a scenario that the design decided against. |
+| Tests | Each state transition row and each invariant has a test, through the commands of the Aggregate Root, that fails when it is broken. |
