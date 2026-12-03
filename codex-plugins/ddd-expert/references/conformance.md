@@ -8,7 +8,7 @@ What code must satisfy to follow a design. `design` derives the seams by the Sea
 | State Transitions | Each row is one command on the Aggregate Root with the same guard, transition, and Domain Event. No command exists outside the table, and nothing changes state except a command. |
 | Guards | The Aggregate decides each guard from its own state and from facts passed to the command. Application fetches a fact of another Aggregate through its Query Repository, and a fact of another context or an external system through its Application Port. |
 | Invariants | The Aggregate enforces each one itself. |
-| Entities | Each listed Entity lives inside its Aggregate and changes only through the Aggregate Root. |
+| Inner Concepts | Each listed concept is a Domain type inside its Aggregate, under its term, and changes only through the Aggregate Root. A Value Object is immutable. |
 | Domain Services | Each listed Domain Service is one Domain operation, and no other exists. A Domain-owned Port exists only where the design lists one. |
 | Ubiquitous Language | Domain code names each concept by the English term of the table. |
 | Application | Application reaches the Domain only through commands, Domain Services, and Repositories. It fetches facts, calls, saves, and publishes; the Domain makes every business decision. One command changes one Aggregate, and a second Aggregate changes through an Event Handler. |

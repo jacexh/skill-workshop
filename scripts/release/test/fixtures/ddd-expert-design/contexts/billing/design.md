@@ -1,15 +1,8 @@
-# Billing
-
-## Journey Steps
-
-| Step | Command | Event |
-|---|---|---|
-| pet-owner 3 | Pay | Invoice Paid |
-| product 1 | Issue | Invoice Issued |
+# Billing Design
 
 ## Aggregates
 
-- [Invoice](billing/invoice.md)
+- [Invoice](invoice.md)
 
 ## Application
 

@@ -4,8 +4,8 @@
 
 | Context | Responsibility |
 |---|---|
-| [Booking](contexts/booking.md) | From an owner asking for a slot to the end of the visit |
-| [Billing](contexts/billing.md) | From a finished visit to a paid invoice |
+| [Booking](contexts/booking/context.md) | From an owner asking for a slot to the end of the visit |
+| [Billing](contexts/billing/context.md) | From a finished visit to a paid invoice |
 | Payment Provider (external) | Charges the owner |
 
 ## Relationships

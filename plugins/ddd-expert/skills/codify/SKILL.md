@@ -7,7 +7,7 @@ This skill turns the design of one Bounded Context into working code, and keeps 
 
 ## Process
 
-1. Run the design checker, `node <this skill's directory>/../../scripts/check-design.mjs docs/ddd-expert`; a design that fails it goes back to `design`. Read the context file and the Aggregate files in scope, the [conformance table](../../references/conformance.md), and the code and tests that already realize the design.
+1. Run the design checker, `node <this skill's directory>/../../scripts/check-design.mjs docs/ddd-expert`; a design that fails it goes back to `design`. Read the `context.md`, the `design.md`, and the Aggregate files of the context in scope, the [conformance table](../../references/conformance.md), and the code and tests that already realize the design.
 
 2. Write the Domain, then the Application around it, so that every row of the conformance table holds.
 

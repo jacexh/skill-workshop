@@ -35,17 +35,49 @@ Skill names are verbs, so that a name reads as the verb of the user's prompt.
   already written, and hands the request to the step it begins at. Without
   it, nothing routes a request to `walk`, which is user-invoked, and the rule
   for where a later change enters would be read only after a step was chosen.
-- `walk` collects each Role's user journey as a Cockburn use case in the
-  user's own words. It derives the state transition and event of each step and
+- `walk` collects the user journeys, each as a Cockburn use case in the
+  user's own words. A journey is one thing that a Role sets out to get done,
+  and it holds every participant's steps until it has a final outcome. A
+  first trial wrote one file per Role with only that Role's steps: a Role
+  with several purposes became one long list, the user's story was split
+  across files, and a reaction to another Role's event had no step to hang
+  on. It derives the state transition and event of each step and
   names no boundary or object. It replaces the discovery steps of
   EventStorming.
-- `map` derives the Bounded Contexts, their Ubiquitous Language, and the
-  Context Map from the journeys. It is the strategic design.
-- `design` designs one context. Aggregates move here from the strategic step,
-  as standard DDD places them. An Aggregate Root is described by its state
-  transition table and invariants. Application seams are held by one rule
+- `map` decides the Bounded Contexts, their Ubiquitous Language, and the
+  Context Map with the user. It is the strategic design. A first version
+  derived the whole model from the journeys and asked only where two splits
+  were both credible. In a trial it drew one context per journey and per main
+  object, because the journeys do not hold what must succeed together or who
+  has the final say. So every boundary is a candidate that a probe answered by the user must
+  separate, and the aim is the smallest model that explains the journeys.
+  The probes follow from what a Bounded Context is, the range in which one
+  model holds: Meaning, Purpose, and Authority keep two parts out of one
+  model, and Consistency keeps them in it. There is one probe for each
+  force. The earlier Lifecycle end probe tested Purpose a second time and is
+  merged into it, Veto is widened to Authority, and Consistency moves up
+  from the Aggregate probes. When the forces conflict, the user decides.
+- `design` designs one context with the user. Aggregates move here from the
+  strategic step, as standard DDD places them. A first version turned each
+  state subject of the journeys into an Aggregate and each step into a
+  command. That copies the wording of the interview into the model: it cannot
+  merge two names for one concept or find a concept that has no name, and the
+  checker passes it, because a copy always replays its source. So `design`
+  starts from the rules, since an Aggregate exists to keep rules, and gives
+  every rule an owner with probes that the user answers: Owner, Strength,
+  Life, Load, and Same kind, one for each force that shapes an Aggregate.
+  The first four match the Aggregate probes of the earlier EventStorming
+  skill. Same kind is new and has the weakest support. An Aggregate Root is
+  described by its state transition table and invariants. Application seams are held by one rule
   each instead of an enumerated catalog, and scenarios the model does not
   serve are recorded as trade-offs that the user decides.
+- A trial of `design` showed that giving rules an owner uncovers gaps in the
+  journeys, and that the gaps appear only then. So a step that finds an
+  earlier file lacking fills the gap where it stands, by the method of the
+  step that owns the file; a step that finds an earlier decision in doubt
+  stops and asks the user again; and what the user leaves undecided stays an
+  open question that holds no step back. A question is asked only when its
+  answer changes what the step decides. These rules live in `consult`.
 - `codify` only turns a design into code and reports a gap instead of
   inventing a business concept.
 - `guard` only checks code against the design, in a fresh read-only context,
@@ -77,12 +109,19 @@ served by the granularity rules in `design` and the check in `guard`.
 
 ```text
 docs/ddd-expert/
-|-- user-journeys/<role>.md
+|-- roles.md
+|-- user-journeys/<journey>.md
 |-- context-map.md
-`-- contexts/
-    |-- <context>.md
-    `-- <context>/<aggregate-root>.md
+`-- contexts/<context>/
+    |-- context.md
+    |-- design.md
+    `-- <aggregate-root>.md
 ```
+
+Each file has one step that writes it. A first layout had `map` and `design`
+share one `contexts/<context>.md` beside the directory of Aggregate files; a
+trial showed that the reader missed half of it and that neither step could
+tell whose sections it was changing.
 
 The journeys are persisted evidence in the user's language. Every other file
 is in English. The earlier `context/<slug>/model.md`, `domain-objects.md`,

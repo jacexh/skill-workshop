@@ -23,7 +23,7 @@ _Avoid_: deployment pipeline, publish script
 ### DDD Expert Workflow
 
 **User Journey**:
-One Role's path through the business, recorded by `walk` as a Cockburn use case in the user's own words: a Main Success Scenario, its Extensions, and Parked items.
+One thing that a Role sets out to get done, from the moment the Role starts it until it has a final outcome, with every participant's steps in it. `walk` records it as a Cockburn use case in the user's own words: a Main Success Scenario, its Extensions, Rules, and Parked items. A reaction to an event of a journey belongs to that journey unless a Role starts it for a purpose of its own.
 _Avoid_: user story, feature list, EventStorming board
 
 **Parked Item**:

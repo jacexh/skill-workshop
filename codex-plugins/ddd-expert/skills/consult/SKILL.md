@@ -19,15 +19,17 @@ walk -> map -> design -> codify -> guard
 
 | Step | Writes | Begin here when |
 |---|---|---|
-| [walk](../walk/SKILL.md) | `user-journeys/<role>.md` | How the business runs is not written down yet, or the request needs Roles or journeys that are missing. |
-| [map](../map/SKILL.md) | `context-map.md`, and the strategic sections of `contexts/<context>.md` | The journeys cover the request, and a journey step has no context, or a boundary or a term must change. |
-| [design](../design/SKILL.md) | `contexts/<context>/<aggregate-root>.md`, and the tactical sections of `contexts/<context>.md` | The context is mapped, and the request needs an Aggregate, a state transition, a Domain Service, or a seam that the design does not hold. |
+| [walk](../walk/SKILL.md) | `roles.md`, `user-journeys/<journey>.md` | How the business runs is not written down yet, or the request needs Roles or journeys that are missing. |
+| [map](../map/SKILL.md) | `context-map.md`, `contexts/<context>/context.md` | The journeys cover the request, and a journey step has no context, or a boundary or a term must change. |
+| [design](../design/SKILL.md) | `contexts/<context>/design.md`, `contexts/<context>/<aggregate-root>.md` | The context is mapped, and the request needs an Aggregate, a state transition, a Domain Service, or a seam that the design does not hold. |
 | [codify](../codify/SKILL.md) | code and tests | The design holds everything the request needs. |
 | [guard](../guard/SKILL.md) | findings only | The user asks whether the code still follows the design. |
 
 ## Moving between steps
 
-- Each step reads what the earlier steps wrote and writes only its own files.
-- A step that finds an earlier file missing or wrong sends the correction back to the step that owns it. Inside a step, `walk` and `guard` start only when the user runs them, so name what is missing and ask the user to run them.
-- When the request itself states the new or changed journey step, `map` or `design` records it in the journey in the user's words and continues; the user has said it, so no interview is needed. What the request leaves open about that step is asked, or recorded as an open question.
+- Each step reads what the earlier steps wrote and writes its own files.
+- A step that finds an earlier file lacking what it needs fills the gap where it stands, by the method of the step that owns the file, and goes on. For a journey that is the method of `walk`: ask for the missing fact or walk the missing stretch, record it in the user's words, and turn every conclusion of your own into a question. What the request itself states is recorded as stated.
+- A step that must change what an earlier step concluded first tells which kind of change it is. One that only registers what the user has confirmed, such as a new term, the context of a new step, or a name, is named to the user and made. One that puts an earlier decision in doubt, such as a boundary or what a concept means, stops the step: show the user the evidence and ask again with the probes of the step that made the decision.
+- What the user leaves undecided is recorded as an open question under the journey step it belongs to. It does not hold a step back, and no file states it as decided.
+- `walk` and `guard` as whole steps start only when the user runs them.
 - A step that changes its files names every later file and code area that no longer matches, and the step to run for each.

@@ -46,7 +46,7 @@ function table(lines, where, columns) {
   return rows.slice(2).map(cells => Object.fromEntries(rows[0].map((column, i) => [column, cells[i] ?? ""])));
 }
 
-// Journeys: step ids are "<file name> <number>", such as "member 1", "member 1a", "member P1".
+// Journeys: step ids are "<file name> <number>", such as "borrow 1", "borrow 1a", "borrow P1".
 const steps = {};
 const journeysDir = join(root, "user-journeys");
 for (const file of existsSync(journeysDir) ? readdirSync(journeysDir).filter(f => f.endsWith(".md")).sort() : []) {
@@ -63,6 +63,7 @@ for (const file of existsSync(journeysDir) ? readdirSync(journeysDir).filter(f =
         open: /^Open question[:：]/.test(text),
         parked: number.startsWith("P"),
         precondition: false,
+        changes: false,
         events: [],
       };
       continue;
@@ -70,8 +71,9 @@ for (const file of existsSync(journeysDir) ? readdirSync(journeysDir).filter(f =
     const event = line.match(/^\s+- Event[:：]\s*(.+?)(?:\s*→.*)?$/);
     if (event && current) current.events.push(event[1].trim());
     if (current && /^\s+- Precondition[:：]/.test(line)) current.precondition = true;
+    if (current && /^\s+- State[:：]/.test(line)) current.changes = true;
     if (/^\s+- State[:：]/.test(line) && !/[:：].+[:：].+→/.test(line)) {
-      error(`user-journeys/${file}`, `State line is not "<subject>: <from> → <to>": ${line.trim()}`);
+      error(`user-journeys/${file}`, `State line is not "<subject>: <from> → <to>" (use an Effect line for a change that is not a state): ${line.trim()}`);
     }
   }
 }
@@ -95,7 +97,7 @@ if (!existsSync(join(root, "context-map.md"))) {
     const external = /\(external\)\s*$/.test(row.Context);
     const name = plain(row.Context.replace(/\s*\(external\)\s*$/, ""));
     const slug = name.toLowerCase().replace(/\s+/g, "-");
-    contexts[name] = { external, slug, file: link(row.Context)?.[2] ?? `contexts/${slug}.md` };
+    contexts[name] = { external, slug, file: link(row.Context)?.[2] ?? `contexts/${slug}/context.md` };
   }
   relationships = table(map["Relationships"], "context-map.md", ["Upstream", "Downstream"])
     .map(row => ({ up: plain(row.Upstream), down: plain(row.Downstream) }));
@@ -114,19 +116,22 @@ for (const [name, context] of Object.entries(contexts)) {
     else if (stepRows[row.Step]) error(file, `step "${row.Step}" is also owned by ${stepRows[row.Step].context}`);
     else stepRows[row.Step] = { ...row, context: name };
   }
-  for (const line of part["Trade-offs"] ?? []) {
+  const design = join(dirname(file), "design.md");
+  context.designed = existsSync(join(root, design));
+  if (!context.designed) continue;
+  const tactical = sections(read(design));
+  for (const line of tactical["Trade-offs"] ?? []) {
     const ids = line.match(/^- ([^:：]+)[:：]/)?.[1].split(",").map(id => id.trim()) ?? [];
-    for (const id of ids) if (steps[id]) decided.add(id);
+    if (ids.every(id => steps[id])) for (const id of ids) decided.add(id);
   }
-  for (const row of table(part["Event Handlers"], file, ["Event", "From", "Reaction"])) handlers.push({ ...row, context: name, file });
-  for (const row of table(part["Application Ports"], file, ["Application Port", "Authority"])) ports.push({ ...row, context: name, file });
-  context.designed = "Aggregates" in part;
-  for (const line of part["Aggregates"] ?? []) {
+  for (const row of table(tactical["Event Handlers"], design, ["Event", "From", "Reaction"])) handlers.push({ ...row, context: name, file: design });
+  for (const row of table(tactical["Application Ports"], design, ["Application Port", "Authority"])) ports.push({ ...row, context: name, file: design });
+  for (const line of tactical["Aggregates"] ?? []) {
     const target = line.match(/^- \[(.+?)\]\((.+?)\)/);
     if (!target) continue;
-    const aggregateFile = join(dirname(file), target[2]);
+    const aggregateFile = join(dirname(design), target[2]);
     if (!existsSync(join(root, aggregateFile))) {
-      error(file, `Aggregate file ${aggregateFile} is missing`);
+      error(design, `Aggregate file ${aggregateFile} is missing`);
       continue;
     }
     const text = read(aggregateFile);
@@ -136,6 +141,7 @@ for (const [name, context] of Object.entries(contexts)) {
       file: aggregateFile,
       rows: table(sections(text)["State Transitions"], aggregateFile, ["From", "Command", "Guard", "To", "Domain Event"]),
       final: (text.match(/^Final:\s*(.+)$/m)?.[1] ?? "").split(",").map(s => s.trim()).filter(Boolean),
+      open: (text.match(/^Open:\s*(.+)$/m)?.[1] ?? "").split(",").map(s => s.trim()).filter(Boolean),
     };
   }
 }
@@ -167,12 +173,14 @@ const refused = row => row.Event === "(refused)";
 // ---------- the design against itself
 
 for (const aggregate of Object.values(aggregates)) {
-  const { file, rows, final } = aggregate;
+  const { file, rows, final, open } = aggregate;
   const from = new Set(rows.map(r => r.From));
   const to = new Set(rows.map(r => r.To));
   if (!from.has("(new)")) error(file, "no row starts at (new)");
   for (const state of to) {
-    if (!from.has(state) && !final.includes(state)) error(file, `state "${state}" has no way out and is not in the Final line`);
+    if (from.has(state) || final.includes(state)) continue;
+    if (open.includes(state)) warn(file, `state "${state}" has no way out yet: it waits for an open question`);
+    else error(file, `state "${state}" has no way out and is not in the Final line`);
   }
   for (const state of final) {
     if (from.has(state)) error(file, `Final state "${state}" has a row that leaves it`);
@@ -201,13 +209,12 @@ for (const aggregate of Object.values(aggregates)) {
   }
 }
 
-const externalJourney = journey => Object.values(contexts).some(c => c.external && c.slug === journey);
 if (Object.keys(contexts).length) {
   for (const [id, step] of Object.entries(steps)) {
-    if (stepRows[id] || decided.has(id) || externalJourney(step.journey)) continue;
+    if (stepRows[id] || decided.has(id)) continue;
     if (step.open) warn("user-journeys", `open question "${id}" is not answered and not in a Trade-offs section`);
     else if (step.parked) warn("user-journeys", `parked item "${id}" is in no Trade-offs section`);
-    else error("user-journeys", `step "${id}" is in no Journey Steps table and no Trade-offs section`);
+    else if (step.changes) error("user-journeys", `step "${id}" changes a state and is in no Journey Steps table and no Trade-offs section`);
   }
 }
 for (const [id, step] of Object.entries(steps)) {
@@ -256,12 +263,12 @@ for (const { up, down } of relationships) {
 // ---------- the journeys replayed through the design
 
 // The step before a step: the producer of the event it waits for, else the step above it.
-// An extension leaves from the state before its own step.
+// An extension without such an event leaves from the state before its own step.
 function before(id) {
   const step = steps[id];
   const number = parseInt(step.number, 10);
-  if (/[a-z]$/.test(step.number)) return before(`${step.journey} ${number}`);
   if (step.when && producer[step.when] && producer[step.when] !== id) return producer[step.when];
+  if (/[a-z]$/.test(step.number)) return before(`${step.journey} ${number}`);
   return number > 1 ? `${step.journey} ${number - 1}` : null;
 }
 
@@ -277,14 +284,14 @@ function apply(state, aggregate, command, why, depth = 0) {
   for (const row of rows) {
     for (const handler of handlers.filter(h => h.Event === row["Domain Event"] && h.From === aggregate.context)) {
       const hit = reaction(handler);
-      if (hit?.aggregate && depth < 10) state = apply(state, hit.aggregate, hit.command, `${why}, then the handler of "${handler.Event}"`, depth + 1);
+      if (hit?.aggregate && depth < 10) {
+        state = apply(state, hit.aggregate, hit.command, `${why}, then the handler of "${handler.Event}"`, depth + 1);
+        state = { ...state, fired: [...(state.fired ?? []), `${hit.aggregate.context}/${hit.aggregate.name}: ${hit.command}`] };
+      }
     }
   }
   return state;
 }
-
-// A step of the product itself that an Event Handler performs was already applied when its event fired.
-const handled = id => steps[id].when && handlers.some(h => h.From !== "Schedule" && reaction(h)?.aggregate === target(id) && reaction(h).command === stepRows[id].Command);
 
 const after = {};
 function stateAfter(id, trail = []) {
@@ -293,7 +300,13 @@ function stateAfter(id, trail = []) {
   const previous = before(id);
   let state = previous ? stateAfter(previous, [...trail, id]) : {};
   const row = stepRows[id];
-  if (row && isCommand(row) && !refused(row) && target(id) && !handled(id)) state = apply(state, target(id), row.Command, id);
+  if (row && isCommand(row) && !refused(row) && target(id)) {
+    // A step that an Event Handler performs was already applied when its event fired.
+    const done = `${target(id).context}/${target(id).name}: ${row.Command}`;
+    const at = (state.fired ?? []).indexOf(done);
+    if (at >= 0) state = { ...state, fired: state.fired.filter((_, i) => i !== at) };
+    else state = apply(state, target(id), row.Command, id);
+  }
   return (after[id] = state);
 }
 
