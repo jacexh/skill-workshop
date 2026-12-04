@@ -104,6 +104,10 @@ Issues are tracked in GitHub Issues for `jacexh/skill-workshop`; external PRs ar
 
 Triage labels use the canonical default vocabulary. See `docs/agents/triage-labels.md`.
 
+### Skill writing
+
+Writing or revising a skill follows the owner's requirements in `docs/agents/skill-writing.md`.
+
 ### Domain docs
 
 Domain docs use a single-context layout. See `docs/agents/domain.md`.
