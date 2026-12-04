@@ -70,6 +70,10 @@ When changing a plugin under `plugins/<name>/` or `codex-plugins/<name>/`, updat
 
 The exception is host-specific capability support. If a capability cannot be aligned because Claude Code and Codex CLI expose different mechanisms, such as incompatible hook protocols, keep the behavior aligned where possible and document why the implementation differs.
 
+### Skill writing
+
+Writing or revising a ddd-expert skill follows the owner's requirements in `plugins/ddd-expert/skill-writing.md`.
+
 ### Verification for plugin changes
 
 For plugin behavior, hook, manifest, or release-script changes, run the relevant focused test plus `bash scripts/release/test/run-tests.sh` before reporting completion.
@@ -103,10 +107,6 @@ Issues are tracked in GitHub Issues for `jacexh/skill-workshop`; external PRs ar
 ### Triage labels
 
 Triage labels use the canonical default vocabulary. See `docs/agents/triage-labels.md`.
-
-### Skill writing
-
-Writing or revising a skill follows the owner's requirements in `docs/agents/skill-writing.md`.
 
 ### Domain docs
 

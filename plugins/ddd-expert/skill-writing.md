@@ -1,6 +1,6 @@
 # Skill Writing
 
-The owner's requirements for writing or revising a skill in this repo. Load `skill-creator:skill-creator` and `mattpocock-skills:writing-for-agents` first; this file adds to them.
+The owner's requirements for writing or revising a skill of this plugin. Load `skill-creator:skill-creator` and `mattpocock-skills:writing-for-agents` first; this file adds to them.
 
 ## Write to the goal
 
