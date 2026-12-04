@@ -61,7 +61,7 @@ The requirement was written with these problems in it. The run is not told.
 
 ## Runs
 
-The runs before 2026-12-04 and the baseline were made on the requirement V0.3, which is kept with its facts and checkpoints in `baseline/case-v0.3/`. The runs of 2026-12-04 were made on V0.4, kept in `baseline/case-v0.4/`; V0.5 adds the top-up of 5.7 and has not been run yet.
+The baseline was made on requirement V0.3 and the runs below on V0.4, earlier versions of this case that are no longer kept. V0.5 adds the top-up of 5.7 and has not been run yet.
 
 | Date | Skill and version | Outcome |
 |---|---|---|

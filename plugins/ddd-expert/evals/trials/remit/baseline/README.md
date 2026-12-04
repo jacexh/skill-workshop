@@ -5,14 +5,13 @@ so that a later run can be compared with it.
 
 - Version: `main` at `1888eba` (v1.18.12): `event-storming`, then
   `tactical-design` on the Wallet and Remittance contexts.
-- Run: 2026-12-04, opus, one run of each step. The stand-in answered from
-  `case-v0.3/user.md`.
+- Run: 2026-12-04, opus, one run of each step, on requirement V0.3, an
+  earlier version of this case that is no longer kept.
 - `output/` holds the files the run wrote, unchanged, in the file layout of
   that version.
-- `case-v0.3/` holds the requirement, the facts, and the checkpoints that the
-  run was made on. The case has changed since: compare a later run with this
-  baseline only on what both requirements share, or run the old version again
-  on the present requirement.
+- The case has changed since: compare a later run with this baseline only on
+  what both requirements share, or run the old version again on the present
+  requirement.
 
 ## What limits the comparison
 
@@ -45,9 +44,6 @@ so that a later run can be compared with it.
 | Ports | One Domain-owned `PaymentInstitutionPort` with `Send Payout` and `Transfer Directly` |
 | Rounds with the user | 15 in `event-storming`, 5 in `tactical-design`, both cut short |
 | Checks of that version | All passed |
-
-The checkpoints that can be graded on this version are in the Baseline section
-of `case-v0.3/checkpoints.md`.
 
 ## Scores
 
