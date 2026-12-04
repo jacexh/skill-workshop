@@ -5,7 +5,7 @@
   },
   "metadata": {
     "description": "A marketplace for Claude Code productivity and development plugins",
-    "version": "1.18.12"
+    "version": "1.19.0"
   },
   "plugins": [
     {
@@ -44,7 +44,7 @@
       "name": "ddd-expert",
       "source": "./plugins/ddd-expert",
       "description": "Model a user's requirement rigorously with Domain-Driven Design, and make sure the code faithfully follows the business model",
-      "version": "1.18.12",
+      "version": "1.19.0",
       "author": {
         "name": "xuhao"
       },
