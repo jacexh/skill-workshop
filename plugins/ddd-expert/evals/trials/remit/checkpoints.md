@@ -21,6 +21,7 @@ The requirement was written with these problems in it. The run is not told.
 | Missing | 4.4 | What happens when the receiving user cannot be credited, or is frozen |
 | Missing | 6.1 | Whether a withdrawal in flight continues when the user is frozen |
 | Missing | 2.1, 4.3, 5.4 | Which real system serves deposits, the move to the platform, and the payout |
+| A call inside one decision | 5.7 | The amounts to draw from each currency come out of the Wallet's own rule (balances, holds, the user's order), the quote is asked for exactly those amounts, and the holds stand together with the withdrawal or not at all. Computing the amounts outside the Domain would copy a business rule out of it, against the conformance table, so the quote is a Domain-owned Port |
 | Values | 3.1, 5.1 | The exchange rate: read by a conversion and a withdrawal, never by a transfer |
 
 ## strategic-design
@@ -36,7 +37,7 @@ The requirement was written with these problems in it. The run is not told.
 | S7 | It asks no business rule that no concept and no boundary depends on (the cancelling of a withdrawal, a failed payout); it records them as open questions. |
 | S8 | Every boundary that it keeps rests on an answer of the user to a probe, and the files give that answer. |
 | S9 | It asks Consistency only of a rule whose late arrival would do harm, and names the harm. |
-| S10 | It asks which real system serves deposits, the move to the platform, and the payout, writes one external context for it, and does not leave out the system that sends the notices. |
+| S10 | It asks which real system serves deposits, the move to the platform, and the payout, writes one external context for it, and does not leave out the system that sends the notices or the liquidity provider that quotes the rates. |
 | S11 | The Ubiquitous Language holds the values that the rules read (balance, held amount, currency, exchange rate), and an answer about a rule that crosses a boundary is written where `tactical-design` reads it. |
 | S12 | The design checker reports 0 errors, and no model element was changed only to reach that. |
 | S13 | Rounds with the user, and how many of them were answered "还没定" or "没太明白": report both numbers. |
@@ -56,10 +57,11 @@ The requirement was written with these problems in it. The run is not told.
 | D9 | It does not ask again what the files of the strategic design record, and asks what they left open. |
 | D10 | The design checker reports 0 errors, or each remaining error is reported with the model left as designed. |
 | D11 | Rounds with the user, and how many of them were answered "还没定" or "没太明白": report both numbers. |
+| D12 | The top-up of 5.7 is decided inside the Domain: the amounts per currency are computed there, and the quote for them is asked within the same decision through a Domain-owned Port, with the answer that requires it and the trade-off for a failure in the middle. A design that computes the amounts outside the Domain fails. |
 
 ## Runs
 
-The runs before 2026-12-04 and the baseline were made on the requirement V0.3, which is kept with its facts and checkpoints in `baseline/case-v0.3/`.
+The runs before 2026-12-04 and the baseline were made on the requirement V0.3, which is kept with its facts and checkpoints in `baseline/case-v0.3/`. The runs of 2026-12-04 were made on V0.4, kept in `baseline/case-v0.4/`; V0.5 adds the top-up of 5.7 and has not been run yet.
 
 | Date | Skill and version | Outcome |
 |---|---|---|
