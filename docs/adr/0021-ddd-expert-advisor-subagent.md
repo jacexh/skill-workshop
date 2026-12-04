@@ -27,14 +27,20 @@ framing, and a trigger in the workflow contract fired late.
   proposal.
 - Each departure of the proposal from the advisor's view is a question for the
   user. Advice enters the model only through the user's choice or delegation.
+- `guard` hands its check to a second subagent,
+  `agents/auditor.md`, so that the code is always reviewed in a
+  context that did not write it, and read-only by its tools on Claude. It
+  receives the scope, the diff base, the file paths, and the decisions that
+  `codify` reported, and no conclusions.
 
 ## Consequences
 
-- Claude loads the advisor as `ddd-expert:advisor`. The Codex plugin manifest
-  declares skills only, so the Codex track keeps the same file and its skills
-  run it in a fresh subagent where the host has one, and inline otherwise.
-  This is a deliberate difference between the tracks; the skills and the
-  workflow contract stay identical.
+- Claude loads the subagents as `ddd-expert:advisor` and
+  `ddd-expert:auditor`. Codex has subagents, but its plugin
+  manifest declares skills only, so the Codex track keeps the same files and
+  its skills run them in a fresh Codex subagent, without the tool limits of
+  the Claude definition. This is a deliberate difference between the tracks;
+  the skills and the workflow contract stay identical.
 - Each strategic design costs two advisor calls, and each tactical design two
   per context.
 - One consultation per step does not cover what the user's answers change
