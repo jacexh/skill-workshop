@@ -1,15 +1,14 @@
 ---
 name: ddd-python-domain
-description: Python House Style for accepted Aggregate Roots, Entities, Value Objects, Domain Services, Domain-owned Ports, and Repository contracts.
+description: Python House Style for Aggregate Roots, Entities, Value Objects, Domain Services, Domain-owned Ports, and Repository contracts.
 ---
 
 # Python Domain Layer
 
 ## Applies When
 
-Load this leaf when Python Domain objects or their write Repository contracts
-are touched. The accepted domain-object design supplies names, facts, lifecycle,
-behavior, invariants, capabilities, and Domain Events.
+Load this leaf when Python Domain objects or their Repository contracts
+are touched.
 
 ## Placement
 
@@ -24,7 +23,7 @@ library and Domain-focused packages only.
   state and read-only mapping properties.
 - Factories establish valid new state. `reconstitute()` restores valid existing
   state and records no creation behavior.
-- Named methods own business transitions; outer layers read properties only for
+- Each command is a named method; outer layers read properties only for
   mapping, identity, and safe result construction.
 - Value Objects use frozen slotted dataclasses, normalize in `__post_init__`,
   and have value equality.
@@ -34,19 +33,19 @@ library and Domain-focused packages only.
   A Factory assigns new identity with `uuid7()`.
 - Closed Domain values use plain `Enum`, translated via `.value` at mapping
   boundaries; `IntEnum` or `StrEnum` only when primitive substitutability is
-  part of the accepted model.
+  part of the Ubiquitous Language.
 
 Pydantic and SQLAlchemy types remain outside Domain.
 
 ## Lifecycle Realization
 
-For an accepted request-scoped optimistic lifecycle, a new Root has version
+For the default request-scoped optimistic lifecycle, a new Root has version
 `0`, Infrastructure inserts stored version `1`, and `save()` leaves the loaded
 instance stale. Reload before a later mutation.
 
-For an accepted resident lifecycle, the live instance remains authoritative and
+When the project keeps an Aggregate live in memory, the live instance remains authoritative and
 persistence receives an immutable snapshot/checkpoint. Serialize live behavior
-through the accepted single-owner mechanism; a checkpoint token is a persistence
+through a single-owner mechanism; a checkpoint token is a persistence
 detail.
 
 ## Domain Service
@@ -55,17 +54,16 @@ Domain Services are synchronous.
 
 ## Domain-owned Port
 
-Declare each accepted Domain-owned Port as a narrow `Protocol` beside its direct
-Domain owner. Use idiomatic signatures and injection for its accepted sparse
-Methods.
+Declare each Domain-owned Port as a narrow `Protocol` beside the Domain code
+that calls it.
 
 ## Repository
 
-The write Repository `Protocol` exposes `get(root_id) -> Root` and
+The Repository `Protocol` exposes `get(root_id) -> Root` and
 `save(root) -> None`.
 
 ## Verification
 
 Test factories, reconstitution, invariants, transitions, Value Object equality,
-Domain Service decisions, and accepted event recording with real Domain
-objects. A focused fake is reserved for an accepted Domain-owned Port.
+Domain Service decisions, and event recording with real Domain
+objects. A focused fake is reserved for a Domain-owned Port.

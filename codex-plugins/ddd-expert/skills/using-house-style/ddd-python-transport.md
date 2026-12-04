@@ -12,7 +12,7 @@ subscriber, or task processor is touched.
 
 ## Adapter Contract
 
-Transport decodes one external contract, extracts accepted actor/correlation
+Transport decodes one external contract, extracts actor/correlation
 facts, maps it to one Application contract, delegates once, and maps the result
 or error. Pydantic and generated contracts remain in Transport. Domain
 construction owns business validity; Transport schemas own external shape and

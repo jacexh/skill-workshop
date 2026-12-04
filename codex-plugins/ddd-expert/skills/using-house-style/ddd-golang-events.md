@@ -1,14 +1,14 @@
 ---
 name: ddd-golang-events
-description: Go House Style for accepted local Domain Events, collections, dispatch, and same-context handlers.
+description: Go House Style for Domain Events, their collections and dispatch, and the Event Handlers of this context's events.
 ---
 
 # Go Domain Events
 
 ## Applies When
 
-Load this leaf only when the accepted design contains a local Domain Event or a
-same-context event reaction. Use
+Load this leaf only when an Aggregate records a Domain Event or this context
+handles one. Use
 `github.com/go-jimu/components/ddd/event`, and
 `github.com/go-jimu/components/ddd/event/outbox` for must-run handlers.
 
@@ -20,7 +20,7 @@ Place event types in the producing Domain and handlers under the same context's
 such as `EventKindUserCreated event.Kind = "user.created"`.
 
 The Aggregate holds an `event.Events` field, changes state, then calls `Add`
-with the accepted fact. Reconstitution records no creation event.
+with the event. Reconstitution records no creation event.
 
 An event that a must-run handler listens to is stored as JSON until the handler
 succeeds, so its `json` tags are a stored contract that evolves by the "Events"
@@ -30,12 +30,12 @@ state.
 
 ## Handler Kinds
 
-The reacting Policy's failure outcome
-([ddd-collaboration.md](ddd-collaboration.md#local-domain-event-shape)) decides
-the handler kind:
+An Event Handler is best-effort unless the project or the user requires its
+reaction to survive a process stop
+([ddd-collaboration.md](ddd-collaboration.md#domain-event-shape)):
 
-- **Best-effort**: losing the reaction on a process stop is accepted. The
-  handler implements `event.Handler` and subscribes to the in-memory
+- **Best-effort**, the default: a reaction lost on a process stop stays lost.
+  The handler implements `event.Handler` and subscribes to the in-memory
   `event.InMemoryDispatcher`.
 - **Must-run**: the reaction must survive a process stop. The handler
   implements `outbox.Handler` and subscribes to the Outbox. The Relay runs it
@@ -59,7 +59,7 @@ raises events runs in `Within` ([ddd-golang-transactions.md](ddd-golang-transact
 and a dispatch error rolls the transaction back and is returned.
 
 The loaded Aggregate may supply that command's result and drained events, then
-is stale. A handler that changes state enters a fresh Application command and
+is stale. A handler that changes state enters a fresh Application use case and
 transaction.
 
 ## Handler Shape
@@ -102,7 +102,7 @@ A best-effort handler that needs per-Aggregate order uses `event.Keyed` with the
 Aggregate identity, or Runtime supplies `event.WithKeyFunc`. A must-run
 reconciler needs no order across transactions.
 
-For a producer-owned published fact, the handler shape continues in
+For an Event Handler that publishes an Integration Message, the shape continues in
 [ddd-golang-messages.md](ddd-golang-messages.md).
 
 ## Registration and Verification
@@ -116,5 +116,5 @@ and handler mapping with the real event value. With an Outbox, show that the use
 case saves and dispatches in one committed transaction and rolls back on a
 dispatch error. On a real database, show that the record commits and rolls back
 with the Aggregate, and that a must-run handler's effect is the same on every
-attempt. Composition evidence proves that every accepted handler is registered
+attempt. Composition evidence proves that every Event Handler is registered
 and reachable.

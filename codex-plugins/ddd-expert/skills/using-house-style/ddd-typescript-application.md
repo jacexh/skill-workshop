@@ -1,6 +1,6 @@
 ---
 name: ddd-typescript-application
-description: TypeScript House Style for Application methods, assemblers, commands, queries, and Units of Work.
+description: TypeScript House Style for the Application entry, use cases, assemblers, and queries.
 ---
 
 # TypeScript Application Layer
@@ -8,7 +8,7 @@ description: TypeScript House Style for Application methods, assemblers, command
 ## Applies When
 
 Load this leaf when a TypeScript use case, entry, assembler, Application DTO,
-QueryRepository, semantic outbound port, or transaction scope is touched.
+Query Repository, or Application Port is touched.
 
 ## Application Entry and Assembler
 
@@ -23,30 +23,24 @@ state. DTOs are `Readonly` values; new objects enter through the Domain Factory.
 Name the functions `assemble<Object>DTO()` (DTO to Domain) and
 `assemble<Object>Entity()` (Domain to DTO).
 
-## Command and Unit of Work
+## Use Case Shape
 
-Commands and results use readonly structural types. An Application method
-coordinates the use case and calls named Domain behavior.
+Use-case inputs and results use readonly structural types. A use case that runs
+a command loads the Aggregate, runs the command, and saves it. Domain remains
+transaction-unaware.
 
-For an accepted multi-Root local transaction, Application defines the Unit of
-Work callback. Infrastructure supplies every participating Repository from the
-same concrete Kysely transaction. Domain remains transaction-unaware.
-
-Accepted event flows use
-[ddd-typescript-events-messages.md](ddd-typescript-events-messages.md). Accepted
-tasks use [ddd-typescript-taskqueue.md](ddd-typescript-taskqueue.md).
+Event flows use
+[ddd-typescript-events-messages.md](ddd-typescript-events-messages.md). Tasks
+use [ddd-typescript-taskqueue.md](ddd-typescript-taskqueue.md).
 
 ## Query Shape
 
 Expose reads as Application methods, or a query object chosen by the
 [shared read-side rule](ddd-core.md#application-and-transport-shape), returning
-readonly read models. A focused Aggregate read may load and map the existing Root; lists,
-search, reports, and other distinct read semantics use an asynchronous
-Application-owned QueryRepository. A read model needs no separate Handler or store.
+readonly read models through an asynchronous Application-owned Query
+Repository.
 
 ## Verification
 
 Use real use cases and Domain objects with focused typed fakes. Prove mapping,
-semantic call order, immutable results, and the complete accepted Repository set
-inside a Unit of Work. Prove physical transaction participation separately at
-the Kysely/MySQL boundary.
+semantic call order, and immutable results.

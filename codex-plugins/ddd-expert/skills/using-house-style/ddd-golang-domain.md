@@ -1,16 +1,14 @@
 ---
 name: ddd-golang-domain
-description: Go House Style for accepted Aggregate Roots, Entities, Value Objects, Domain Services, Domain-owned Ports, Repository contracts, validation, and lifecycle realization.
+description: Go House Style for Aggregate Roots, Entities, Value Objects, Domain Services, Domain-owned Ports, Repository contracts, validation, and lifecycle realization.
 ---
 
 # Go Domain Layer
 
 ## Applies When
 
-Load this leaf when accepted Go Aggregate Roots, Entities, Value Objects,
-Domain Services, Domain-owned Ports, or write Repository contracts are touched.
-Accepted design supplies their names, facts, lifecycle, behavior, invariants,
-and Port Methods.
+Load this leaf when Go Aggregate Roots, Entities, Value Objects, Domain
+Services, Domain-owned Ports, or Repository contracts are touched.
 
 ## Aggregate Shape and Mapping Surface
 
@@ -25,9 +23,9 @@ This house style permits exported Domain fields so hand-written assemblers and c
 - mutable slices, maps and pointers are copied at the mapping boundary so a caller cannot mutate Aggregate state through an alias;
 - Domain structs may carry `validate` tags, but never protobuf, HTTP or ORM tags. JSON tags appear only on Domain Events the Outbox stores ([ddd-golang-events.md](ddd-golang-events.md)).
 
-The Aggregate still exposes intention-revealing methods for every business change.
+The Aggregate still exposes a method for every command.
 
-A behavior confirmed under a Root or Entity belongs on that type's receiver. Keep a package function only for construction, an ownerless pure calculation, or a private algorithm called by the owning method. A function whose main argument is one Domain object and whose purpose is to inspect or change that object's state should normally be a method.
+A command of a Root, or a rule of an inner Entity, belongs on that type's receiver. Keep a package function only for construction, an ownerless pure calculation, or a private algorithm called by the owning method. A function whose main argument is one Domain object and whose purpose is to inspect or change that object's state should normally be a method.
 
 A Factory such as `NewUser` assigns a new UUIDv7 identity, normalizes its inputs, and returns the result of `Validate()`. `Validate()` runs one package-level `validator.New()` instance over the struct's `validate` tags and wraps any failure with the Aggregate's sentinel error, such as `ErrInvalidUser`, through `%w`. A behavior method such as `Rename` validates its own input and returns that sentinel before it changes state.
 
@@ -36,28 +34,26 @@ A Factory such as `NewUser` assigns a new UUIDv7 identity, normalizes its inputs
 An Infrastructure converter may restore an existing Aggregate with a struct
 literal and then call `Validate()`. An Application assembler follows the same
 rule for existing DTO state. These are the mapping exceptions to Factory
-creation. When accepted events exist, their collection initialization follows
+creation. When the Aggregate records events, their collection initialization follows
 [`ddd-golang-events.md`](ddd-golang-events.md).
 
 ## Mutation and Persistence Lifecycle
 
-- The Aggregate Root controls changes to owned Entities and enforces invariants synchronously.
 - Domain methods change in-memory state and record Domain Events; outer layers save, publish, enqueue, log, and run concurrent or provider work.
-- Persist owned Entities and Value Objects with their root unless the confirmed Model establishes an independent Aggregate.
 - Technical audit timestamps stay in the DO. Put time in Domain only when business behavior uses it, and pass the authoritative time into the operation when determinism matters.
 
-Implement the lifecycle branch named by accepted project or DDD authority;
+An Aggregate is request-scoped unless the project keeps it live in memory;
 persistence technology does not select the branch.
 
 ### Request-scoped Aggregate
 
-A Repository-loaded Aggregate may use optimistic locking as
+A Repository-loaded Aggregate uses optimistic locking as
 [database.md](database.md#request-scoped-optimistic-aggregate-lifecycle) defines.
 Under this branch, a successful `Save` makes that loaded instance stale. Application may map already-produced results and drain that transaction's events, but must not mutate or save it again. Reload when a later operation or caller requires current state or the new persistence token.
 
 ### Resident Aggregate with checkpoint persistence
 
-Under this branch, the long-lived in-memory Aggregate remains the live runtime authority across checkpoints. Serialize its behavior with the accepted mailbox, lock, or single-owner mechanism. Persistence receives an immutable snapshot/checkpoint; writing a checkpoint does not replace or overwrite the resident instance. A database version may be a checkpoint token rather than a Domain version.
+Under this branch, the long-lived in-memory Aggregate remains the live runtime authority across checkpoints. Serialize its commands with a mailbox, lock, or single-owner mechanism. Persistence receives an immutable snapshot/checkpoint; writing a checkpoint does not replace or overwrite the resident instance. A database version may be a checkpoint token rather than a Domain version.
 
 ## Entity and Value Object
 
@@ -67,18 +63,17 @@ Object's methods return a new value.
 
 ## Domain Service
 
-A Domain Service has a semantic filename and calls public Aggregate behavior
-rather than assigning exported state. When a confirmed same-context use case must change several independent roots atomically, the Domain Service owns the named cross-Aggregate business rule and applies it through those roots' public behavior. Application still loads and saves every root and defines the transaction scope. The presence of a Domain Service does not itself authorize the stronger consistency boundary.
+A Domain Service has a semantic filename, reads the Roots it is given, and
+returns its decision; it assigns no exported state.
 
 ## Domain-owned Port
 
-Declare each accepted Domain-owned Port as a narrow interface beside its direct
-Domain owner. Use idiomatic signatures and injection for its accepted sparse
-Methods.
+Declare each Domain-owned Port as a narrow interface beside the Domain code
+that calls it.
 
 ## Repository Contract
 
-Place the write Repository contract in `domain/repository.go`. It represents a collection of Aggregate Roots, not a table API:
+Place the Repository contract in `domain/repository.go`. It represents a collection of Aggregate Roots, not a table API:
 
 ```go
 package domain
@@ -92,10 +87,10 @@ type Repository interface {
 ```
 
 Return stable not-found and concurrency errors that outer layers classify with
-`errors.Is/As`. Reads beyond one focused Aggregate use an Application
-QueryRepository; see [`ddd-golang-cqrs.md`](ddd-golang-cqrs.md).
+`errors.Is/As`. Reads use an Application Query Repository; see
+[`ddd-golang-cqrs.md`](ddd-golang-cqrs.md).
 
-For an accepted `components/fsm` lifecycle, load
+For a `components/fsm` lifecycle, load
 [`ddd-golang-fsm.md`](ddd-golang-fsm.md).
 
 ## Import Boundary and Verification
@@ -107,6 +102,6 @@ Generated contracts, ConnectRPC, xorm, Kafka, Asynq, Redis, Fx, the rest of
 `internal/pkg`, Infrastructure, and another context's internals remain outer.
 
 Test Factories, `Validate`, Aggregate invariants, state transitions, Domain
-Service decisions, and accepted no-op behavior directly. Domain tests use real
-objects; an accepted Domain-owned Port may use one focused fake. Event and
+Service decisions, and no-op commands directly. Domain tests use real
+objects; a Domain-owned Port may use one focused fake. Event and
 FSM evidence follows their dedicated leaves.

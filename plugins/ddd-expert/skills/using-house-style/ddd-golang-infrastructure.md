@@ -1,6 +1,6 @@
 ---
 name: ddd-golang-infrastructure
-description: Go adapter boundaries and routing for persistence, transactions, outbound ports, and provider errors.
+description: Go adapter boundaries and routing for persistence, transactions, Domain-owned and Application Ports, and provider errors.
 ---
 
 # Go Infrastructure Layer
@@ -16,16 +16,16 @@ internal/business/<context>/infrastructure/
   do.go                    # private xorm Data Objects
   convert.go               # pure DO <-> exported Domain/read-model mapping
   <aggregate>_repository.go
-  query_repository.go      # one struct per read data source, implementing its QueryRepository contracts
+  query_repository.go      # one struct per read data source, implementing its Query Repository contracts
   <port>_adapter.go        # Domain-owned Port or outbound provider adapter
-  <receiver>_acl.go        # outbound ACL to another context
+  <context>_acl.go         # Application Port adapter to another context
 ```
 
 - Data Objects describe persistence, not Domain behavior. Mandatory columns and physical types follow [database.md](database.md); the persistence guide owns their Go mapping.
 - `convert.go` performs pure mechanical mapping. It does no I/O, logging, transaction control, authorization, or business decisions.
-- A Domain Repository adapter persists one Aggregate Root and its owned state.
-- A QueryRepository adapter implements an Application-owned read port and returns Application read models.
-- A Domain-owned Port adapter fulfills its Domain contract from one or more external sources.
+- A Repository adapter persists one Aggregate Root and its owned state.
+- A Query Repository adapter implements its Application contract and returns Application read models.
+- A Domain-owned Port adapter fulfills its Domain contract from one or more external sources; an Application Port adapter, an ACL when the authority is another context, translates to that authority's contract.
 - Compile-time assertions make the implemented inward contract visible.
 - Shared engines and provider clients arrive from `internal/pkg`; a bounded-context adapter does not load config or open process-wide clients.
 
@@ -34,15 +34,15 @@ internal/business/<context>/infrastructure/
 - For xorm Data Objects, persistence conversion, or write Repositories, read
   [ordinary persistence](ddd-golang-persistence.md) and the affected
   [database rules](database.md).
-- For QueryRepository SQL and read mapping, read [CQRS](ddd-golang-cqrs.md)
+- For Query Repository SQL and read mapping, read [CQRS](ddd-golang-cqrs.md)
   and the affected database rules; load persistence conversion only if touched.
-- For a confirmed multi-Root local atomic change, read
+- For a use case that dispatches to the Outbox, read
   [transaction participation](ddd-golang-transactions.md).
-- For outbound-only ports or ACLs, use the adapter rules below.
+- For Port adapters or ACLs, use the adapter rules below.
 
 ## Outbound Adapters
 
-Infrastructure fulfills Domain-owned Ports and Application Ports through external APIs, Kafka, cache, taskqueue, or other providers. Keep source composition, generated clients, credentials, topics, serialization, and any accepted fulfillment policy here.
+Infrastructure fulfills Domain-owned Ports and Application Ports through external APIs, Kafka, cache, taskqueue, or other providers. Keep source composition, generated clients, credentials, topics, serialization, and fulfillment policy here.
 
 ## Verification
 

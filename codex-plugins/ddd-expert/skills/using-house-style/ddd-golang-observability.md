@@ -1,13 +1,13 @@
 ---
 name: ddd-golang-observability
-description: Go House Style for accepted OpenTelemetry construction, Connect interception, propagation, log correlation, and shutdown.
+description: Go House Style for OpenTelemetry construction, Connect interception, propagation, log correlation, and shutdown.
 ---
 
 # Go OpenTelemetry
 
 ## Applies When
 
-Load this leaf only when the accepted Go service stack includes OpenTelemetry.
+Load this leaf only when the Go service uses OpenTelemetry.
 
 ## Runtime Shape
 

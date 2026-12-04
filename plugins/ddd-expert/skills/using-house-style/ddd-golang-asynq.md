@@ -1,13 +1,13 @@
 ---
 name: ddd-golang-asynq
-description: Go House Style for an accepted Asynq task provider, Redis configuration, registration, and lifecycle.
+description: Go House Style for the Asynq task provider, Redis configuration, registration, and lifecycle.
 ---
 
 # Go Asynq Runtime
 
 ## Applies When
 
-Load this leaf only when the accepted Go task provider is Asynq. Load
+Load this leaf only when the Go task provider is Asynq. Load
 [ddd-golang-taskqueue.md](ddd-golang-taskqueue.md) for the provider-neutral task
 contract and processor shape.
 
@@ -24,7 +24,7 @@ middleware, health, and timeouts.
 Processors and Runtime logging read the task identity from
 `taskqueue.ExecutionInfoFromContext`.
 
-Bounded Context modules contribute `taskqueue.Processor` and accepted
+Bounded Context modules contribute `taskqueue.Processor` and
 `taskqueue.PeriodicTask` values. Runtime registers them before startup. The
 worker and scheduler are entry points whose `Start` and `Shutdown` the Runtime
 orders with the others; the enqueue client stays usable until the event

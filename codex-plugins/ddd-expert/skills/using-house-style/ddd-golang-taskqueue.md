@@ -7,15 +7,15 @@ description: Go House Style for protobuf-backed internal task contracts, Transpo
 
 ## Applies When
 
-A Task Queue is an internal delivery mechanism for accepted deferred Application
-work. Once that code surface exists, use:
+A Task Queue is an internal delivery mechanism for deferred Application work,
+and for the Event Handlers whose source is the schedule. Once that code surface exists, use:
 
 - `github.com/go-jimu/components/taskqueue` for provider-neutral contracts.
 
 Load the selected provider leaf separately; for Asynq, use
 [`ddd-golang-asynq.md`](ddd-golang-asynq.md).
 
-An external bounded context sends an Integration Message. It never enqueues
+Another context sends an Integration Message. It never enqueues
 another context's internal task directly.
 
 ## Responsibility and Placement
@@ -33,7 +33,7 @@ internal/business/<context>/
       <task>.go             # TaskType, Definition, task constructor
   transport/
     taskprocessor/
-      <task>.go             # taskqueue.Processor -> one Application Command
+      <task>.go             # taskqueue.Processor -> one Application use case
   <context>.go              # processor/periodic contribution
 
 internal/pkg/taskqueue/
@@ -42,11 +42,11 @@ internal/pkg/taskqueue/
 
 | Responsibility | Owner |
 |---|---|
-| Business eligibility, deadline, and terminal state | Domain/Application |
+| Business eligibility, deadline, and terminal state | Domain |
 | Versioned task payload schema | Owning context under `proto/<context>/task/v1` |
 | Task type, definition, and task construction | Application `task` package |
-| Enqueue accepted deferred work | Application through `taskqueue.Enqueuer` |
-| Decode one task and delegate to one command | Transport `taskprocessor` |
+| Enqueue deferred work | Application through `taskqueue.Enqueuer` |
+| Decode one task and delegate to one use case | Transport `taskprocessor` |
 | Redis, Asynq options, worker retry, concurrency, middleware, lifecycle | Runtime |
 | Provider-neutral periodic task and semantic schedule | BC assembly |
 | Asynq schedule registration and lifecycle | Runtime |
@@ -84,18 +84,18 @@ type. `TaskType` identifies the semantic payload schema;
 protobuf is the payload codec. Keep those concepts separate throughout
 Application, Transport, provider adapters, and tests.
 
-Assign `taskqueue.WithID` only when the accepted workflow wants one in-flight
+Assign `taskqueue.WithID` only when the workflow wants one in-flight
 task per identity, and handle `taskqueue.ErrDuplicateTask` as an expected
 outcome. Otherwise leave the ID unset so the provider assigns one.
 
 The optional `Definition.Queue` is a provider-neutral lane. Set it only when an
-accepted operational constraint needs a named lane; otherwise leave it empty for
+operational constraint needs a named lane; otherwise leave it empty for
 the runtime default.
 
 ## Enqueue from Application
 
 Application may directly depend on `taskqueue.Enqueuer` and the provider-neutral
-task contract. It sets a provider-neutral enqueue option only when the accepted
+task contract. It sets a provider-neutral enqueue option only when the
 workflow needs that policy, and validates the options before calling
 `Enqueuer`:
 
@@ -118,7 +118,7 @@ configuration, `asynq.Option`, and worker retry metadata remain in Runtime.
 
 A processor lives under `transport/taskprocessor`, implements one
 `taskqueue.Processor`, decodes with `taskqueue.DecodeProto`, maps to one
-Application Command, and delegates once:
+Application use case, and delegates once:
 
 ```go
 // internal/business/document/transport/taskprocessor/review_document.go
@@ -141,7 +141,7 @@ func (p *ReviewDocumentProcessor) Process(ctx context.Context, queued taskqueue.
 
 The processor returns:
 
-- `nil` when the Application use case completed or reached an accepted stable
+- `nil` when the Application use case completed or reached a stable
   no-op;
 - an ordinary error when a later attempt may succeed;
 - an error wrapping `taskqueue.ErrSkipRetry` when the delivery is permanently
@@ -154,14 +154,14 @@ retry.
 
 ## Polling and Follow-up Tasks
 
-"Not ready yet" is an expected workflow state, not a failed provider attempt.
+"Not ready yet" is an expected state of the Aggregate, not a failed provider attempt.
 Application explicitly creates the next delayed task and the current processor
 returns `nil` after that enqueue succeeds.
 
 Every polling flow must have a business deadline, a maximum semantic attempt,
 or a terminal state. Provider
 retry count from `taskqueue.ExecutionInfoFromContext` is diagnostic metadata;
-it must not replace persisted workflow state or drive Domain decisions.
+it must not replace the Aggregate's state or drive Domain decisions.
 
 Use Domain guards, deliberately assigned task IDs, or natural convergence for
 repeated tasks. `WithUnique` and `WithID` are bounded provider features rather
@@ -170,10 +170,10 @@ than Domain rules.
 ## Periodic Tasks
 
 A periodic scheduler only enqueues a normal Internal Task Contract. It does not
-call an Application service or execute business logic itself. BC assembly owns
-the accepted provider-neutral periodic task, including its semantic cron and
+call an Application use case or execute business logic itself. BC assembly owns
+the provider-neutral periodic task, including its semantic cron and
 business timezone. Runtime owns Asynq registration and lifecycle.
-Domain/Application owns business-visible
+The Domain owns business-visible
 due state, deadlines, pause/resume, and catch-up. When schedule
 values are deployment-configurable, Runtime supplies validated values to the BC
 provider without taking ownership of which business task the schedule triggers.
@@ -188,7 +188,7 @@ records when it runs.
 
 ## Provider Runtime
 
-When the accepted provider is Asynq, load
+When the provider is Asynq, load
 [`ddd-golang-asynq.md`](ddd-golang-asynq.md). This leaf remains the authority for
 provider-neutral task contracts, processors, enqueue policy, and periodic task
 values.

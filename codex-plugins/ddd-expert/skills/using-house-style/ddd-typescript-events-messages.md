@@ -1,27 +1,26 @@
 ---
 name: ddd-typescript-events-messages
-description: TypeScript House Style for accepted local Domain Events, Integration Messages, and Kafka adapters.
+description: TypeScript House Style for Domain Events, Integration Messages, and Kafka adapters.
 ---
 
 # TypeScript Events and Integration Messages
 
 ## Applies When
 
-Load this leaf only when the accepted implementation contains a local Domain
-Event or Integration Message. Load
+Load this leaf only when an Aggregate records a Domain Event or the code
+publishes, sends, or receives an Integration Message. Load
 [ddd-collaboration.md](ddd-collaboration.md) for the cross-language ownership
 and mapping contract.
 
-## Local Event Shape
+## Domain Event Shape
 
 Domain Events are readonly Domain values and remain inside their producing
 context. An event carries the affected identities, the established facts, and
-its occurrence time. The Aggregate records the event with its transition. For
-an accepted request-scoped post-commit flow, Application captures/drains events
-within the Unit of Work and dispatches after `execute` resolves.
+its occurrence time. The command records the event. For a request-scoped Aggregate, Application
+drains the events after the save and dispatches them, best-effort.
 
-Place same-context handlers under `application/event-handlers/`. A producing
-handler may import its own producer-owned generated fact type and maps fields
+Place same-context handlers under `application/event-handlers/`. A publishing
+handler may import its own producer-owned generated type and maps fields
 explicitly. Name a handler `<Reaction>On<Event>`, such as
 `PrepareProfileOnUserRegistered`.
 
@@ -32,14 +31,14 @@ envelopes remain outside this local handler.
 
 - Source contracts live under `proto/<owner>/`; generated Protobuf-ES output
   lives under root `gen/`.
-- Published facts use the producer namespace.
-- Asynchronous intents use the receiver namespace and are reached through a
-  local sender port plus Infrastructure mapping.
-- A receiver subscriber decodes one generated payload and delegates to one
-  Application command.
+- A published Integration Message uses the producer namespace.
+- A message to another context uses the receiver namespace and goes through
+  the Application Port named after it, plus Infrastructure mapping.
+- A subscriber decodes one generated payload and delegates to one Application
+  use case.
 
-Use a stable message key for the accepted ordering scope. Propagate message ID,
-contract kind/version, occurrence time, accepted correlation identity, and W3C
+Use a stable message key for the ordering scope. Propagate message ID,
+contract kind/version, occurrence time, correlation identity, and W3C
 trace context in the envelope or headers. Payloads contain the promised facts.
 
 ## Kafka Adapter
@@ -49,7 +48,7 @@ connection, producer/consumer registration, polling, provider disposition,
 group configuration, and shutdown.
 
 The adopted Node 24/pnpm combination requires an explicit compatibility check
-in the target image before Kafka code is accepted: locked install, real
+in the target image before Kafka code is merged: locked install, real
 producer/consumer smoke, and clean worker shutdown. Record that evidence with
 the change.
 

@@ -1,14 +1,14 @@
 ---
 name: ddd-typescript-fsm
-description: TypeScript House Style for an accepted XState Domain lifecycle.
+description: TypeScript House Style for an XState Domain lifecycle.
 ---
 
 # TypeScript Domain FSM
 
 ## Applies When
 
-Load this leaf only when the design or project authority already selected
-an FSM for a TypeScript Domain lifecycle.
+Load this leaf only when a TypeScript Aggregate's state table is realized with an
+FSM; each machine event is one command of the state table.
 
 ## Canonical Shape
 
@@ -17,7 +17,7 @@ actions with Domain names. The Aggregate owns the machine state and exposes
 business methods; Application and Transport call those methods rather than
 sending raw machine events.
 
-Guards and actions are deterministic and I/O-free. Persist the accepted
+Guards and actions are deterministic and I/O-free. Persist the
 business state value and Domain data, then reconstitute the machine through a
 Domain factory. Opaque interpreter snapshots and provider/runtime metadata stay
 outside persistence contracts.
@@ -29,6 +29,6 @@ unchanged, and only then assigns state. The Aggregate starts no actor.
 
 ## Verification
 
-Run the real XState machine through Aggregate methods. Cover accepted edges,
-guards, rejected actions, reconstitution, and the persisted business-state
+Run the real XState machine through Aggregate methods. Cover every state move,
+guards, rejected commands, reconstitution, and the persisted business-state
 representation. Type-level exhaustiveness complements runtime transition tests.

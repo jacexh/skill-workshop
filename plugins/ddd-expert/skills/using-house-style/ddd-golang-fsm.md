@@ -1,14 +1,14 @@
 ---
 name: ddd-golang-fsm
-description: Go House Style for an accepted components/fsm Domain lifecycle.
+description: Go House Style for a components/fsm Domain lifecycle.
 ---
 
 # Go Domain FSM
 
 ## Applies When
 
-Load this leaf only when the design or project authority already selected
-`github.com/go-jimu/components/fsm` for a Go Domain lifecycle.
+Load this leaf only when a Go Aggregate's state table is realized with
+`github.com/go-jimu/components/fsm`.
 
 ## State Shape
 
@@ -32,9 +32,8 @@ Build the machine once in Domain and freeze it with `fsm.MustFreeze` into a
 package-level variable.
 
 Concrete state behavior owns acceptance; a `Condition` only selects among the
-edges of one `from + action`. Add guarded edges before an unguarded one.
-Register an explicit self-transition when staying in the current state is
-accepted behavior. A business method that
+edges of one `from + action`, where the action is the command of the state table. Add guarded edges before an unguarded one.
+Register an explicit self-transition when a command keeps the current state. A business method that
 returns an error, from the behavior or from `Transit`, leaves an Aggregate the
 caller discards.
 
@@ -47,6 +46,6 @@ function; transition definitions remain code.
 
 Test the real frozen machine through Aggregate methods. Cover builder and
 machine checks, supported behaviors, Domain rejections, condition order, the
-guarded `TransitionError` when no condition matches, accepted self-transitions,
-state-change event recording when accepted, and reconstitution from the
+guarded `TransitionError` when no condition matches, self-transitions,
+state-change event recording, and reconstitution from the
 persisted label.

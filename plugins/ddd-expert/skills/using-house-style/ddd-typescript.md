@@ -10,7 +10,7 @@ description: Router and baseline for the TypeScript DDD House Style.
 Use this router when the code is TypeScript/Node.js. Read this
 baseline, then load the smallest complete set of leaves covering the touched
 code surfaces. Conditional leaves remain unloaded until their mechanism exists
-in the accepted implementation.
+in the code.
 
 ## Baseline
 
@@ -51,9 +51,8 @@ source, generated output, and ordered SQL respectively.
 Library APIs follow the documentation of the version pinned in `pnpm-lock.yaml`.
 The leaves state placement, ownership, and gotchas, not API usage.
 
-Accepted project decisions and repository pins take precedence over these
-defaults. Apply the workflow contract's project-convention rule before adopting
-a dependency or changing structure.
+The project's own decisions and repository pins take precedence over these
+defaults.
 
 ## Reference Map
 
@@ -61,9 +60,9 @@ a dependency or changing structure.
 |---|---|
 | Aggregate, Entity, Value Object, Domain Service, Repository | [ddd-typescript-domain.md](ddd-typescript-domain.md) |
 | Domain-owned Port contract, implementation, or composition | [ddd-typescript-domain.md](ddd-typescript-domain.md), [ddd-typescript-infrastructure.md](ddd-typescript-infrastructure.md), and [ddd-typescript-runtime.md](ddd-typescript-runtime.md) when composition changes |
-| Command, Query, Application entry, assembler, Unit of Work | [ddd-typescript-application.md](ddd-typescript-application.md) |
+| Use case, Application entry, assembler | [ddd-typescript-application.md](ddd-typescript-application.md) |
 | ConnectRPC, Fastify, subscriber, task processor | [ddd-typescript-transport.md](ddd-typescript-transport.md) |
-| Kysely/MySQL mapping, QueryRepository, outbound ACL | [ddd-typescript-infrastructure.md](ddd-typescript-infrastructure.md) and [database.md](database.md) for SQL/schema |
+| Kysely/MySQL mapping, Query Repository, Port adapter or ACL | [ddd-typescript-infrastructure.md](ddd-typescript-infrastructure.md) and [database.md](database.md) for SQL/schema |
 | Local Domain Event or Integration Message | [ddd-typescript-events-messages.md](ddd-typescript-events-messages.md) |
 | BullMQ task contract or worker | [ddd-typescript-taskqueue.md](ddd-typescript-taskqueue.md) |
 | Composition, configuration, Pino, telemetry, shutdown | [ddd-typescript-runtime.md](ddd-typescript-runtime.md) |
@@ -71,7 +70,8 @@ a dependency or changing structure.
 
 Load [ddd-core.md](ddd-core.md) for a Domain-owned Port or an affected
 cross-language object/layer shape, and [ddd-collaboration.md](ddd-collaboration.md)
-only for an accepted collaboration contract.
+only when the code publishes an API, handles a Domain Event, or sends or
+receives an Integration Message.
 
 ## Project Shape
 

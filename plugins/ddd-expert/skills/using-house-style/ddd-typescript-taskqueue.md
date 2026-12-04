@@ -1,27 +1,28 @@
 ---
 name: ddd-typescript-taskqueue
-description: TypeScript House Style for accepted BullMQ task contracts, processors, schedulers, and Runtime wiring.
+description: TypeScript House Style for BullMQ task contracts, processors, schedulers, and Runtime wiring.
 ---
 
 # TypeScript Task Queue
 
 ## Applies When
 
-Load this leaf only when the accepted implementation contains distributed
-deferred, background, rate-limited, or scheduled work implemented with BullMQ.
+Load this leaf only when the code runs distributed deferred, background,
+rate-limited, or scheduled work, including the Event Handlers whose source is
+the schedule, with BullMQ.
 
 ## Placement and Contract
 
 - Application owns a provider-neutral versioned task name, readonly payload,
-  and semantic enqueue port under `application/tasks/`.
+  and enqueue contract under `application/tasks/`; the enqueue contract is a
+  shared technical contract, not an Application Port.
 - Infrastructure maps that contract to BullMQ Queue options.
-- Transport decodes one `Job<unknown>` and delegates to one Application command.
+- Transport decodes one `Job<unknown>` and delegates to one Application use case.
 - Platform/Runtime owns Queue, Worker, QueueEvents, Redis, concurrency,
   attempts/backoff, Job Schedulers, registration, and lifecycle.
 
 Payloads contain stable identifiers and the minimum immutable facts needed by
-the command. Business idempotency remains in accepted Domain/Application
-behavior; provider job identity and bounded deduplication remain delivery
+the use case. Business idempotency remains in the Domain; provider job identity and bounded deduplication remain delivery
 settings.
 
 ```ts

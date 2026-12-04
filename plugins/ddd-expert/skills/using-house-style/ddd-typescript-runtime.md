@@ -14,7 +14,7 @@ resources, logging, telemetry, listeners, workers, or shutdown is touched.
 
 Runtime validates configuration before opening resources. Composition uses
 typed factories and ordinary variables. Construct shared Kysely/mysql2, Pino,
-Fastify, and accepted provider resources, pass the minimum dependencies into
+Fastify, and provider resources, pass the minimum dependencies into
 each `<context>.ts`, combine returned routes/subscribers/processors, then start
 active loops.
 
@@ -37,7 +37,7 @@ DSNs, credentials, certificates, and payloads.
 
 ## Telemetry and Lifecycle
 
-When telemetry is accepted, initialize OpenTelemetry JS 2 Node SDK and OTLP
+When the service uses telemetry, initialize OpenTelemetry JS 2 Node SDK and OTLP
 before instrumented libraries. The compiled ESM artifact uses the current
 loader hook required by its instrumentation. Runtime propagates W3C context and
 owns SDK shutdown.

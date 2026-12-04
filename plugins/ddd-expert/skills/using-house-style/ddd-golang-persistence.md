@@ -31,15 +31,15 @@ a stored `Version < 1` by wrapping the Domain sentinel error with `oops`
 context, then returns the result of `Validate()` on the restored Aggregate.
 
 Conversion restores already-existing state. New Aggregate creation calls the
-Domain factory. When the accepted Aggregate records events, initialize its
+Domain factory. When the Aggregate records events, initialize its
 collection as specified by [ddd-golang-events.md](ddd-golang-events.md).
 Mapping remains explicit and uses no reflection or unsafe setters.
 
 ## Ordinary One-Root Repository
 
 The adapter uses an initialized `*xorm.Engine` and one statement per operation.
-Bind external values, select intentional columns, filter accepted deletion
-state, and wrap provider errors at the first controlled boundary.
+Bind external values, select intentional columns, filter deleted
+rows, and wrap provider errors at the first controlled boundary.
 
 The unexported `userRepository` asserts `domain.Repository` at compile time,
 and `NewUserRepository(engine)` returns that interface. Each wrapped error
@@ -57,16 +57,16 @@ carries an `operation` attribute named `<aggregate>.<operation>`, such as
   Domain concurrency-conflict error.
 
 A resident-checkpoint adapter instead accepts the immutable snapshot and
-checkpoint token defined by its accepted design.
+checkpoint token of the resident lifecycle.
 
 When one Aggregate maps to several tables, its Repository owns a local session
 and transaction around all statements, rolling back on failure and closing the
 session. When the database has a transaction Manager, the adapter instead
 follows [Repository participation](ddd-golang-transactions.md#repository-participation).
 
-## QueryRepository Adapter
+## Query Repository Adapter
 
-An accepted Go read side follows
+The Go read side follows
 [ddd-golang-cqrs.md](ddd-golang-cqrs.md). Its xorm adapter resolves its
 session like the write adapter on the same database. It selects explicit
 columns, uses stable indexed ordering, and maps directly to Application read

@@ -12,7 +12,7 @@ subscriber, or task processor is touched.
 
 ## Adapter Contract
 
-An inbound adapter decodes its contract, extracts accepted actor/correlation
+An inbound adapter decodes its contract, extracts actor/correlation
 facts, maps primitives, delegates once to an Application use-case method or query
 object, and maps the result or stable error. Generated and framework types remain
 in Transport.
@@ -31,7 +31,7 @@ map large generated messages.
 
 Hand-written HTTP uses Fastify 5 with `typebox` and
 `@fastify/type-provider-typebox` for params, body, query, and response shape.
-Route schemas decode external syntax; accepted Domain rules remain in Domain
+Route schemas decode external syntax; Domain rules remain in Domain
 construction and behavior.
 
 A message subscriber decodes one generated contract and delegates once; Kafka

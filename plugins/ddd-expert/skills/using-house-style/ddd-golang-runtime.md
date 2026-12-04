@@ -77,7 +77,7 @@ needs cancellation or Close plus a surfaced terminal-error path.
 
 ## Observability
 
-When accepted observability includes OpenTelemetry, load
+When the service uses OpenTelemetry, load
 [`ddd-golang-observability.md`](ddd-golang-observability.md). Runtime remains the
 owner of logging and the execution boundary; the observability leaf owns the
 OTel-specific constructors and propagation shape.

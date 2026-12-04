@@ -1,14 +1,13 @@
 ---
 name: ddd-golang-kafka
-description: Go House Style for an accepted Kafka message adapter, consumer runner, configuration, logging, and lifecycle.
+description: Go House Style for the Kafka message adapter, consumer runner, configuration, logging, and lifecycle.
 ---
 
 # Go Kafka Runtime
 
 ## Applies When
 
-Load this leaf only when the accepted implementation uses Kafka for a Go
-Integration Message path. Load [ddd-golang-messages.md](ddd-golang-messages.md)
+Load this leaf only when Go code delivers Integration Messages through Kafka. Load [ddd-golang-messages.md](ddd-golang-messages.md)
 for provider-neutral contracts and registration.
 
 ## Adopted Adapter
@@ -37,9 +36,9 @@ becomes true only after required registrations and provider startup complete.
 
 ## Ordering
 
-Use a stable `message.Message.Key` for the accepted ordering scope and include a
-monotonic version/sequence only when the accepted consumer contract contains
-that meaning.
+Use a stable `message.Message.Key` for the ordering scope and include a
+monotonic version/sequence only when the consumer contract carries that
+meaning.
 
 When OpenTelemetry is present, Runtime injects/extracts context through provider
 headers according to [ddd-golang-observability.md](ddd-golang-observability.md).

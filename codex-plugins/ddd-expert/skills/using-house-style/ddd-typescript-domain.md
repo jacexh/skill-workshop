@@ -1,21 +1,20 @@
 ---
 name: ddd-typescript-domain
-description: TypeScript House Style for accepted Aggregate Roots, Entities, Value Objects, Domain Services, Domain-owned Ports, and Repository contracts.
+description: TypeScript House Style for Aggregate Roots, Entities, Value Objects, Domain Services, Domain-owned Ports, and Repository contracts.
 ---
 
 # TypeScript Domain Layer
 
 ## Applies When
 
-Load this leaf when TypeScript Domain objects or their write Repository
-contracts are touched. Accepted design supplies the object names, facts,
-lifecycle, behavior, invariants, capabilities, and Domain Events.
+Load this leaf when TypeScript Domain objects or their Repository
+contracts are touched.
 
 ## Placement and Shape
 
-Place Domain code under `src/business/<context>/domain/`. Behavior-rich
-Aggregates and Entities use classes with ECMAScript private state and named
-methods. Read accessors exist for mapping, identity, and safe result creation.
+Place Domain code under `src/business/<context>/domain/`. Aggregates and
+Entities use classes with ECMAScript private state and a named method per
+command. Read accessors exist for mapping, identity, and safe result creation.
 Copy mutable inputs and outputs.
 
 Factories establish valid new state. `reconstitute()` restores and validates
@@ -34,26 +33,25 @@ outer boundaries.
 
 ## Lifecycle Shape
 
-For an accepted request-scoped optimistic lifecycle, a new Root uses version
+For the default request-scoped optimistic lifecycle, a new Root uses version
 `0`, Infrastructure stores version `1`, and `save()` leaves the loaded instance
-stale. For an accepted resident lifecycle, the live object remains authoritative
+stale. When the project keeps an Aggregate live in memory, the live object remains authoritative
 and persistence accepts an immutable snapshot/checkpoint.
 
 ## Domain-owned Port
 
-Declare each accepted Domain-owned Port as a narrow interface beside its direct
-Domain owner. Use idiomatic signatures and injection for its accepted sparse
-Methods.
+Declare each Domain-owned Port as a narrow interface beside the Domain code
+that calls it.
 
 ## Repository Contract
 
-Place one write interface beside each accepted Root, with `get(id)` resolving
-`null` for a missing Root, `save(root)`, and its concurrency error. Lists,
-reports, histories, and projections use an Application QueryRepository.
+Place one write interface beside each Aggregate Root, with `get(id)` resolving
+`null` for a missing Root, `save(root)`, and its concurrency error. Reads use
+an Application Query Repository.
 
 ## Verification
 
 Test creation, reconstitution, invariants, transitions, Value Object equality,
-Domain Services, accepted Domain-owned Ports with focused fakes, and accepted
+Domain Services, Domain-owned Ports with focused fakes, and
 event recording with real objects. Type-level assertions supplement rather than
 replace runtime behavior evidence.

@@ -1,93 +1,65 @@
 ---
 name: ddd-collaboration
-description: Language-neutral House Style for realizing accepted published APIs, Domain Events, and Integration Messages.
+description: Language-neutral House Style for published APIs, Domain Events, and Integration Messages.
 ---
 
 # Collaboration Code Realization
 
 ## Applies When
 
-Load this leaf only when the accepted design already contains a published
-synchronous API, a local Domain Event, a Published Fact Contract, or an
-Asynchronous Intent Contract. The design under `docs/ddd-expert/`, when one exists, decides which
-collaboration exists and what it means. This leaf fixes the ownership, mapping, and verification rules
-those components follow in code.
+Load this leaf when the code publishes a synchronous API, records or handles a
+Domain Event, or sends or receives an Integration Message. The design decides
+which Event Handlers and Application Ports exist; this leaf fixes where each
+part lives in code.
 
 ## Placement
 
-| Accepted concern | Code owner |
+| Concern | Code owner |
 |---|---|
 | Published request/response contract | Owning context's contract source; generated types end in Transport |
-| Record a local Domain Event | Producing Domain behavior |
-| Dispatch a local Domain Event | Producing Application boundary |
-| Handle a same-context Domain Event | Producing context's Application event handler |
-| Translate a Published Fact Contract | Producing context's Application event handler, sending through the context's publisher Application Port |
-| Send an Asynchronous Intent | Sending Application Port plus Infrastructure ACL |
-| Decode an Integration Message | Receiving Transport subscriber |
+| Record a Domain Event | The command that establishes it |
+| Dispatch a Domain Event | Producing Application, after the save |
+| Event Handler of a Domain Event of this context | Application event handler |
+| Publish an Integration Message to other contexts | Producing Application event handler, through the adopted publisher contract |
+| Call another context or an external system | Its Application Port, with an Infrastructure adapter (an ACL for another context) |
+| Event Handler of an Integration Message | Receiving Transport subscriber |
 | Broker clients, polling, acknowledgement, registration, and lifecycle | Infrastructure / Runtime |
 
-Local Domain Event types stay inside their Bounded Context. Published contracts
-use their owning context's generated namespace. Provider envelopes and metadata
-remain outside Domain and Application contracts.
+Domain Event types stay inside their Bounded Context. Provider envelopes and
+metadata stay outside Domain and Application contracts.
 
-## Published Synchronous API Shape
+## Published Synchronous API
 
-- Contract operations use the published language of the owning context.
-- Commands express intent and return the accepted admission or use-case result.
-- Queries return immutable read contracts.
-- Transport maps generated request values and trusted actor context into one
-  Application call, then maps stable outcomes to the public response.
-- Authorization, timeout, error, consistency, and version semantics are
-  represented by the published contract or its adjacent public documentation.
-- Each consuming context translates the published language at its boundary;
-  generated service types do not enter Domain.
+Transport maps generated request values and trusted actor context into one
+Application use case, then maps stable outcomes to the public response. Each
+consuming context translates the published language at its boundary; generated
+service types never enter its Domain.
 
-## Local Domain Event Shape
+## Domain Event Shape
 
-- Use a past-tense Domain name and an immutable payload containing the Domain
-  facts required by the Policies that react to it.
-- Record the event in the same Domain operation that establishes the fact.
-- Keep transport names, topics, provider headers, offsets, trace identifiers,
-  retry state, and log fields outside the event.
-- Application drains or captures events at the accepted transaction boundary
-  and dispatches each reacting Policy through its registered handler. When a
-  Policy's failure outcome must survive a process stop, use the durable event
-  or message flow of the active-language leaf instead of in-process dispatch;
-  when that leaf has none, raise a ⚠️ **Conflict** before implementing the
-  Policy.
-- A same-context handler maps the event to one named Domain intent or to one
-  producer-owned fact contract.
+- A past-tense name from the Events of `context.md`, and an immutable payload
+  holding the facts its Event Handlers need.
+- Topics, provider headers, offsets, trace identifiers, and retry state stay
+  outside the event.
+- An Application event handler delegates to one use case or publishes one
+  Integration Message.
+- An Event Handler is best-effort by default: a reaction lost when the process
+  stops stays lost, a risk that most projects accept for a simpler design. It is must-run, through the Outbox of the active-language
+  leaf, only when the project or the user requires the reaction to survive a
+  process stop; the Outbox record then commits with the Aggregate. Where that
+  leaf has no Outbox, report the requirement as a decision for the project.
 
 ## Integration Message Shape
 
-### Published Fact Contract
-
-- The producer owns the schema and generated namespace.
-- A producing Application event handler maps the selected local fact into the
-  published payload.
-- The payload contains stable identities and the occurrence-time facts promised
-  to consumers, rather than an Aggregate snapshot.
-
-### Asynchronous Intent Contract
-
-- The receiver owns the schema and generated namespace.
-- The sender's Application calls a local Application Port.
-- The sender's Infrastructure ACL maps local intent to the receiver-owned
-  generated contract.
-
-### Consuming Adapter
-
-- Decode the envelope and generated payload in Transport.
-- Extract stable message identity and accepted correlation metadata.
-- Map to one local Application command and delegate once.
-- Return the semantic processing result to Runtime so the provider adapter can
-  apply its configured acknowledgement policy.
+- A message that a context publishes about itself uses a schema that the
+  producer owns. Its payload holds stable identities and the occurrence-time
+  facts promised to consumers, not an Aggregate snapshot.
+- A message that a context sends to ask another context to act goes through the
+  Application Port named after the receiver, and uses a schema that the
+  receiver owns; the Port's ACL maps the call to it.
+- A subscriber decodes the envelope and generated payload in Transport, maps it
+  to one Application use case, delegates once, and returns the result so that
+  Runtime applies its acknowledgement policy.
 
 The active-language message leaf defines envelope construction, registry,
-provider API, and exact disposition behavior.
-
-## Related Leaves
-
-- [ddd-core.md](ddd-core.md) for cross-language layer and object realization.
-- Use the active-language router for concrete event, message, and transport
-  leaves.
+provider API, and disposition.

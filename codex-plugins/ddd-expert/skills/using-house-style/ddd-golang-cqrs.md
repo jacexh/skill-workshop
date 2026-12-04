@@ -1,28 +1,20 @@
 ---
 name: ddd-golang-cqrs
-description: Go House Style for an accepted QueryRepository, Application read model, focused Aggregate read, and projection adapter.
+description: Go House Style for Query Repositories and Application read models.
 ---
 
 # Go Read Side
 
 ## Applies When
 
-Load this leaf when the accepted implementation contains an Application read
-model, QueryRepository, read projection, or focused one-Aggregate query. This
-leaf fixes Go placement and code shape; it does not decide whether a separate
-read side exists.
+Load this leaf when the code contains a Query Repository or an Application read
+model. Every read goes through a Query Repository: one per Aggregate Root,
+shared by every client, plus each cross-Aggregate one that `design.md` lists.
 
-## Focused Aggregate Read
+## Query Repository Contract
 
-An accepted focused read uses a named Application method, loads the full
-Aggregate through its Domain Repository, and maps an immutable result with the
-assembler, such as `AssembleUserEntity`. Transport receives the result rather
-than the Aggregate.
-
-## QueryRepository Contract
-
-Declare each contract in `application/query/<read_concern>.go` beside its read
-models, grouping operations by consumer semantics.
+Declare each contract under its design name in `application/query/`, beside its
+read models.
 
 Each operation takes a filter value, such as `ListUsersFilter`, and returns a
 consumer-named read model, such as `UserPage` with its `Items` and
@@ -42,12 +34,11 @@ explicit columns, aliases, filters, and stable indexed order. Map query rows
 directly into read models; do not reconstitute an Aggregate on this
 path.
 
-Read `Limit+1` rows to derive the next cursor, filter accepted deletion state,
+Read `Limit+1` rows to derive the next cursor, filter deleted rows,
 and wrap a provider error once with `oops` and an `operation` attribute.
 
-Projection writers, when accepted, live in Infrastructure and consume the
-accepted event/message contract. The read store and freshness behavior follow
-the accepted implementation authority.
+A projection that the design does not list is a gap: report it rather than
+write one.
 
 ## Verification
 

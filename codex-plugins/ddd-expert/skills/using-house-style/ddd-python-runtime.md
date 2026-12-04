@@ -13,8 +13,8 @@ logging, tracing, active loops, or shutdown is touched.
 ## Composition
 
 `runtime/bootstrap.py` loads one `pydantic-settings` object, configures logging
-and accepted tracing, constructs process resources, then constructs Bounded
-Context adapters, Application instances, and accepted handler/Transport
+and tracing when used, constructs process resources, then constructs Bounded
+Context adapters, Application instances, and handler/Transport
 registrations. Use plain constructors.
 
 Create one Engine per database and one shared synchronous `httpx.Client` per
@@ -32,7 +32,7 @@ execution owner emits one completion record containing operation, outcome,
 duration, and safe identifiers. Application logs an independently valuable
 business fact; Domain remains logging-free.
 
-Bind available `request_id`, `trace_id`, `span_id`, and accepted correlation
+Bind available `request_id`, `trace_id`, `span_id`, and correlation
 identity. Configuration logging uses an allow-list of non-secret startup facts.
 DSNs, credentials, tokens, payloads, SQL parameters, and unrestricted headers
 remain excluded.
@@ -43,7 +43,7 @@ new semantic owner exists.
 
 ## Telemetry and Shutdown
 
-When tracing is accepted, Runtime configures the OpenTelemetry Python SDK, OTLP,
+When the service traces requests, Runtime configures the OpenTelemetry Python SDK, OTLP,
 and applicable instrumentation before the instrumented resource starts. Runtime
 owns context propagation, flush, and SDK shutdown; Domain remains telemetry-free.
 

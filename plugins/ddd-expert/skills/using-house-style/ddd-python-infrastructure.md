@@ -1,14 +1,14 @@
 ---
 name: ddd-python-infrastructure
-description: Python House Style for SQLAlchemy persistence, QueryRepositories, local transaction adapters, and outbound ACLs.
+description: Python House Style for SQLAlchemy persistence, Query Repositories, and Port adapters.
 ---
 
 # Python Infrastructure Layer
 
 ## Applies When
 
-Load this leaf when Python persistence, read adapters, a local transaction
-implementation, or an outbound provider/ACL is touched. Load
+Load this leaf when Python persistence, a Query Repository adapter, or a Port
+adapter or ACL is touched. Load
 [database.md](database.md) as well for MySQL schema and SQL shape.
 
 ## Placement and Resources
@@ -43,19 +43,15 @@ Translate `IntegrityError`/`DBAPIError` once into stable inner errors while
 preserving the cause. Keep the stable concurrency error outside a broad provider
 catch. A successful save leaves the in-memory version unchanged.
 
-## Transactions, Reads, and ACLs
+## Reads and Port Adapters
 
-An accepted multi-Root Unit of Work opens one `Session.begin()` and constructs
-every participating Repository against that same `Session`; the callback never
-uses a separately pool-scoped Repository.
-
-A QueryRepository selects explicit columns, applies stable indexed ordering,
+A Query Repository selects explicit columns, applies stable indexed ordering,
 and constructs frozen Application DTOs explicitly. It does not reconstitute an
 Aggregate or return SQLAlchemy rows.
 
-Outbound ACLs fulfill Domain-owned Ports and Application Ports by translating
-local semantic contracts to one or more provider/generated contracts. The
-adapter owns source composition and any accepted fulfillment policy. It receives
+Port adapters, ACLs when the authority is another context, fulfill Domain-owned
+Ports and Application Ports by translating them to one or more provider or
+generated contracts. The adapter owns source composition and fulfillment policy. It receives
 a process-managed synchronous `httpx.Client` or other adopted client; Runtime
 owns credentials, pooling, client lifecycle, and policy configuration.
 

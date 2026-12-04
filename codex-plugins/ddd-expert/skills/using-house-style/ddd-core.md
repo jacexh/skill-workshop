@@ -1,26 +1,27 @@
 ---
 name: ddd-core
-description: Language-neutral House Style for realizing accepted DDD objects and layer boundaries in backend code.
+description: Language-neutral House Style for the layers of backend code and the shape of Domain objects, Application, and Transport.
 ---
 
 # DDD Code Realization
 
 ## Applies When
 
-Load this leaf when accepted DDD objects, cross-language layer boundaries, or
-technical mechanisms are being implemented or reviewed. The design under `docs/ddd-expert/`, when one exists, decides what exists and who owns it. This leaf fixes only its software
-shape; the active-language router fixes syntax, libraries, filenames, and exact
-verification commands.
+Load this leaf when Domain objects, layer boundaries, or technical mechanisms
+are being implemented or reviewed. What the code must realize from a design is
+the [conformance table](../../references/conformance.md); this leaf fixes its
+software shape, and the active-language router fixes syntax, libraries,
+filenames, and verification commands.
 
 ## Layer Placement
 
-| Accepted responsibility | Code owner |
+| Responsibility | Code owner |
 |---|---|
-| Business state, behavior, invariants, lifecycle, Domain facts, write Repository contract, Domain-owned Port contract | Domain |
-| Use-case coordination, required context, transaction scope, Application DTO, QueryRepository, Application Port | Application |
-| External decoding, actor extraction, one Application delegation, public result/error mapping | Transport / Interface |
-| Persistence mapping, generated clients, Repository and Port adapters, ACLs, broker and framework mechanisms | Infrastructure |
-| Composition, configuration, listeners, workers, shared clients, telemetry, startup and shutdown | Runtime / Platform |
+| Business state, behavior, invariants, lifecycle, Domain Events, Repository contract, Domain-owned Port contract | Domain |
+| Use-case coordination, transaction scope, Application DTO, Query Repository, Application Port | Application |
+| Endpoints, Integration Message subscribers, task processors: decoding, actor extraction, one Application delegation, result/error mapping | Transport |
+| Persistence mapping, generated clients, adapters of Repositories, Query Repositories, and Ports (an ACL when the authority is another context), broker and framework mechanisms | Infrastructure |
+| Composition, configuration, listeners, workers, shared clients, telemetry, startup and shutdown | Runtime |
 
 Source dependencies point inward:
 
@@ -30,170 +31,92 @@ Infrastructure -> Application and Domain contracts
 Runtime -> composition of all concrete implementations
 ```
 
-Organize business code by Bounded Context before technical layer. Generated
-contracts, persistence rows, provider responses, Application DTOs, and Domain
-objects remain distinct types at their owning boundaries.
-
-## Model-to-code Projection
-
-Use this table only after the corresponding model meaning is accepted.
-
-| Accepted model meaning | House Style realization |
-|---|---|
-| Bounded Context | One business module/package tree with no imports of another context's internals |
-| Aggregate Root | One Domain type exposing intention-revealing behavior and owning mutation of its accepted children |
-| Entity | A Domain type with explicit identity, continuity, named behavior, and mapping-safe read access |
-| Value Object | A valid-at-construction Domain value with value equality and immutable or defensive-copy semantics |
-| Domain Service | A named, mostly stateless Domain operation over Domain values or snapshots |
-| Command | One semantic Application entry point; no same-named class is required when the language leaf uses another shape |
-| Aggregate Capability | A public Domain method on the accepted owner; private helpers may support it |
-| Domain Event | A local Domain fact recorded by the behavior that establishes it |
-| Published Fact Contract | A producer-owned generated contract mapped at the producing Application boundary |
-| Asynchronous Intent Contract | A receiver-owned generated contract reached through the sender's Application Port and Infrastructure adapter |
-| Event-triggered Command | One inbound adapter, an Integration Message subscriber, mapping the established fact to one Application use case |
-
-For implementation evidence, cite the governing artifact clause beside the
-production symbols that realize the affected behavior. Keep that projection in
-the task or review report, not in DDD artifacts or source comments.
+Organize business code by Bounded Context before technical layer; one context
+imports nothing internal to another. Generated contracts, persistence rows,
+provider responses, Application DTOs, and Domain objects remain distinct types
+at their owning boundaries.
 
 ## Domain Object Shape
 
-### Aggregate Root and Entity
-
-- Factories create valid new state and creation facts.
-- Reconstitution restores already-existing state, validates it, and records no
-  creation behavior or event.
-- Named Domain methods perform business transitions. Mapping accessors or
-  exported mapping fields expose existing state without becoming an alternate
-  mutation API.
-- The Root controls changes to owned Entities and retains identity-only
-  references to other Aggregate Roots.
+- A Factory realizes the command from `(new)`: it creates new state and records
+  its Domain Event. Reconstitution restores existing state, validates it, and
+  records no event.
+- Read access exists for mapping only: outer layers never decide or change
+  state through it.
 - Mutable inputs and outputs are copied at the Domain boundary.
 - Technical timestamps, protocol metadata, logging, transactions, and runtime
-  lifecycle remain outside the Domain object.
-
-### Value Object
-
-- Construction establishes structural validity and normalization.
-- Equality uses the complete accepted value.
-- Mutation returns a replacement value; containers expose immutable values or
-  defensive copies.
-- Protocol and persistence representations are mapped outside Domain.
-
-### Domain Service
-
-- Use the accepted Ubiquitous Language for its type and operation names.
-- Accept Domain values, snapshots, authoritative facts, or time.
-- Return a Domain decision, value, error, or fact.
-- Persistence, transaction control, logging, scheduling, and provider policy
-  stay outside the service.
+  lifecycle stay outside the Domain.
 
 ### Domain-owned Port
 
-A port belongs to the layer that owns its invocation. Realize an accepted Domain-owned Port as a Domain contract
-invoked by its recorded Behavior, with an Infrastructure adapter supplied
-by Runtime composition; Application neither prefetches its result nor duplicates
-its contract. Name the contract for its Domain role with a `Port` suffix.
-Preserve the recorded Behavior as its invoker and each sparse Method's decision
-point and Domain result; the language leaf chooses the exact signature and
-injection. The implementation may compose
-one or more external sources and owns any accepted fulfillment policy. Domain
-behavior reasons only over a fulfilled Domain result; technical non-fulfillment
-remains an execution outcome unless the accepted model gives it Domain meaning.
+A Domain contract under the name the design gives it with a `Port` suffix,
+invoked by the Domain Service that needs it. An Infrastructure adapter implements it,
+possibly from several external sources, and Runtime supplies it; Application
+neither prefetches its result nor duplicates its contract. A technical failure
+of the adapter is an execution outcome, not a Domain result.
 
 ### Repository
 
-- Place one write Repository contract beside its Aggregate Root.
-- Use collection-shaped `Get` and `Save` operations unless the accepted
-  lifecycle and language leaf define a snapshot/checkpoint form.
-- Persist owned children through the Root boundary.
-- Expose stable not-found and concurrency outcomes in inner-layer language.
-- The write contract speaks Aggregate language only. SQL, sessions,
-  transactions, cache keys, and provider options live in its adapter;
-  product lists, histories, reports, and projections belong to a QueryRepository.
+One Repository contract beside its Aggregate Root, with `Get` and `Save`,
+persisting owned children through the Root. It returns stable not-found and
+concurrency outcomes in inner-layer language. SQL, sessions, transactions,
+cache keys, and provider options stay in its adapter.
 
 ## Application and Transport Shape
 
-Use one `Application` entry object per Bounded Context. Write use cases are
-named methods that perform coordination directly; related methods may share
-dependencies and files. Keep useful command/input values. Extract a collaborator
-when it isolates substantial coordination or independently varying dependencies,
-rather than allocating a Handler and registration per use case. Constructors
-receive dependencies; request state stays local to each call.
+Use one `Application` entry object per Bounded Context. Use cases are named
+methods that coordinate directly; related methods share dependencies and
+files. Extract a collaborator only when it isolates substantial coordination or
+independently varying dependencies, never a Handler and registration per use
+case. Constructors receive dependencies; request state stays local to each
+call.
 
 An **Application DTO** is any immutable, transport-neutral value crossing the
-Application boundary. Its role names it: a command or query input, a command
-result, or a query read model. Every role follows the same DTO rules; the role
-decides only the name and direction.
-
-An **Application Port** is Application-owned and continues a use case: the
-context's publisher, an intent sender, the task enqueue port, or another
-continuation.
+Application boundary: a use-case input, a result, or a read model. Its role decides only its name and direction.
 
 An Application assembler holds pure mapping between whole Domain objects and
-Application DTOs. Create it when the context has such a mapping; a context
-without one has no assembler. A minimal result built from a few fields inside
-one use case stays in that use case.
+Application DTOs. Create it only when the context has such a mapping; a minimal
+result built from a few fields inside one use case stays in that use case.
 
-- A command method loads required facts, invokes Domain behavior, persists the
-  accepted Root set, coordinates accepted reactions, and returns a minimal
-  immutable result.
-- A query returns an immutable read model and performs no business mutation.
-  Reads guard no invariant, so they skip Aggregate reconstitution and keep
-  list, filter, and projection methods out of the write Repository; that
-  separation is the reason for CQRS here, and it needs no per-query Handler,
-  bus, or separate read store.
-- Place a query as a method on the `Application` entry; a QueryRepository may be
-  an `Application` dependency. Move reads into a cohesive query object when
-  several of them share dependencies that no command method uses, such as a
-  QueryRepository or projection client.
-- A focused read of one complete Aggregate may use its write Repository when
-  that path is already accepted. Accepted lists, pages, histories, reports,
-  partial fields, and composed projections use an Application-owned
-  QueryRepository returning read models.
-- An inbound adapter (a request handler, an Integration Message subscriber, or
-  a task processor) decodes and maps one external contract or task, delegates
-  once to Application, and maps the result or error. Generated types end at that
-  boundary.
+- A use case that runs a command returns a minimal immutable result.
+- A query is a method on the `Application` entry and reads through a Query
+  Repository, never through a reconstituted Aggregate; it needs no per-query
+  Handler, bus, or separate read store. Move reads into a cohesive query object
+  when several share dependencies that no command uses.
+- An endpoint decodes one external request, delegates once to an Application
+  use case, and maps the result or error. Generated types end at that boundary.
+- Each Event Handler of the design is realized by the path of its source, and
+  delegates to one Application use case or publishes one Integration Message: a Domain Event of this context through
+  an Application event handler; an Integration Message through a Transport
+  subscriber; a callback of an external system through a Transport endpoint;
+  the schedule through a periodic task and its Transport processor.
 
 ## Technical Mechanisms
 
-A technical mechanism realizes a delivery constraint such as volume, latency,
-or availability without changing accepted meaning: caching, retry, circuit
-breaking, rate limiting, batching, or read replicas. Place it inside the
-adapter behind the existing seam that owns the affected access, and compose
-it in Runtime, for example as a wrapping adapter of the same contract. Domain objects, Repository and Port contracts, and the Application
-coordination order stay as they are.
+A technical mechanism meets a delivery constraint such as volume, latency, or
+availability without changing what the code means: caching, retry, circuit
+breaking, rate limiting, batching, or read replicas. Place it inside the adapter
+behind the seam that owns the affected access, and compose it in Runtime, for
+example as a wrapping adapter of the same contract.
 
 | Mechanism | Seam | Constraint |
 |---|---|---|
 | Aggregate read cache | Write Repository adapter | `Get` reads through the cache and `Save` invalidates it; the concurrency check stays against the source of truth |
-| Read model cache | QueryRepository adapter | Freshness follows the accepted delivery constraint |
-| External call cache, retry, circuit breaker | Port adapter or ACL | Technical non-fulfillment stays an execution outcome |
-| Protocol rate limit or request deduplication | Transport middleware or Runtime | Business idempotency belongs to the accepted model |
+| Read model cache | Query Repository adapter | Freshness follows the delivery constraint |
+| External call cache, retry, circuit breaker | Port adapter or ACL | Technical failure stays an execution outcome |
+| Protocol rate limit or request deduplication | Transport middleware or Runtime | Business idempotency belongs to the design |
 
-When a mechanism fits behind no existing seam unless a contract, the
-coordination order, or accepted behavior changes, it changes accepted
-semantics: raise a ⚠️ **Conflict** before implementing it.
+A mechanism that fits behind no existing seam changes the design: report it as
+a gap rather than implement it.
 
-A delivery mechanism that a Policy's failure outcome selects follows
-[ddd-collaboration.md](ddd-collaboration.md), not this section.
+## Local Transactions
 
-## Local Transaction Realization
-
-For an accepted command that saves one Root, the Repository may own one local
-transaction. For an accepted same-context command that saves several independent
-Roots atomically:
-
-- Application defines the transaction scope;
-- Infrastructure owns begin, enlistment, commit, and rollback;
-- every participating Repository uses the same physical local transaction;
-- each write Repository still owns one Aggregate Root;
-- the scope uses one Bounded Context and one local transactional resource;
-- Domain code remains transaction-unaware.
-
-The active-language leaf defines the concrete participation mechanism and its
-integration evidence.
+A Repository owns the local transaction of its own Root. Application
+defines a wider scope only to save a Root and record its Domain Events in the
+Outbox together ([ddd-collaboration.md](ddd-collaboration.md#domain-event-shape));
+Infrastructure owns begin, enlistment, commit, and rollback, and Domain code
+stays transaction-unaware. The active-language leaf defines the participation
+mechanism.
 
 ## Errors and Logs
 
@@ -204,7 +127,6 @@ integration evidence.
 
 ## Related Leaves
 
-- [ddd-collaboration.md](ddd-collaboration.md) for code realization of accepted
-  published APIs, Domain Events, and Integration Messages.
-- [database.md](database.md) for MySQL schema, SQL, migration, and persistence
-  realization.
+- [ddd-collaboration.md](ddd-collaboration.md) for published APIs, Domain
+  Events, and Integration Messages.
+- [database.md](database.md) for MySQL schema, SQL, migration, and persistence.

@@ -9,8 +9,7 @@ description: Router and baseline for the Python DDD House Style.
 
 Use this router when the code is Python. Read this baseline,
 then load the smallest complete set of leaves covering the code surfaces being
-changed. A conditional leaf is irrelevant until that surface exists in the
-accepted implementation.
+changed. A conditional leaf is irrelevant until that surface exists in the code.
 
 ## Baseline
 
@@ -54,9 +53,8 @@ uses synchronous `Session`, and Kafka/Celery run in dedicated worker processes.
 Library APIs follow the documentation of the version pinned in `uv.lock`. The
 leaves state placement, ownership, and gotchas, not API usage.
 
-Accepted project decisions and repository pins take precedence over these
-defaults. Apply the workflow contract's project-convention rule before adopting
-a dependency or changing structure.
+The project's own decisions and repository pins take precedence over these
+defaults.
 
 ## Reference Map
 
@@ -64,9 +62,9 @@ a dependency or changing structure.
 |---|---|
 | Aggregate, Entity, Value Object, Domain Service, Repository | [ddd-python-domain.md](ddd-python-domain.md) |
 | Domain-owned Port contract, implementation, or composition | [ddd-python-domain.md](ddd-python-domain.md), [ddd-python-infrastructure.md](ddd-python-infrastructure.md), and [ddd-python-runtime.md](ddd-python-runtime.md) when composition changes |
-| Command, Query, Application entry, assembler, local transaction scope | [ddd-python-application.md](ddd-python-application.md) |
+| Use case, Application entry, assembler | [ddd-python-application.md](ddd-python-application.md) |
 | FastAPI, gRPC, subscriber, task processor | [ddd-python-transport.md](ddd-python-transport.md) |
-| SQLAlchemy, MySQL mapping, QueryRepository, outbound ACL | [ddd-python-infrastructure.md](ddd-python-infrastructure.md) and [database.md](database.md) for SQL/schema |
+| SQLAlchemy, MySQL mapping, Query Repository, Port adapter or ACL | [ddd-python-infrastructure.md](ddd-python-infrastructure.md) and [database.md](database.md) for SQL/schema |
 | Local Domain Event or Integration Message | [ddd-python-events-messages.md](ddd-python-events-messages.md) |
 | Celery task contract or worker | [ddd-python-taskqueue.md](ddd-python-taskqueue.md) |
 | Process composition, configuration, logging, telemetry, shutdown | [ddd-python-runtime.md](ddd-python-runtime.md) |
@@ -74,7 +72,8 @@ a dependency or changing structure.
 
 Load [ddd-core.md](ddd-core.md) for a Domain-owned Port or when cross-language
 object/layer shape is also in scope, and [ddd-collaboration.md](ddd-collaboration.md)
-only when an accepted collaboration contract is being realized.
+only when the code publishes an API, handles a Domain Event, or sends or
+receives an Integration Message.
 
 ## Project Shape
 
@@ -96,7 +95,7 @@ src/<service>/
 tests/{unit,integration,contract}/
 ```
 
-Create only directories used by the accepted implementation. Every context has
+Create only directories that the code uses. Every context has
 `application/application.py`, plus `application/assembler.py` when it maps
 whole Domain objects to or from Application DTOs; a context may
 contain Application and Transport without a Domain or Infrastructure layer.
@@ -105,8 +104,8 @@ contain Application and Transport without a Domain or Infrastructure layer.
 
 - Public functions and methods have complete annotations and pass mypy strict.
 - Use Python 3.14 syntax such as `list[str]`, `X | None`, and `type Alias = ...`.
-- Commands, Queries, results, events, DTOs, and ordinary Value Objects use
-  frozen slotted dataclasses.
+- Use-case inputs, results, read models, events, and ordinary Value Objects
+  use frozen slotted dataclasses.
 - Inner semantic contracts use `typing.Protocol`.
 - Imports are side-effect free; Runtime starts resources and active loops.
 - For implementation changes, use the repository's configured equivalents of

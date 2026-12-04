@@ -1,14 +1,14 @@
 ---
 name: ddd-python-fsm
-description: Python House Style for an accepted python-statemachine Domain lifecycle.
+description: Python House Style for a python-statemachine Domain lifecycle.
 ---
 
 # Python Domain FSM
 
 ## Applies When
 
-Load this leaf only when the design or project authority already selected
-an FSM for a Python Domain lifecycle.
+Load this leaf only when a Python Aggregate's state table is realized with an
+FSM; each machine event is one command of the state table.
 
 ## Canonical Shape
 
@@ -23,13 +23,13 @@ as `pay()` or `cancel()` and do not call the library dispatcher directly.
   `OrderLifecycle(model=order, state_field="_status")` inside the Aggregate
   business method.
 - Translate `TransitionNotAllowed` into a stable Domain error at that boundary.
-- Persist the accepted business state value, not an opaque machine snapshot.
+- Persist the business state value, not an opaque machine snapshot.
 - Keep callbacks synchronous and I/O-free.
 - Check business preconditions before sending the event, and change state
   outside the lifecycle field only after the transition succeeds.
 
 ## Verification
 
-Test the real machine through Aggregate business methods. Cover accepted edges,
-guards, rejected actions, state preservation on rejection, reconstitution, and
+Test the real machine through Aggregate business methods. Cover every state move,
+guards, rejected commands, state preservation on rejection, reconstitution, and
 the persisted state representation.

@@ -8,8 +8,7 @@ description: Language-neutral MySQL persistence House Style for schemas, SQL, in
 ## Applies When
 
 Load this leaf when new or materially changed code uses MySQL schema, SQL,
-migrations, persistence mapping, or local database transactions. Every rule is
-House Style for an already accepted persistence surface. Project-specific
+migrations, persistence mapping, or local database transactions. Project-specific
 requirements may add stricter constraints; changing this baseline requires an
 explicit project technology decision.
 
@@ -18,8 +17,8 @@ The adopted database is MySQL 8. The active language House Style selects the ada
 ## 1. Persistence Responsibilities
 
 - Tables are persistence representations, not Domain objects. An Aggregate may map to several tables, and a read model may project or join several sources.
-- The accepted Aggregate boundary determines atomic write ownership. A foreign key, shared table, or database transaction does not create an Aggregate boundary.
-- A command-side Repository persists exactly one Aggregate Root and its owned state. Its write owns one local transaction by default; [ddd-core.md](ddd-core.md#local-transaction-realization) governs the multi-Root exception.
+- The Aggregate boundary of the design determines atomic write ownership. A foreign key, shared table, or database transaction does not create an Aggregate boundary.
+- A Repository persists exactly one Aggregate Root and its owned state in one local transaction; [ddd-core.md](ddd-core.md#local-transactions) adds the Outbox.
 - Infrastructure owns persistence records, mappings, and adapters; Runtime owns the shared connection-pool or database-client lifecycle.
 
 ### Language Adapter Boundary
@@ -65,12 +64,12 @@ Every table governed by this profile contains these five standard columns:
 `deleted_at` bigint NOT NULL DEFAULT '0' COMMENT 'Deletion time in Unix milliseconds; 0 means active'
 ```
 
-- Generate `id` as UUIDv7 before persistence through the accepted Domain creation path, or through the owning Application path for records that are not Domain objects, and store its canonical text in `varchar(36)`.
+- Generate `id` as UUIDv7 before persistence through the Domain Factory, or through the owning Application path for records that are not Domain objects, and store its canonical text in `varchar(36)`.
 - A new in-memory Aggregate has version `0`; its `INSERT` explicitly writes stored `version = 1`. Rows created outside an Aggregate also start at stored version `1`.
 - `created_at`, `updated_at`, and `deleted_at` use Unix milliseconds supplied by the application. `timestamp` and `datetime` are not used in this house style.
 - Active-row reads include `deleted_at = 0`. Reads of deleted data are explicit administrative, retention, audit, or restoration paths.
 - A soft delete is a version-checked update that sets `deleted_at`, `updated_at`, and increments `version`; it is not an unguarded flag update.
-- Append-only rows still insert the five columns. They remain at version `1` unless an accepted operational lifecycle updates them.
+- Append-only rows still insert the five columns. They remain at version `1` unless an operational lifecycle updates them.
 
 Check affected rows. Zero rows maps to the same stable concurrency-conflict error used by an Aggregate update.
 
@@ -82,29 +81,29 @@ Check affected rows. Zero rows maps to the same stable concurrency-conflict erro
 |---|---|
 | UUIDv7 identity | `varchar(36)` |
 | Two-decimal monetary amount | `bigint`, stored in minor units, for example `12345` means `123.45` |
-| Other exact money or quantity | `bigint` with an explicitly modeled unit/exponent, or `decimal(p,s)` with accepted precision and scale |
+| Other exact money or quantity | `bigint` with an explicitly modeled unit/exponent, or `decimal(p,s)` with the required precision and scale |
 | Status or compact type code | `tinyint unsigned` |
-| Counter | `int unsigned` or `bigint unsigned` according to accepted capacity |
+| Counter | `int unsigned` or `bigint unsigned` according to the required capacity |
 | Unix-millisecond time | `bigint` |
 | Optimistic version | `int unsigned` |
 
-- Persist money with its accepted amount, currency, and unit/exponent semantics; storage does not assume two decimal places.
+- Persist money with its amount, currency, and unit/exponent semantics; storage does not assume two decimal places.
 - `float` and `double` are prohibited for exact business values. Use integer units or `decimal`.
 - Integer signedness and capacity match the business range; do not use unsigned arithmetic when negative values are meaningful.
 
 ### Text, Binary, and Structured Values
 
-- Short bounded text uses `varchar(n)` with `n` derived from the accepted maximum. Fixed-length values may use `char(n)` only when `n <= 16`; longer values use `varchar`.
+- Short bounded text uses `varchar(n)` with `n` derived from the business maximum. Fixed-length values may use `char(n)` only when `n <= 16`; longer values use `varchar`.
 - Large text uses `text` only when the record owns it and query paths do not require indexing the full value.
-- Large binary objects live in object storage with a persisted locator unless atomic database ownership of the bytes is explicitly accepted.
+- Large binary objects live in object storage with a persisted locator unless the bytes must be owned atomically by the database.
 - MySQL `enum` and `set` are prohibited. Persist stable numeric or textual codes and map them explicitly in Infrastructure.
-- JSON is used only for accepted flexible or contract-shaped data. Fields used for core constraints, joins, ordering, or frequent filtering are modeled as typed columns or verified generated columns with indexes.
+- JSON is used only for flexible or contract-shaped data. Fields used for core constraints, joins, ordering, or frequent filtering are modeled as typed columns or verified generated columns with indexes.
 
 ### NULL and Defaults
 
-- Persistence preserves the accepted distinction among `NULL`, empty string, zero, and an absent row.
+- Persistence preserves the Domain's distinction among `NULL`, empty string, zero, and an absent row.
 - Ordinary scalar columns are `NOT NULL` and declare an explicit default. Strings default to `''`; numeric and Unix-millisecond columns default to `0`; row versions default to `1`.
-- A field whose confirmed Domain meaning is genuinely optional uses an explicit representation that preserves that meaning; it must not turn unknown into an apparently valid zero value merely to avoid `NULL`.
+- A field whose Domain meaning is genuinely optional uses an explicit representation that preserves that meaning; it must not turn unknown into an apparently valid zero value merely to avoid `NULL`.
 - `text`, `blob`, and other types whose default support varies by MySQL version are `NOT NULL` without a schema default; every `INSERT` supplies the value explicitly.
 
 ## 5. Role-Specific Table Shapes
@@ -118,8 +117,7 @@ Check affected rows. Zero rows maps to the same stable concurrency-conflict erro
 ### CQRS Read Model
 
 - A read-model table is shaped from its concrete filter, sort, display, freshness, and authorization semantics. It does not copy an Aggregate schema mechanically.
-- Projection consumers use a source version, message identity, or accepted checkpoint to make duplicate and out-of-order behavior explicit.
-- QueryRepository returns Application read models and selects only required columns. It does not reconstitute Domain Entities for a projection path.
+- Query Repository returns Application read models and selects only required columns. It does not reconstitute Domain Entities for a projection path.
 
 ## 6. Index Design
 
@@ -140,7 +138,7 @@ The legacy 767-byte/191-utf8mb4-character limit is not a MySQL 8 universal limit
 - Composite index order follows the actual equality predicates, then range/order requirements, covering needs, and MySQL leftmost-prefix behavior. Do not put a column first merely because it has higher standalone selectivity.
 - Remove redundant indexes after accounting for leftmost prefixes and the InnoDB primary-key suffix on secondary indexes.
 - `deleted_at` is not a standalone index unless a concrete recycle, purge, audit, or restoration query uses it selectively. For ordinary active-row access it belongs in the composite index position supported by the full query.
-- `updated_at` is indexed when CDC, incremental synchronization, or an operational scan uses it. `created_at` is indexed when an accepted ordering or range path uses it. Do not index every timestamp automatically.
+- `updated_at` is indexed when CDC, incremental synchronization, or an operational scan uses it. `created_at` is indexed when an ordering or range path uses it. Do not index every timestamp automatically.
 - Material new or changed queries include representative `EXPLAIN ANALYZE` or equivalent plan evidence before release.
 
 ## 7. SQL Shape
@@ -149,10 +147,10 @@ The legacy 767-byte/191-utf8mb4-character limit is not a MySQL 8 universal limit
 
 - Stable application queries list required columns; `SELECT *` is prohibited.
 - Except for declared static tables with fewer than 100 rows, an operational query has a bounded, indexable predicate. MySQL may still choose a scan for a small or high-coverage result; the plan, not a slogan, proves whether that is acceptable.
-- A leading-wildcard predicate such as `LIKE '%term%'` is prohibited on an unbounded candidate set. Use an accepted search capability or first bound the set through another indexed equality path.
+- A leading-wildcard predicate such as `LIKE '%term%'` is prohibited on an unbounded candidate set. Use a search capability or first bound the set through another indexed equality path.
 - Predicate values use the same type and collation as indexed columns; implicit conversion is prohibited.
-- Do not apply functions or expressions to an indexed column in a predicate when that prevents the required access path. Use a supported generated column when the derived value is an accepted query key.
-- An `IN` list contains no more than 50 values. Larger input is chunked or handled by an accepted bulk/query mechanism.
+- Do not apply functions or expressions to an indexed column in a predicate when that prevents the required access path. Use a supported generated column when the derived value is a query key.
+- An `IN` list contains no more than 50 values. Larger input is chunked or handled by a bulk/query mechanism.
 - Evaluate `OR`, subqueries, joins, and full scans with representative plans and row counts; compare them with the actual alternative rather than assuming several application round trips are safer or faster.
 - A production read joins no more than three tables and never joins across databases. All selected columns are qualified through aliases.
 
@@ -160,27 +158,27 @@ The legacy 767-byte/191-utf8mb4-character limit is not a MySQL 8 universal limit
 
 - Deep or unbounded traversal uses keyset pagination with a deterministic indexed order and unique tie-breaker.
 - Write the keyset predicate in expanded form, such as `created_at < ? OR (created_at = ? AND id < ?)` with `ORDER BY created_at DESC, id DESC`. A row-constructor range such as `(created_at, id) < (?, ?)` does not produce a full composite range seek on every MySQL 8 minor version; verify the target deployment with `EXPLAIN ANALYZE` or equivalent plan evidence.
-- Offset pagination is limited to accepted bounded or randomly addressable page ranges whose plan and latency meet the product requirement.
+- Offset pagination is limited to bounded or randomly addressable page ranges whose plan and latency meet the product requirement.
 
 ### Writes
 
 - `INSERT` names every column; `INSERT INTO t VALUES (...)` is prohibited.
 - A batch `INSERT` contains at most 1000 rows.
-- A transaction changes at most 2000 rows and executes at most 5 SQL statements. For a use case that cannot fit these bounds, use the bulk, streaming, or consistency mechanism listed in `architecture.md`; when none is listed, Codify selects one from confirmed semantics, measured evidence, and accepted project constraints.
+- A transaction changes at most 2000 rows and executes at most 5 SQL statements. A use case that cannot fit these bounds uses a bulk or streaming mechanism chosen from measured evidence and project constraints, and reports the choice.
 - `UPDATE` and `DELETE` use deterministic predicates and check affected rows. An update/delete with an arbitrary `LIMIT` is prohibited.
 - `UPDATE ... JOIN`, `DELETE ... JOIN`, cross-database joins, correlated update/delete subqueries, stored procedures, stored functions, triggers, views, scheduled database events, and foreign keys are prohibited in this house style.
 - Required relationships and uniqueness are enforced through owned write logic plus primary/unique constraints. The foreign-key prohibition is a deployment house rule, not a claim that DDD forbids foreign keys.
 
 ## 8. Transactions and Concurrency
 
-- Transaction scope implements the accepted consistency boundary supplied by project or DDD authority.
+- Transaction scope follows the Aggregate boundary of the design.
 - A Repository participating in an Application-owned scope neither begins, commits, nor rolls back a nested transaction. Without an outer scope, it retains its ordinary one-Root local transaction behavior.
 - Keep transactions short, acquire locks in stable primary-key order, and update by primary or unique keys where possible.
 - Keep HTTP, RPC, file, Kafka, and other external calls outside a database transaction.
 
 ### Request-scoped Optimistic Aggregate Lifecycle
 
-This branch applies only when accepted design loads a fresh Aggregate per transaction. Database House Style does not choose it over a resident Aggregate.
+This is the default: a fresh Aggregate is loaded per transaction.
 
 - The Repository checks affected rows. An update count other than one maps to a stable concurrency-conflict error; do not hide it as not-found or success.
 - Repository save does not increment the loaded in-memory Aggregate version. Under this branch, a successful save makes that instance stale: Application may assemble a result and drain recorded events, but must not expose the stale token, mutate, or save the instance again. A later transaction reloads it.
@@ -189,11 +187,11 @@ This branch applies only when accepted design loads a fresh Aggregate per transa
 
 ### Resident Aggregate Checkpoints
 
-When accepted design names a resident Aggregate as live authority, the database stores an immutable snapshot/checkpoint and optional checkpoint token. A checkpoint write never makes the resident instance stale or replaces live state.
+When the project keeps an Aggregate live in memory as the authority, the database stores an immutable snapshot/checkpoint and optional checkpoint token. A checkpoint write never makes the resident instance stale or replaces live state.
 
 ### Pessimistic Locking
 
-- Use `SELECT ... FOR UPDATE` only when accepted behavior requires a decision against current locked state and expected contention makes optimistic retry unsuitable.
+- Use `SELECT ... FOR UPDATE` only when a command requires a decision against current locked state and expected contention makes optimistic retry unsuitable.
 - Lock rows in stable primary-key order and keep the decision plus writes in the same local transaction.
 
 A row version or row lock protects local database state; it does not provide cross-service consistency.
@@ -222,11 +220,11 @@ paths.
 | Repository creation | Insert and stored version initialization for the affected creation path |
 | Reconstitution or persistence conversion | Round-trip mapping and validation of affected stored facts |
 | Request-scoped update or concurrency handling | Atomic version comparison/increment, conflict mapping, and stale-instance behavior |
-| Resident snapshot or checkpoint persistence | Snapshot/token behavior and continued live Aggregate authority under the accepted policy |
+| Resident snapshot or checkpoint persistence | Snapshot/token behavior and continued live Aggregate authority |
 | Deletion or active-row filtering | Affected write/read visibility through real adapters and MySQL |
 | One-Root multi-table persistence | Owned-table atomicity and rollback when a later statement fails |
-| Multi-Root transaction participation | Real Repository adapters and MySQL; a fresh observer sees both writes after commit, neither when a later save fails, and no write when participation is rejected |
-| QueryRepository SQL or mapping | Affected real column selection, filters, ordering, pagination boundaries, and read-model mapping; representative plan evidence for material query changes |
+| Outbox participation | Real Repository adapters and MySQL; a fresh observer sees the Aggregate and its Outbox record after commit, and neither when a later step fails |
+| Query Repository SQL or mapping | Affected real column selection, filters, ordering, pagination boundaries, and read-model mapping; representative plan evidence for material query changes |
 | Schema or migration | Affected naming, standard columns, types, comments, collation, indexes, rollout compatibility, and migration execution/plan evidence |
 
 Static checks, callback fakes, and mock Repositories do not prove physical
@@ -234,8 +232,8 @@ transaction participation.
 
 ## Related References
 
-- [`ddd-core.md`](ddd-core.md) for Repository, CQRS, and transaction semantics.
+- [`ddd-core.md`](ddd-core.md) for Repository, read-side, and transaction semantics.
 - [`ddd-golang-infrastructure.md`](ddd-golang-infrastructure.md) for Go persistence-record conversion and Repository adapters.
-- [`ddd-golang-cqrs.md`](ddd-golang-cqrs.md) for Application QueryRepository contracts.
+- [`ddd-golang-cqrs.md`](ddd-golang-cqrs.md) for Application Query Repository contracts.
 - [`ddd-python-infrastructure.md`](ddd-python-infrastructure.md) for Python persistence mapping, conversion, and Repository adapters.
 - [`ddd-typescript-infrastructure.md`](ddd-typescript-infrastructure.md) for TypeScript persistence mapping, conversion, and Repository adapters.

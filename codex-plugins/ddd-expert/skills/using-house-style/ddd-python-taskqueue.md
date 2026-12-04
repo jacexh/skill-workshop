@@ -1,27 +1,28 @@
 ---
 name: ddd-python-taskqueue
-description: Python House Style for accepted Celery task contracts, processors, scheduling, and Runtime wiring.
+description: Python House Style for Celery task contracts, processors, scheduling, and Runtime wiring.
 ---
 
 # Python Task Queue
 
 ## Applies When
 
-Load this leaf only when the accepted implementation contains distributed
-deferred or scheduled work implemented with Celery.
+Load this leaf only when the code runs distributed deferred or scheduled work,
+including the Event Handlers whose source is the schedule, with Celery.
 
 ## Placement and Contract
 
 - Application owns a frozen provider-neutral task name/payload and semantic
-  enqueue `Protocol` under `application/task/`.
+  enqueue `Protocol` under `application/task/`; the enqueue `Protocol` is a
+  shared technical contract, not an Application Port.
 - Infrastructure maps that contract to Celery 5.6 and RabbitMQ.
 - Transport owns a task processor that decodes one payload and delegates to one
-  Application command.
+  Application use case.
 - Runtime owns the Celery app, registration, routes, workers, Beat, health, and
   shutdown.
 
-Payloads use JSON or accepted Protobuf bytes and contain stable identities and
-the minimum immutable facts required by the command. They contain no Domain
+Payloads use JSON or Protobuf bytes and contain stable identities and
+the minimum immutable facts required by the use case. They contain no Domain
 objects, SQLAlchemy rows, request objects, clients, or credentials.
 
 ```python
