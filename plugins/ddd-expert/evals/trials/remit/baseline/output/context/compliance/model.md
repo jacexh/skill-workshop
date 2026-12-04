@@ -2,43 +2,56 @@
 
 ## Purpose
 
-Compliance owns the risk rules. It decides identity approval, transaction release or rejection, and account freeze and unfreeze. No business party can override these decisions.
+Compliance decides whether a user may move money.
+Compliance decides whether a Withdrawal may go to payout.
+Compliance officers own the risk rules, and no business role can override their decisions.
 
 ## Essential Language
 
-- **Compliance officer:** The Role that reviews users and suspicious transactions and handles account freezes.
-- **Identity Verification:** The identity documents of a user, checked by the identity provider and decided by a compliance officer.
-- **Risk rule:** A compliance condition that sends a matching transaction to a compliance officer.
-- **Transaction Review:** The check of one remittance transaction against the risk rules.
-- **Account freeze:** A compliance decision that stops top-ups and remittances of a user, with an investigation after it.
+- **Verification:** One submission of an identity document that the identity provider checks and a compliance officer reviews.
+- **Identity provider:** The external service that checks an identity document.
+- **Account:** The standing of a user that decides whether the user may move money.
+- **Account Freeze:** The action of a compliance officer that stops a user from moving money.
+- **Withdrawal Screening:** The risk check of one Withdrawal and, when a risk rule matches, its compliance review.
+- **Risk rule:** A rule that compliance officers set to find a suspicious Withdrawal.
+- **Compliance officer:** The role that reviews Verifications and Withdrawals, and freezes, unfreezes, and closes Accounts.
 
 ## Aggregate Roots
 
 | Aggregate Root | Definition | Consistency boundary |
 |---|---|---|
-| IdentityVerification | One identity check of a user, from submission to approval or rejection | The identity provider result and the compliance decision |
-| TransactionReview | The compliance review of one remittance transaction | The risk rule result and the one release or rejection decision |
-| AccountRestriction | The freeze of the account of one user and its investigation | The freeze and the investigation outcome |
+| Verification | One identity check and review of a user. | The result of the identity provider and the review decision. |
+| Account | The permission of one user to move money. | The open, frozen, or closed state of the Account. |
+| Withdrawal Screening | The risk check and review of one Withdrawal. | The risk check result and the release or rejection decision. |
 
 ## Business Rules
 
-### IdentityVerification
+### Verification
 
-- **Provider check first:** If the identity provider has not verified the identity, then IdentityVerification rejects a compliance decision.
-- **Identity decision authority:** If the caller is not a compliance officer, then IdentityVerification rejects approval or rejection.
+- **Provider check before review:** If the identity provider has not passed the Verification, then the Verification rejects a compliance review.
+- **Verification review permission:** If the caller is not a compliance officer, then the Verification rejects approval and rejection.
 
-### TransactionReview
+### Account
 
-- **Every transaction checked:** When Remittance asks for a risk review, TransactionReview checks the transaction against the risk rules.
-- **Automatic release:** If the transaction matches no risk rule, then TransactionReview releases the transaction.
-- **Manual review:** If the transaction matches a risk rule, then TransactionReview waits for the decision of a compliance officer.
-- **Transaction decision authority:** If the caller is not a compliance officer, then TransactionReview rejects release or rejection of a matched transaction.
+- **Account opening:** If the user has no approved Verification, then the Account rejects opening.
+- **Account freeze permission:** If the caller is not a compliance officer, then the Account rejects a freeze.
+- **Account unfreeze permission:** If the caller is not a compliance officer, then the Account rejects an unfreeze.
+- **Account closing permission:** If the caller is not a compliance officer, then the Account rejects closing.
+- **Frozen Account resolution:** While the Account is frozen, a compliance officer may unfreeze or close the Account.
 
-### AccountRestriction
+### Withdrawal Screening
 
-- **Freeze authority:** If the caller is not a compliance officer, then AccountRestriction rejects a freeze or an unfreeze.
-- **Investigation end:** When a compliance officer ends the investigation, AccountRestriction unfreezes or closes the account.
+- **Risk check:** When Compliance receives a Withdrawal for screening, the Withdrawal Screening checks the Withdrawal against the risk rules.
+- **Risk match:** If the Withdrawal matches a risk rule, then the Withdrawal Screening waits for a compliance officer to release or reject it.
+- **No risk match:** If the Withdrawal matches no risk rule, then the Withdrawal Screening releases the Withdrawal.
+- **Screening decision permission:** If the caller is not a compliance officer, then the Withdrawal Screening rejects release and rejection.
 
 ## Policies
 
-- **Notify Freeze:** When AccountRestriction freezes an account, Compliance notifies the user. If the notification cannot complete, then the freeze stays in effect.
+- **Open Account:** When a Verification is approved, Compliance opens an Account for the user. If Compliance cannot open the Account, then the Verification stays approved and the user cannot move money.
+- **Notify Frozen User:** When an Account is frozen, Compliance notifies the user. If the notice cannot be delivered, then the Account stays frozen.
+
+## Read Needs
+
+- **Withdrawals awaiting review:** A compliance officer reads the Withdrawal Screenings that wait for review.
+- **Verifications awaiting review:** A compliance officer reads the Verifications that the identity provider passed and that wait for review.
