@@ -93,8 +93,9 @@ written requirement -> strategic-design -> tactical-design -> codify -> guard
   decision in doubt stops and asks the user again; and what the user leaves
   undecided stays an open question that holds no step back. These rules
   live in `consult`.
-- `codify` only turns a design into code and reports a gap instead of
-  inventing a business concept.
+- `codify` only turns a design into code. It decides what the design leaves
+  open by the principles of DDD, and takes a core concept that the model lacks
+  to the user and into the design instead of inventing it.
 - `guard` only checks code against the design, in a fresh read-only context,
   and is user-invoked so that it does not compete with general code review.
 - `using-house-style` holds the House Style guides as its own skill and
