@@ -17,7 +17,7 @@ DDD Expert starts from a written requirement: a spec, user stories, an issue, or
 
 2. Choose the earliest step in the table whose "Begin here when" holds. A change to a designed product enters at the earliest file it changes and moves forward from there.
 
-3. Tell the user in one line which step this is and why, then open that step's skill and follow it.
+3. Tell the user in one line which step this is and why, then open that step's skill and follow it. How the design steps ask, confirm, and move between steps is in the [workflow contract](../../references/workflow.md).
 
 | Step | Writes | Begin here when |
 |---|---|---|
@@ -26,11 +26,3 @@ DDD Expert starts from a written requirement: a spec, user stories, an issue, or
 | [codify](../codify/SKILL.md) | code and tests | The design holds everything the request needs. |
 | [guard](../guard/SKILL.md) | findings only | The user asks whether the code still follows the design. |
 
-## Moving between steps
-
-- Each step reads what the earlier steps wrote and writes its own files.
-- A step that lacks a business fact asks for it, and records the answer beside what it decides: in the command row, the invariant, or the trade-off that depends on it. The design keeps no list of requirements or rules of its own; the requirement and the code hold them.
-- A step that must change what an earlier step concluded first tells which kind of change it is. One that only registers what the user has confirmed, such as a new term or a name, is named to the user and made. One that puts an earlier decision in doubt, such as a boundary, an Aggregate, or what a concept means, stops the step: show the user the evidence and ask again with the probes of the step that made the decision.
-- A question that waits for the user is recorded under Open Questions in `context.md`, and the step that needs its answer asks it. One that the user leaves undecided is marked so: it holds no step back, nothing is designed on it, and no file states it as decided.
-- `guard` starts only when the user runs it.
-- A step that changes its files names every later file and code area that no longer matches, and the step to run for each.

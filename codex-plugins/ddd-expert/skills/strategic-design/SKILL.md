@@ -7,21 +7,25 @@ This skill turns a written requirement into the smallest model that explains it:
 
 A requirement leaves most of its model implicit, and its words are its least reliable part. So show the user a model early, as a story to correct, make explicit what happens before naming anything, and let the user decide the concepts and the boundaries.
 
-Read the [workflow contract](../../references/workflow.md) for how to ask and confirm.
+Read the [workflow contract](../../references/workflow.md) for how to ask, confirm, and move between steps.
 
 ## Process
 
 1. Read the requirement, and what the repository already holds about it: specs, a glossary, `docs/ddd-expert/`, code.
 
-2. Tell the business back as a Big Picture EventStorming: the events in the order of time, the Roles and external systems that act, and the hotspots where the requirement contradicts itself or is silent. Make the implicit explicit: the state behind each "after", "only when", or "no longer" and who holds it, how far a course of several steps has come where it may stop between two of them, the concept that a set of states belongs to even where the requirement has no word for it, the values that its rules read, and each word that names more than one concept. Mark what you inferred. Done when the user has seen it as one concrete case, with a person and real figures, and said what is wrong or missing.
+2. Draft your proposal before asking anything: the business as a Big Picture EventStorming, with the events in the order of time, the Roles and external systems that act, and the hotspots where the requirement contradicts itself or is silent, and the concepts, Bounded Contexts, and Context Map that you would propose. Make the implicit explicit: the state behind each "after", "only when", or "no longer" and who holds it, how far a course of several steps has come where it may stop between two of them, the concept that a set of states belongs to even where the requirement has no word for it, the values that its rules read, and each word that names more than one concept. Mark what you inferred. Done when every statement of the requirement has its place in the draft.
 
-3. Settle the concepts with the user at concrete moments of the story, and propose a name where the user has none. Done when every concept has a name that the user accepts, and every word of the requirement names exactly one concept or value.
+3. Consult the `ddd-expert:advisor` agent ([advisor](../../agents/advisor.md)) in two calls, so that its view is formed before it sees your draft. First send the requirement, and ask for the best practice of its business model: the concepts of the business, the Bounded Contexts they fall into, and the relationships between those contexts, each told as what the business does. Then, in a fresh call, send its view and your draft, and ask where the draft departs from that view. Done when you hold each departure of your draft from its view.
 
-4. Draw the Bounded Contexts with the probes below: start from one context, and keep a boundary only where the user's answer separates the two sides. Assign every event to exactly one context; a concept whose events fall on both sides of a boundary is two concepts. An event that an external system reports belongs to no context. Done when every context has the answer that keeps it apart.
+4. Tell the business back to the user as a story to correct, with the departures as hotspots. Done when the user has seen it as one concrete case, with a person and real figures, and said what is wrong or missing.
 
-5. Derive the Context Map: which context depends on which, and what each downstream relies on. Every effect that leaves the product, such as money moved or a message sent, is served by a real external system: ask which one where the requirement does not say. Done when every relationship and every external system is named, or recorded as a hotspot.
+5. Settle the concepts with the user at concrete moments of the story, and propose a name where the user has none. Done when every concept has a name that the user accepts, and every word of the requirement names exactly one concept or value.
 
-6. Present the whole model once and revise until the user confirms. Write `docs/ddd-expert/context-map.md` and one `docs/ddd-expert/contexts/<context>/context.md` per context that is not external, in English with the templates below; the story stays in the conversation. Run `node <this skill's directory>/../../scripts/check-design.mjs docs/ddd-expert`. Done when the user has confirmed and the checker reports no error.
+6. Draw the Bounded Contexts with the probes below: start from one context, and keep a boundary only where the user's answer separates the two sides. Assign every event to exactly one context; a concept whose events fall on both sides of a boundary is two concepts. An event that an external system reports belongs to no context. Done when every context has the answer that keeps it apart.
+
+7. Derive the Context Map: which context depends on which, and what each downstream relies on. Every effect that leaves the product, such as money moved or a message sent, is served by a real external system: ask which one where the requirement does not say. Done when every relationship and every external system is named, or recorded as an open question.
+
+8. Present the whole model once and revise until the user confirms. Write `docs/ddd-expert/context-map.md` and one `docs/ddd-expert/contexts/<context>/context.md` per context that is not external, in English with the templates below; the story stays in the conversation. Run `node <this skill's directory>/../../scripts/check-design.mjs docs/ddd-expert`. Done when the user has confirmed and the checker reports no error.
 
 ## Probes
 
@@ -85,6 +89,6 @@ The events of this context in the order of time, names only. `tactical-design` u
 
 ## Open Questions
 
-One line per question that waits for the user; the step that needs the answer asks it. Mark a question `(left open by the user)` once the user has said it is undecided: nothing is designed on it until the user decides.
+One line per question that waits for the user, kept as the workflow contract says.
 
 </context-template>
