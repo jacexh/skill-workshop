@@ -2,15 +2,15 @@
 
 ## Bounded Contexts
 
-| Context | Responsibility |
-|---|---|
-| [Booking](contexts/booking/context.md) | From an owner asking for a slot to the end of the visit |
-| [Billing](contexts/billing/context.md) | From a finished visit to a paid invoice |
-| Payment Provider (external) | Charges the owner |
+| Context | Responsibility | Kept apart by |
+|---|---|---|
+| [Booking](contexts/booking/context.md) | From an owner asking for a slot to the end of the visit | |
+| [Billing](contexts/billing/context.md) | From a finished visit to a paid invoice | Purpose: the front desk asks whether the pet was seen, finance asks whether the visit was paid |
+| Payment Provider (external) | Charges the owner | |
 
 ## Relationships
 
 | Upstream | Downstream | Relationship | The downstream relies on |
 |---|---|---|---|
-| Booking | Billing | Customer-Supplier | Visit Completed |
-| Payment Provider | Billing | Conformist | Card Charging |
+| Booking | Billing | Customer-Supplier | Knowing when a visit is completed |
+| Payment Provider | Billing | Conformist | Charging the owner's card |

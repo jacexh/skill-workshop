@@ -22,17 +22,17 @@ _Avoid_: deployment pipeline, publish script
 
 ### DDD Expert Workflow
 
-**User Journey**:
-One thing that a Role sets out to get done, from the moment the Role starts it until it has a final outcome, with every participant's steps in it. `walk` records it as a Cockburn use case in the user's own words: a Main Success Scenario, its Extensions, Rules, and Parked items. A reaction to an event of a journey belongs to that journey unless a Role starts it for a purpose of its own.
-_Avoid_: user story, feature list, EventStorming board
+**Story**:
+The Big Picture EventStorming working view of one requirement, told as one concrete case: events in the order of time, with the states and concepts that the requirement leaves implicit, pivotal events, Roles, external systems, and hotspots. `strategic-design` tells it in the conversation and writes only the accepted concepts and contexts.
+_Avoid_: user journey, requirements document, persisted artifact
 
-**Parked Item**:
-Something that surfaced during a journey but belongs to no main journey. It stays unresolved as the material for a later Trade-off.
-_Avoid_: backlog item, open question
+**Command Table**:
+The commands of an Aggregate Root as rows of command, the condition that can refuse it, what it changes, and its Domain Event. Every command is a row, and a command is the only way Application changes the Aggregate.
+_Avoid_: method list, use case list
 
-**State Transition Table**:
-The state machine of an Aggregate Root as rows of from, command, guard, to, and Domain Event. Every command is a row, and a command is the only way Application changes the Aggregate.
-_Avoid_: lifecycle diagram, method list
+**State Table**:
+The moves between the stages of an Aggregate Root or of an inner Entity, written only where the business treats it differently by stage.
+_Avoid_: lifecycle diagram, a table for every Aggregate
 
 **Application Seam**:
 A Query Repository, Application Port, or Event Handler of one Bounded Context. One rule each keeps them from multiplying: one Query Repository per Aggregate Root, one Application Port per authority, one Event Handler per event.
@@ -43,7 +43,7 @@ A scenario that the design of a context decided not to serve, or to serve anothe
 _Avoid_: subdomain classification, silent omission
 
 **Gap**:
-A business concept, command, or seam that code needs and the design does not hold. `codify` leaves it unwritten and reports it for `design`.
+A business concept, command, or seam that code needs and the design does not hold. `codify` leaves it unwritten and reports it for the step that owns it.
 _Avoid_: implementation assumption, invented Domain concept
 
 ### DDD Expert References
@@ -65,7 +65,7 @@ An intention-revealing business operation owned by one Aggregate Root. It states
 _Avoid_: state-qualified scenario branch, CRUD operation, method signature, application workflow
 
 **Business Role**:
-A participant whose business decision rights are defined in one Bounded Context. `walk` records the Role and what it does without equating it to an IAM identity.
+A participant whose business decision rights are defined in one Bounded Context. `strategic-design` places the Role in the story without equating it to an IAM identity.
 _Avoid_: generic Actor, IAM principal, transport identity
 
 **Event-triggered Command**:
@@ -77,7 +77,7 @@ The externally addressed owner of one immediate consistency boundary. It compose
 _Avoid_: service class, table group, feature folder
 
 **Lifecycle State**:
-The named states of the state machine of an Aggregate Root or of an inner Entity, recorded with their moves in its state transition table.
+The named states of the state machine of an Aggregate Root or of an inner Entity, recorded with their moves in its state table.
 _Avoid_: unnamed lifecycle flag, ordinary fact change, inferred state machine
 
 **Domain-owned Port**:

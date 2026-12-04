@@ -1,8 +1,16 @@
 # Billing
 
-## Journey Steps
+## Responsibility
 
-| Step | Command | Event |
+Decides what the owner owes, from a completed visit until the invoice is paid.
+
+## Ubiquitous Language
+
+| Term | The user's wording | Meaning |
 |---|---|---|
-| visit 5 | Issue | Invoice Issued |
-| visit 6 | Pay | Invoice Paid |
+| Invoice | 账单 | What the owner owes for one visit |
+
+## Events
+
+- Invoice Issued
+- Invoice Paid

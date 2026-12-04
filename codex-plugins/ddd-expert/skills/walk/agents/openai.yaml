@@ -1,7 +1,0 @@
-interface:
-  display_name: "DDD Expert Walk"
-  short_description: "Collect how the business runs along each role's journey"
-  default_prompt: "Use $ddd-expert:walk to walk each role's journey and record the journey library."
-
-policy:
-  allow_implicit_invocation: false

@@ -1,6 +1,6 @@
 {
   "name": "ddd-expert",
-  "description": "Domain-Driven Design for a whole product: walk user journeys, map Bounded Contexts, design each context, codify it, and guard the code against the design",
+  "description": "Domain-Driven Design from a written requirement: decide its Bounded Contexts, design each context, codify the design, and guard the code against it",
   "version": "1.18.12",
   "author": {
     "name": "xuhao"

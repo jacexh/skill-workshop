@@ -8,7 +8,7 @@ Add one line to the repository's agent instruction file. Other skills never read
 ## The line
 
 ```markdown
-- `docs/ddd-expert/` holds the user journeys and the accepted DDD design. Begin a change to the business they describe with DDD Expert `consult`. Change the files only through `walk`, `map`, or `design` after user confirmation; all other work reads them as authority.
+- `docs/ddd-expert/` holds the accepted DDD design. Begin a change to the business they describe with DDD Expert `consult`. Change the files only through `strategic-design` or `tactical-design` after user confirmation; all other work reads them as authority.
 ```
 
 ## Steps

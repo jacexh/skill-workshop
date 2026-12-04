@@ -2,7 +2,11 @@
 
 ## Aggregates
 
-- [Invoice](invoice.md)
+- [Invoice](invoice.md): whether an invoice may be paid. Decision: an invoice is paid once.
+
+## Domain Services
+
+None.
 
 ## Application
 
