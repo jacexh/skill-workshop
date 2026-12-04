@@ -1,7 +1,7 @@
 {
   "name": "ddd-expert",
   "version": "1.18.12",
-  "description": "Domain-Driven Design from a written requirement: decide its Bounded Contexts, design each context, codify the design, and guard the code against it",
+  "description": "Model a user's requirement rigorously with Domain-Driven Design, and make sure the code faithfully follows the business model",
   "author": {
     "name": "xuhao"
   },
@@ -14,8 +14,8 @@
   ],
   "interface": {
     "displayName": "DDD Expert",
-    "shortDescription": "Contexts, design, code, and conformance",
-    "longDescription": "Decide the Bounded Contexts, their Ubiquitous Language, and the Context Map of a written requirement, design one context as Aggregates with their commands, states, and Application seams, codify the design into tested code, and guard the code against the design. Using House Style supplies the libraries and conventions for Go, Python, and TypeScript backend code.",
+    "shortDescription": "Rigorous DDD models and code that follows them",
+    "longDescription": "Model a user's requirement rigorously with Domain-Driven Design, and make sure the code faithfully follows the business model. Decide the Bounded Contexts, their Ubiquitous Language, and the Context Map, design one context as Aggregates with their commands, states, and Application seams, codify the design into tested code, and guard the code against the design. Using House Style supplies the libraries and conventions for Go, Python, and TypeScript backend code.",
     "developerName": "xuhao",
     "category": "Productivity",
     "capabilities": [

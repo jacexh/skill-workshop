@@ -43,7 +43,7 @@
     {
       "name": "ddd-expert",
       "source": "./plugins/ddd-expert",
-      "description": "Domain-Driven Design from a written requirement: decide its Bounded Contexts, design each context, codify the design, and guard the code against it",
+      "description": "Model a user's requirement rigorously with Domain-Driven Design, and make sure the code faithfully follows the business model",
       "version": "1.18.12",
       "author": {
         "name": "xuhao"

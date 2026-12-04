@@ -1,6 +1,6 @@
 # ddd-expert
 
-Domain-Driven Design from a written requirement in Codex: decide its Bounded Contexts, design each context, codify the design, and guard the code against it.
+Model a user's requirement rigorously with Domain-Driven Design, and make sure the code faithfully follows the business model.
 
 ## Install
 
