@@ -1,6 +1,6 @@
 # ADR 0012: EventStorming Records Policies
 
-- Status: Accepted
+- Status: Superseded by [ADR 0020](0020-ddd-expert-journey-led-redesign.md)
 - Date: 2026-11-03
 - Refines: the Model content in [ADR 0009](0009-sparse-current-ddd-artifacts.md) and [ADR 0011](0011-ddd-artifact-writing-contract.md)
 

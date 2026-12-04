@@ -1,6 +1,6 @@
 # ADR 0019: Realized Rules Are Proven by Tests That Cite Them
 
-- Status: Accepted
+- Status: Superseded by [ADR 0020](0020-ddd-expert-journey-led-redesign.md)
 - Date: 2026-12-02
 - Builds on: [ADR 0018](0018-model-entries-have-owners.md)
 - Refines: the Guard review in [ADR 0009](0009-sparse-current-ddd-artifacts.md)

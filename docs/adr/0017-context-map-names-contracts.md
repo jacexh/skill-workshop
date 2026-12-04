@@ -1,6 +1,6 @@
 # ADR 0017: The Context Map Names Contracts
 
-- Status: Accepted
+- Status: Superseded by [ADR 0020](0020-ddd-expert-journey-led-redesign.md)
 - Date: 2026-11-08
 - Refines: the Context Map content in [ADR 0009](0009-sparse-current-ddd-artifacts.md) and the writing contract in [ADR 0011](0011-ddd-artifact-writing-contract.md)
 

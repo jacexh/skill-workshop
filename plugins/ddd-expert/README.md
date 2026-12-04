@@ -1,6 +1,6 @@
 # ddd-expert
 
-A sparse DDD/backend workflow for Claude Code.
+Model a user's requirement rigorously with Domain-Driven Design, and make sure the code faithfully follows the business model.
 
 ## Install
 
@@ -8,98 +8,56 @@ A sparse DDD/backend workflow for Claude Code.
 /plugin install ddd-expert@skill-workshop
 ```
 
-```text
-/ddd-expert:declare-ownership
--> artifact-ownership line in AGENTS.md or CLAUDE.md
-/ddd-expert:event-storming
-EventStorming -> current strategic model
-/ddd-expert:tactical-design
-Tactical Design -> current domain objects
-/ddd-expert:architecture-design
-Architecture Design -> closed contract catalog and generated view
-/ddd-expert:codify
--> verified implementation checkpoint
-/ddd-expert:guard
--> independent model and abstraction review
-```
-
 ## Workflow
 
-EventStorming keeps its complete ten-step discussion method. It derives candidate Bounded Contexts, Aggregate Roots, and Policies from the timeline, stresses each with probe questions whose every answer maps to a modeling action, asks one question at a time, and writes only accepted current strategic knowledge. Before the integrated proposal, an assumption sweep asks one question at a time about every board assumption and the touched delivery dimensions: read needs, acceptance scenarios, non-functional expectations, and compatibility. Answers that change business meaning become Business Rules, each under the Aggregate Root that decides it. The rest become Read Needs and delivery constraints for Architecture Design and Codify: the standing ones enter `model.md`, and `architecture.md` cites the ones its rows realize.
+```text
+/ddd-expert:setup           -> ownership line in AGENTS.md or CLAUDE.md, once per repository
+/ddd-expert:consult         -> the entry: finds the step a request begins at
+/ddd-expert:strategic-design  -> Bounded Contexts, Ubiquitous Language, Context Map
+/ddd-expert:tactical-design   -> Aggregates, Domain Services, Application seams, and trade-offs of one context
+/ddd-expert:codify          -> code and tests that follow the design
+/ddd-expert:guard           -> findings where the code left the design
+```
 
-Tactical Design works one Aggregate Root at a time. It derives essential business pressures, attacks identity, behavior ownership, and external authority with ownership probes whose every answer maps to a design action, compares credible object compositions in one pressure-by-candidate table, and records confirmed current descriptions. The skills run in the order EventStorming, Tactical Design, Architecture Design, Codify, and each one continues to the next step that the change needs. Each step settles only what it has evidence for and hands open decisions on through the spec or the conversation; a later design step may correct an earlier artifact under that artifact's own rules. Its skill and templates own the detailed process and field contract.
+The plugin starts from a written requirement: a spec, user stories, an issue. Gathering requirements is outside it, and it keeps no copy of the requirement or of its business rules: the design names who decides a rule, and the code holds the rule.
 
-Architecture Design decides one context's closed contract catalog: its Query Repositories, Application Ports, inbound sources outside the Context Map, tasks, and technical mechanisms on seams. It derives each row from accepted sources in five steps (read needs to modeled facts, facts to Query Repositories, external dependencies to Application Ports, inbound sources, then tasks and mechanisms), with one default per concept, authority, or object and named reasons to split. Existing code is evidence of the current state, never a reason; contracts the catalog does not hold go to a consolidation list. It asks only for missing facts and revises the catalog as the user challenges it. Codify adds no contract or task outside the catalog. A script generates a view of the whole context for people from the catalog and the other artifacts.
+Each step reads what the earlier steps wrote and writes only its own files. The skills are short: a few process steps, a probe table, and an annotated template. They settle from the requirement what it answers and ask the user, one question at a time, only what the user must decide. The boundaries of contexts and of Aggregates are among those decisions: the wording of a requirement only proposes a candidate.
 
-Codify treats the accepted strategic model and current domain objects as read-only semantic constraints, then fills the required software structure through project and active-language House Style; a business-shaped gap is implemented under a stated conservative assumption, and only a genuine contradiction is raised to the user after the rest of the slice is complete. When `architecture.md` exists, Codify maps every read and outbound call onto a cataloged contract and raises a new contract, task, or unmodeled concept as a Conflict. Accepted concepts keep their Ubiquitous Language names in one carrier each; supporting Value Objects and Entities remain implementation latitude. Codify proves each Business Rule and Policy it realizes with a test that cites it by name, and a script reports the coverage for each Aggregate Root. Guard independently checks whether the implementation preserves their ownership, behavior, and vocabulary, whether Codify's stated assumptions hold, and whether changed non-Domain abstractions reduce overall complexity under House Style.
+- `/ddd-expert:consult` is the entry. It reads the request and what `docs/ddd-expert/` already holds, chooses the earliest step whose files the request changes or lacks, and hands over to it. It starts on a requirement to model, and on a change to a product that has `docs/ddd-expert/`, so that modeling is not skipped and a later change enters at the right step.
+- `/ddd-expert:strategic-design` decides the Bounded Contexts, their Ubiquitous Language, and the Context Map with the user. It works as a Big Picture EventStorming held in one conversation: it collects the events from the requirement and makes explicit what the requirement leaves implicit: the state behind each "after" or "no longer" and whose state it is, the concept that those states belong to, named last, and the values that its rules read. It holds the words of the requirement against the concepts, because a word may cover two things or a thing may have no word. It tells the result to the user as the story of one concrete case, marks what it inferred, and the user corrects it. The user owns the concepts and the boundaries: the skill starts from one context, proposes each boundary as a candidate, and keeps it only when the user's answer to a probe separates the two sides (Consistency, Purpose, Authority). It assigns every event to exactly one context and aims for the smallest model that explains the requirement. Aggregates and commands are outside it.
+- `/ddd-expert:tactical-design` is the tactical design of one context. An Aggregate exists to keep rules, so the skill finds the Aggregates from the decisions that the business makes, never from the nouns of the requirement: a candidate Root is the concept with an identity and a life of its own that a command's rule changes, named last. Aggregates start small and grow only where a rule must hold at every moment. Probes that the user answers shape them (Decision, Memory, Strength, Life, Load, Same kind). One Aggregate Root at a time, the skill settles with the user and writes each Root: its commands (what can refuse each, what it changes, and the Domain Event it leaves), a state table where the business treats it differently by stage, its invariants, and the inner concepts that its rules name. Once every Root is written, it adds a Domain Service only for a decision that spans Aggregates, keeps the Application seams from multiplying with one rule each, walks the scenarios of the requirement through the tables, and lists what the model serves badly as trade-offs for the user to decide.
+- `/ddd-expert:codify` turns that design into code: one Domain type per Aggregate Root, one command per command row, and one test per command row, state move, and invariant. What the design does not hold is decided by the principles of DDD and reported; a core concept that the model lacks, such as a Bounded Context or an Aggregate Root, goes to the user and into the design before the code follows it.
+- `/ddd-expert:guard` hands the check to the [auditor](agents/auditor.md), a subagent that sees only the scope, the diff base, the file paths, and the decisions `codify` reported, and checks in both directions that the code follows the design and that the design lives in the code, by default only for what the change touches. It is not a code review: bugs, style, and House Style are outside it.
 
-Start at the skill that owns the current request and reuse existing confirmations. Design-only and review-only requests end with their requested result. The [workflow contract](references/workflow.md) defines authorization, project-convention precedence, and proportionate verification. House Style supplies defaults for choices the project leaves open.
+The [advisor](agents/advisor.md) is a subagent, `ddd-expert:advisor`, that gives the best practice of the field independently of the user and of the skill: it reads no code and sees nothing but what it is sent. `strategic-design` and `tactical-design` draft their own proposal first, then consult it twice, first with the requirement alone and then with its view and the proposal, so that its view is formed before it sees the proposal; each departure becomes a question for the user. Advice enters the model only through the user's choice or delegation.
+
+The [conformance table](references/conformance.md) is the single statement of what code must satisfy to follow a design: `codify` writes to it and `guard` checks it.
+
+The plugin covers DDD modeling and code that follows the model. Delivery guarantees, retries, and other engineering defaults belong to House Style. A later change enters at the earliest file it changes. A step that finds an earlier file lacking fills the gap where it stands, by the method of the step that owns the file; a step that finds an earlier decision in doubt stops and asks the user again. A question that waits for the user is asked by the step that needs its answer; what the user leaves undecided stays an open question of its context and holds no step back.
+
+`scripts/check-design.mjs` checks the design files against themselves by script: every event belongs to exactly one context, the Domain Events of the commands are the events of their context, every state table uses commands of its Aggregate, every Event Handler and Application Port matches the Aggregates and the Context Map, and every state can be reached and has a way out, is final, or is marked as waiting for an open question. What needs a person's judgment is a warning: an open question, an event that no command leaves behind yet, a context that is not designed yet. `strategic-design` and `tactical-design` run it. It does not evaluate a guard, an invariant, an Aggregate, or a boundary, so a clean run means only that the design is consistent.
+
+`guard` and `setup` run by explicit invocation only (`disable-model-invocation: true`). The others also start when the request matches their description.
 
 ## Artifacts
 
 ```text
 docs/ddd-expert/
-|-- context-map.md
-`-- context/<context-slug>/
-    |-- model.md
-    |-- domain-objects.md
-    |-- architecture.md
-    `-- architecture.html
+|-- context-map.md                      # strategic-design
+`-- contexts/
+    `-- <context>/
+        |-- context.md                  # strategic-design
+        |-- design.md                   # tactical-design
+        `-- <aggregate-root>.md         # tactical-design
 ```
 
-- `context-map.md`: Bounded Contexts and semantic dependencies.
-- `model.md`: context purpose, essential language, Aggregate Roots, the Business Rules of each Root as one EARS sentence each, the Policies the context decides, and its Read Needs and Delivery Constraints.
-- `domain-objects.md`: confirmed current Roots and Entities grouped by Aggregate Root, with an optional context-level Domain Services section; each Behavior cites its Business Rules by name.
-- `architecture.md`: the confirmed closed contract catalog: Query Repositories, Application Ports, Inbound Sources, tasks, and technical mechanisms on seams, each with its accepted reason.
-- `architecture.html`: a view of the whole context for people, generated by `scripts/render-architecture.mjs` and never edited by hand.
+- `context-map.md`: the Bounded Contexts, and each upstream and downstream pair with its context-mapping pattern and what the downstream relies on.
+- `contexts/<context>/context.md`: Responsibility, Ubiquitous Language, Events (names only, each in exactly one context), and Open Questions.
+- `contexts/<context>/design.md`: Aggregates, Domain Services, Application (Query Repositories, Application Ports, Event Handlers), and Trade-offs.
+- `contexts/<context>/<aggregate-root>.md`: Description, Commands, States, Invariants, and the Inner Concepts that its rules name (Entities and Value Objects, without their fields).
 
-Only the accepted current-model files described above are workflow artifacts; workshop conversation and implementation history remain transient.
+Every file is written in English, and the Ubiquitous Language table keeps the user's wording beside each English term. The story stays in the conversation.
 
-## Skill boundaries
+## House Style
 
-- `/ddd-expert:event-storming`: discover or challenge strategic business boundaries.
-- `/ddd-expert:tactical-design`: decide Aggregate internals and confirm one Root at a time.
-- `/ddd-expert:architecture-design`: derive, review, and record one context's closed contract catalog, including a Conflict Codify raised against it.
-- `/ddd-expert:codify`: implement accepted object slices and verify them.
-- `/ddd-expert:guard`: perform a fresh, read-only review of model realization and abstraction quality.
-- `/ddd-expert:declare-ownership`: run once per repository, by explicit invocation only, to add a line to `AGENTS.md` or `CLAUDE.md` that tells every agent `docs/ddd-expert/` is accepted design changed only through EventStorming, Tactical Design, or Architecture Design.
-
-Software design that the contract catalog leaves unspecified, such as Application methods and their coordination, is Codify implementation latitude, resolved directly through project constraints and the active-language House Style.
-
-Artifacts are written in English in ASD-STE100 style. Changed artifacts follow the [artifact write checks](templates/artifact-layout.md), including the Context Map, Model, and Architecture validators. These check representation; accepted business meaning still requires review.
-
-## Templates
-
-- `templates/artifact-layout.md`
-- `templates/context-map.md`
-- `templates/model.md`
-- `templates/domain-objects.md`
-- `templates/architecture.md`
-
-## References
-
-Canonical references live under `references/`:
-
-- `workflow.md` — shared scope, authorization, project conventions, and verification contract
-- `event-storming-example.md` — worked board, probe turn, and integrated proposal for EventStorming
-- `tactical-design-example.md` — worked pressure list, probe turn, comparison table, and confirmed description for Tactical Design
-- `ddd-core.md` — language-neutral realization of accepted DDD objects and layers
-- `ddd-collaboration.md` — realization of accepted APIs, Domain Events, and Integration Messages
-- `database.md` — MySQL schema, SQL, migration, and persistence realization
-- `ddd-golang.md` — Go/go-jimu router and adopted-stack baseline
-- `ddd-golang-{scaffold,domain,application,transport,cqrs,infrastructure}.md` — Go structure and layer leaves
-- `ddd-golang-persistence.md` — ordinary xorm mapping and one-Root Repository example
-- `ddd-golang-transactions.md` — conditional local transaction scope (multi-Root change or Outbox dispatch) and participation
-- `ddd-golang-server.md` — conditional shared ConnectRPC server, health, and lifecycle
-- `ddd-golang-{events,messages,taskqueue}.md` — Go provider-neutral flow leaves
-- `ddd-golang-{fsm,kafka,asynq,observability,runtime}.md` — Go conditional mechanism and Runtime leaves
-- `ddd-python.md` — Python router and adopted-stack baseline
-- `ddd-python-{domain,application,transport,infrastructure}.md` — Python layer leaves
-- `ddd-python-{events-messages,taskqueue,fsm,runtime}.md` — Python conditional flow and Runtime leaves
-- `ddd-typescript.md` — TypeScript router and adopted-stack baseline
-- `ddd-typescript-{domain,application,transport,infrastructure}.md` — TypeScript layer leaves
-- `ddd-typescript-{events-messages,taskqueue,fsm,runtime}.md` — TypeScript conditional flow and Runtime leaves
-
-The workflow contract governs task execution. Realization references provide
-House Style for accepted objects and mechanisms. EventStorming and Tactical
-Design remain the authorities for DDD design; project facts stay in project documents.
+`/ddd-expert:using-house-style` holds the libraries, layering, and conventions for backend code in Go, Python, and TypeScript. It applies whenever backend code is written, with or without a DDD design, and the project's own conventions come first. A router per language (`ddd-golang.md`, `ddd-python.md`, `ddd-typescript.md`) points to the smallest set of guides for the code touched; `ddd-core.md`, `ddd-collaboration.md`, and `database.md` are shared by every language. All of them live in `skills/using-house-style/`.

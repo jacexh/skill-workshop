@@ -1,6 +1,6 @@
 # ADR 0015: Architecture Design Records a Closed Contract Catalog
 
-- Status: Accepted
+- Status: Superseded by [ADR 0020](0020-ddd-expert-journey-led-redesign.md)
 - Date: 2026-11-08
 - Amends: [ADR 0014](0014-architecture-design-wireframe.md), and the rule in [ADR 0013](0013-subdomain-scaled-design-and-assumption-sweep.md) that delivery constraints never enter DDD artifacts: `architecture.md` cites the read needs and delivery constraints its rows realize
 

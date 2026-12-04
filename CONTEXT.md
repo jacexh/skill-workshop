@@ -20,10 +20,36 @@ _Avoid_: plugin registry, package index
 The automated process that versions changed plugins and publishes repository releases after pull requests merge.
 _Avoid_: deployment pipeline, publish script
 
+### DDD Expert Workflow
+
+**Story**:
+The Big Picture EventStorming working view of one requirement, told as one concrete case: events in the order of time, with the states and concepts that the requirement leaves implicit, pivotal events, Roles, external systems, and hotspots. `strategic-design` tells it in the conversation and writes only the accepted concepts and contexts.
+_Avoid_: user journey, requirements document, persisted artifact
+
+**Command Table**:
+The commands of an Aggregate Root as rows of command, the condition that can refuse it, what it changes, and its Domain Event. Every command is a row, and a command is the only way Application changes the Aggregate.
+_Avoid_: method list, use case list
+
+**State Table**:
+The moves between the stages of an Aggregate Root or of an inner Entity, written only where the business treats it differently by stage.
+_Avoid_: lifecycle diagram, a table for every Aggregate
+
+**Application Seam**:
+A Query Repository, Application Port, or Event Handler of one Bounded Context. One rule each keeps them from multiplying: one Query Repository per Aggregate Root, one Application Port per authority, one Event Handler per event.
+_Avoid_: use case list, interface catalog
+
+**Trade-off**:
+A scenario that the design of a context decided not to serve, or to serve another way, with its reason. The user decides each one.
+_Avoid_: subdomain classification, silent omission
+
+**Gap**:
+A business concept, command, or seam that code needs and the design does not hold. `codify` leaves it unwritten and reports it for the step that owns it.
+_Avoid_: implementation assumption, invented Domain concept
+
 ### DDD Expert References
 
 **House Style**:
-Conditional backend implementation conventions for realizing an already accepted domain model. House Style does not select business concepts, object ownership, lifecycle, transactions, concurrency, recovery, or runtime commitments.
+The libraries, layering, and conventions for backend code, held by the `using-house-style` skill. It decides how code is written, with or without a DDD design, and never selects business concepts, object ownership, or boundaries.
 _Avoid_: universal architecture, modeling authority
 
 **Conditional House Rule**:
@@ -39,72 +65,24 @@ An intention-revealing business operation owned by one Aggregate Root. It states
 _Avoid_: state-qualified scenario branch, CRUD operation, method signature, application workflow
 
 **Business Role**:
-A participant whose business decision rights are defined in one Bounded Context. EventStorming identifies the Role and its Commands without equating it to an IAM identity.
+A participant whose business decision rights are defined in one Bounded Context. `strategic-design` places the Role in the story without equating it to an IAM identity.
 _Avoid_: generic Actor, IAM principal, transport identity
 
 **Event-triggered Command**:
 A Bounded Context-local business intent required by an established Domain Event or Published Fact Contract. Dispatch and delivery mechanisms are not part of this meaning.
 _Avoid_: event handler wiring, automatic callback, transport subscription
 
-**Workshop Event**:
-A material past-tense business occurrence used during EventStorming discussion. It remains analytical conversation and does not by itself become a production Domain Event or permanent artifact.
-_Avoid_: automatic Domain Event, meeting record
-
-**Integrated Strategic Confirmation**:
-The user's explicit acceptance of the compact whole containing scope, Bounded Contexts, Aggregate Roots, strategic business rules, semantic dependencies, and visible uncertainty. It authorizes current strategic artifact updates.
-_Avoid_: local answer, partial model approval
-
-**Strategic Model**:
-The accepted current explanation of one Bounded Context: its purpose, essential language, Aggregate Roots, and strategic business rules. It excludes Entity details and implementation mechanisms.
-_Avoid_: meeting minutes, object catalogue, call graph
-
-**Strategic Business Rule**:
-One independently challengeable claim naming a governed business concept or collaboration, any material condition, and an accepted business decision, permission, transition, required outcome, or invariant. It supplies downstream business authority without assigning tactical behavior ownership or prescribing an implementation mechanism.
-_Avoid_: vague principle, object responsibility, technical mechanism
-
 **Aggregate Root**:
 The externally addressed owner of one immediate consistency boundary. It composes owned Entities and protects the state and rules that must remain valid together.
 _Avoid_: service class, table group, feature folder
 
-**Domain Object Slice**:
-One current Aggregate Root section in `domain-objects.md`, incrementally composed from confirmed object descriptions and completed by integrated Root confirmation. Each object records only definition, Facts, Lifecycle State, behavior, Domain-owned Ports where present, and actual Domain Events.
-_Avoid_: UML, sequence document, implementation plan
-
-**Object Facts**:
-The business-significant facts owned by a Root or Entity and required to understand a Behavior or Invariant. They appear under `Facts` and are neither a field inventory nor Domain Events.
-_Avoid_: all persisted fields, runtime snapshot, event history
-
 **Lifecycle State**:
-The named state-machine states owned by a Root or Entity and their Domain meaning. The object records `No explicit Lifecycle State` when none exists; when the Domain has no distinct lifecycle term, the generic state concept is qualified by its owner as `<Object>.State`.
+The named states of the state machine of an Aggregate Root or of an inner Entity, recorded with their moves in its state table.
 _Avoid_: unnamed lifecycle flag, ordinary fact change, inferred state machine
-
-**Pressure-led Tactical Design**:
-The interview order that completes one Aggregate Root at a time by following its smallest affected business-pressure slice. It expresses essential complexity as pressures traceable to Business Rules, probes candidate behavior ownership, applies the Capability Probe to external-authority needs, and compares credible object compositions by pressure coverage and accidental design burden. Questions are asked one at a time with a recommended answer and a credible alternative.
-_Avoid_: Entity checklist, untraceable scenario, batch questionnaire
-
-**Entity Confirmation**:
-The user's acceptance of one coherent Entity description after its reason to exist, Facts, Lifecycle State, behavior, Domain-owned Ports where present, and place in the owning Root's composition have been challenged. Its current description may be written while the Root interview continues.
-_Avoid_: per-answer write, isolated Entity inventory
-
-**Per-Root Confirmation**:
-The user's acceptance of one integrated Aggregate Root slice after its object composition and descriptions have been challenged. It completes that Root's section and prompts a review of affected current DDD artifacts and project decisions.
-_Avoid_: whole-context write barrier, unreviewed cross-artifact drift
-
-**Behavior Description**:
-A concise Domain sentence in the form `<Subject> <domain verb> <Object>.` During design, varying the subject tests credible behavior owners; in the accepted design, the grammatical subject is the owning Root or Entity and normally maps to a method on that object. When a Root composes an owned Entity's behavior, its entry uses `<Root Behavior> — <Root> <domain verb> <Object> by composing <Entity>.<Entity Behavior>.` to reference the Entity-owned decision without repeating it. When the behavior transitions Lifecycle State, the sentence names the concrete state and its before/after values.
-_Avoid_: responsibility heading, method signature, caller list
 
 **Domain-owned Port**:
 A narrow Domain-language external-data contract directly invoked by its owning Root or Entity Behavior. Its name expresses that Domain role with a `Port` suffix, and it groups sparse Methods that name their invoking Behavior, business decision point, and Domain result; Infrastructure fulfills the contract and outer composition supplies its implementation.
 _Avoid_: Application-owned port, Domain Service, provider client
-
-**Actual Domain Event**:
-A selected local Domain fact that production code must record for a named reaction or as durable evidence of the occurrence. In a Domain Object Slice it is listed separately as `<Event> — recorded by <Behavior>`; the selection reason is not part of the entry.
-_Avoid_: Workshop Event, provider notification, log entry
-
-**Semantic Dependency**:
-A one-way `Upstream -> Downstream` Context Map relationship: the upstream owns a named published meaning that influences the downstream model. It is not runtime call direction.
-_Avoid_: request arrow, mutual ownership
 
 **Persistence House Style**:
 The part of House Style governing storage representation and operations across Aggregate persistence, read models, integration state, SQL, and schema evolution. It is an Infrastructure concern related to, but not owned by, the Domain Repository abstraction.

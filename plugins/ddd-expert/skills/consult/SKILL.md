@@ -1,0 +1,28 @@
+---
+name: consult
+description: Use when a written requirement is to be modeled with Domain-Driven Design, or when a request changes a product that has `docs/ddd-expert/`. It is the entry to DDD Expert and finds the step to begin at.
+---
+
+This skill is the entry to DDD Expert. It finds the step that a request begins at and hands the request to that step.
+
+```text
+written requirement -> strategic-design -> tactical-design -> codify -> guard
+```
+
+DDD Expert starts from a written requirement: a spec, user stories, an issue, or the request itself when it states what the business wants. Gathering requirements is outside this plugin. When the request is only an idea, say so and ask for the requirement.
+
+## Process
+
+1. Read the request, the requirement it names, and what `docs/ddd-expert/` already holds.
+
+2. Choose the earliest step in the table whose "Begin here when" holds. A change to a designed product enters at the earliest file it changes and moves forward from there.
+
+3. Tell the user in one line which step this is and why, then open that step's skill and follow it. How the design steps ask, confirm, and move between steps is in the [workflow contract](../../references/workflow.md).
+
+| Step | Writes | Begin here when |
+|---|---|---|
+| [strategic-design](../strategic-design/SKILL.md) | `context-map.md`, `contexts/<context>/context.md` | The requirement is not modelled yet, or it changes a boundary, a term, or the events of a context. |
+| [tactical-design](../tactical-design/SKILL.md) | `contexts/<context>/design.md`, `contexts/<context>/<aggregate-root>.md` | The contexts are decided, and the request needs an Aggregate, a command, a rule, or a seam that the design does not hold. |
+| [codify](../codify/SKILL.md) | code and tests | The design holds everything the request needs. |
+| [guard](../guard/SKILL.md) | findings only | The user asks whether the code still follows the design. |
+

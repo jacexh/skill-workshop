@@ -1,111 +1,32 @@
 # Workflow Contract
 
-Read this contract once when entering any DDD Expert skill.
+How `strategic-design` and `tactical-design` ask, confirm, and move between steps. Read this contract once when entering one of them. The step order and where a request begins are in [consult](../skills/consult/SKILL.md).
 
-## Scope and authority
+## Asking and confirming
 
-The user's explicit instructions take precedence over this plugin's workflow
-guidelines and House Style defaults, within the environment's execution
-permissions. Reuse decisions and authorization already established in the
-conversation or accepted project documents.
+- The user's explicit instructions come first. Reuse decisions and confirmations that the conversation or the files already hold.
+- Settle from the requirement and the repository all that they answer before the first question, and say so.
+- Ask one question at a time, phrased with the concrete Roles, events, and terms of this business.
+- For a business fact, ask openly what happens at a concrete moment, so that the user can answer what you did not think of, and give the practices of the field with a recommended one, so that a user who does not know can choose. An answer that leaves the asked moment open is not yet the fact: ask again at that moment. For a design choice, name the options, and give a recommended answer, its reason, and the strongest alternative. A user who is no modeller follows a recommendation, so it decides. Hold each recommendation, and each departure of the advisor, against what the user and the files have said, and where one departs from an answer, quote that answer and ask which stands.
+- Ask a question only when its answer changes what this step decides and neither the user nor the files have answered it. Record the rest as open questions.
+- Write an answer of the user beside the decision that it carries, in the file that the next step reads. The design keeps no list of requirements or rules of its own; the requirement and the code hold them.
+- Keep each fact in one file. A later step that writes a fact into its own file moves it there, and the earlier file keeps a link in its place.
+- Derive what follows from what the user said. Show a conclusion that you drew from an answer as a 🔄 Change of its own, worded as a consequence for the model and not as a fact of the business, so that the user can reject it.
+- Write a file once the user confirms what it holds, and reconfirm only what changed since.
 
-Choose the requested work from the current evidence: explain, discover, refine,
-implement, or review. Enter the skill that owns it. A design or review request
-ends with that result; implementation proceeds when it is in the user's scope.
+## Moving between steps
 
-## Step order
+- Each step reads what the earlier steps wrote and writes its own files. What the files record is settled.
+- A question that waits for the user is recorded under Open Questions in the `context.md` of the context that it concerns, and the step that needs its answer asks it. An answered question leaves the list. One that the user leaves undecided is marked `(left open by the user)`: it holds no step back, nothing is designed on it, no file states it as decided, and what waits for it says so.
+- A step that must change what an earlier step concluded first tells which kind of change it is. One that only registers what the user has confirmed, such as a new term or a name, is named to the user and made. One that puts an earlier decision in doubt, such as a boundary, an Aggregate, or what a concept means, stops the step: show the user the evidence and ask again with the probes of the step that made the decision. Once the user confirms a change, bring every file that still states the old decision, earlier or later, in line with the new one, and name each code area that no longer matches.
 
-The steps run in this order: EventStorming, Tactical Design, Architecture
-Design, then Codify; Guard reviews Codify's result. When a step completes,
-continue to the first later step whose entry condition holds for the whole
-change in scope, including what earlier steps accepted, and skip each step
-whose condition does not hold. A design-only request ends with the last design
-step that applies.
+## Presentation
 
-| Step | Entry condition |
-| --- | --- |
-| Tactical Design | Aggregate internals or domain-object behavior still need a decision. |
-| Architecture Design | The change adds, renames, or removes a Root, Domain Service, Domain-owned Port, or Domain Event; adds, removes, or changes a Policy, an Integration Message the context consumes or sends, or a delivery constraint; or adds a read need or an external dependency that the context's `architecture.md` does not cover. |
-| Codify | Implementation is in scope. |
-
-## Progressive refinement
-
-The design steps clarify the design progressively. Each step settles the
-decisions it owns and has evidence for, and writes only those as accepted
-content.
-
-- **Open decision**: a decision whose evidence a later step owns. Hand it on
-  with its default, stated as an assumption: record it in the project's spec
-  or issue when one exists, otherwise in the conversation hand-off. The step
-  that reaches its evidence settles it. Artifacts hold only accepted content.
-- **Correction**: when Tactical Design or Architecture Design finds a fact or
-  contradiction that changes an earlier artifact, present it as a ⚠️
-  **Conflict** with the proposed 🔄 **Change** and obtain confirmation. Write
-  it in the current step under the owning skill's template, writing guidance,
-  and write checks, then revisit the accepted content after it that the
-  correction affects. A correction rests on a business fact or contradiction;
-  a realization preference stays within the current step.
-- Codify implements an open decision that reaches it under its stated default
-  and reports it as an assumption. Codify and Guard leave the artifacts
-  unchanged and report contradictions.
-
-## Decisions and confirmation
-
-Investigate repository facts before asking. Ask one material unresolved question
-at a time; continue independent authorized work while its answer is pending.
-A confirmed proposal can be written directly. Reconfirm only content changed
-since that confirmation or an unresolved decision that would change the result.
-Explicitly delegated design choices may be resolved with stated assumptions;
-record which choices were delegated. Permission to write alone does not settle
-unknown business facts or delegate new domain decisions.
-
-When an instruction prevents progress, cite the exact skill or reference file
-and clause, explain its effect, and distinguish a requirement from your
-interpretation. Complete unaffected authorized work before reporting the blocker.
-
-## Design interview presentation
-
-In EventStorming and Tactical Design interviews, make the current question and
-recommendation easy to find. Put the question near the start on its own line,
-with only the context needed to understand it. Use these markers with bold text
-labels in the user's language; include only those relevant to the turn:
+Make the current question easy to find. Use these markers with bold labels in the user's language. A question always comes with its recommendation; use the other markers only when the turn needs them:
 
 | Marker | Content |
-| --- | --- |
-| ❓ **Question** | The one unresolved question the user needs to answer. |
-| 💡 **Recommendation** | Lead with the recommended choice or content in bold, then its key reason and material tradeoff. Keep the strongest alternative adjacent for comparison. |
-| 🔄 **Change** | The affected difference from the previous working view; use before → after when helpful and distinguish a proposed revision from an accepted change. |
-| ⚠️ **Conflict** | The incompatible facts or requirements, identifying each source. |
-
-For an unknown business fact, ask for the missing evidence or scenario; a
-recommendation belongs only where there is a design judgment to make. Keep
-supporting detail subordinate to the question and recommendation, omit repeated
-background, and preserve enough context for an integrated confirmation. These
-markers organize the conversation; persisted artifacts follow their templates.
-
-## Project conventions and verification
-
-Accepted project decisions and explicit user choices govern the implementation.
-Use the plugin's language stack as the default for covered concerns the project
-has left open. Existing repository conventions are integration evidence; preserve
-them unless the requested change requires a different realization. Selecting a
-language does not authorize a framework migration or unrelated reorganization.
-
-Record a design or implementation choice through the project's decision
-mechanism only when it is hard to reverse, would surprise a future reader
-without its context, and resulted from a real trade-off. When the project has
-no such mechanism, offer to create an ADR under `docs/adr/` before relying on
-the choice.
-
-House Rules are deliberate defaults whose general tradeoffs are already
-accepted. When applying one to the case at hand conflicts with a DDD judgment
-specific to that case, state a ⚠️ **Conflict** first: the rule and its file, the
-competing judgment, and the consequence of each. Then follow the rule unless the
-user decides otherwise.
-
-Codify runs checks for changed behavior and affected boundaries, reusing valid
-existing evidence. Broaden verification only for new changes, failures, or an
-unresolved risk. Guard reads the applicable rules and available evidence; commands
-in realization references are not instructions to install dependencies, run a
-verification campaign, or change the reviewed project. Report an evidence gap
-only when it prevents a concrete structural judgment.
+|---|---|
+| ❓ **Question** | The one question the user needs to answer. |
+| 💡 **Recommendation** | The recommended answer first, then its reason and the strongest alternative. |
+| 🔄 **Change** | What changed from the previous view. |
+| ⚠️ **Conflict** | The facts or requirements that contradict each other, with their sources. |

@@ -1,6 +1,7 @@
 # ddd-expert uses progressive reference knowledge leaves
 
 - Status: Partially Superseded
+- Amended by: [ADR 0020](0020-ddd-expert-journey-led-redesign.md) (the House Style guides move into the `using-house-style` skill; the earlier workflow is replaced)
 - EventStorming modeling and artifact-write decisions superseded by: [ADR 0003: EventStorming Is an Adversarial HITP Modeling Process](0003-event-storming-whole-model-confirmation.md)
 - Model-to-Codify readiness, separate Design authority, and Guard realization-axis decisions superseded by: [ADR 0004: `model_ready` Enters Codify Directly](0004-model-ready-enters-codify-directly.md)
 - Guard review topology and coverage decisions superseded by: [ADR 0006: Guard Is a Bounded Semantic-Structure Review](0006-guard-is-a-semantic-structure-review.md)

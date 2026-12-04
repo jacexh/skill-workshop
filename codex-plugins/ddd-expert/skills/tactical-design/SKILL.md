@@ -1,179 +1,134 @@
 ---
 name: tactical-design
-description: Use when accepted Aggregate Roots and business rules need tactical design or recording of object ownership, Domain Services, behavior, or external-authority boundaries.
+description: Use when a Bounded Context from the strategic design needs its Aggregates, Domain Services, and Application seams decided or revised.
 ---
 
-# Tactical Design
+This skill designs one Bounded Context with the user: the Aggregates that keep its rules, each with its commands, states, invariants, and inner concepts, its Domain Services, and its Application seams, at the level that `codify` can follow one to one. What lies below this design is left to implementation.
 
-Turn confirmed Aggregate Roots and Business Rules into a sparse current domain-object design. The conversation is a relentless comparison of responsibility candidates, not an entity inventory. The user decides; the facilitator investigates facts, recommends answers, and attacks weak object boundaries with ownership probes.
+An Aggregate exists to keep rules, so find the Aggregates from the decisions that the business makes, and let the user's answers to the probes decide their boundaries. Keep Aggregates small: each starts from one decision, refers to others by identity, and grows only where the Strength probe requires it.
 
-Read the [workflow contract](../../references/workflow.md) for scope, existing authorization, and instruction conflicts.
+Read the [workflow contract](../../references/workflow.md) for how to ask, confirm, and move between steps.
 
-```text
-confirmed Aggregate Root and Business Rules
--> essential business pressures
--> ownership probes and candidate concepts
--> compared object compositions
--> confirmed Entity descriptions as they close
--> integrated Root confirmation and current artifacts
--> next Root
-```
+## Process
 
-## Entry boundary
+1. Read the requirement, `docs/ddd-expert/context-map.md`, and `docs/ddd-expert/contexts/<context>/context.md`. When they lack what a rule needs, or the design puts an earlier decision in doubt, follow the workflow contract.
 
-Read the affected `context-map.md`, `model.md`, relevant project decisions, and existing `domain-objects.md`. For the current Root, treat the context purpose, Root definition and consistency boundary, the Business Rules in its `model.md` subsection, Policies, and the Published Fact Contracts this context owns in `context-map.md` as business authority. Start with the Root and affected slice identified by the request; ask only when that choice is materially ambiguous.
+2. List the commands of this context: the intent that causes each of its events, who issues it, a Role or a reaction to another event, and the rule by which the business accepts or refuses it. Done when every event of the context has its command.
 
-If tactical refinement exposes a needed correction to business meaning, a Bounded Context boundary, Aggregate Root identity, or a strategic Business Rule, make it as a [correction](../../references/workflow.md#progressive-refinement) in the current conversation and carry the accepted change into the Root-level artifact review, so the tactical model rests on no known contradiction.
+3. Find the candidate Aggregates with the Decision and Memory probes. Every decision has one owner: an Aggregate when it reads and changes only what that Aggregate holds, a Domain Service when it reads several Aggregates. Done when every command has its candidate owner.
 
-## Choose the current work
+4. Consult the `ddd-expert:advisor` agent ([advisor](../../agents/advisor.md)) in two calls, so that its view is formed before it sees your proposal. First send the requirement and the responsibility of this context, and ask for the best practice of its design: the Aggregates that keep its rules, its Domain Services, and its seams with other contexts and external systems, each told as the decision of the business that it carries. Then, in a fresh call, send its view, the commands, and the candidate Aggregates, and ask where they depart from that view. Each departure is a question for the user in the steps that follow. Done when you hold each departure.
 
-For refinement or challenge, use the interview below to resolve ownership,
-behavior, composition, and external authority for the smallest affected Root or Domain Service slice.
-For recording a complete already-confirmed Entity, Root, or Domain Service, proceed directly to
-"Complete the current slice" and the write steps. Reuse its decisions; resolve only
-missing or contradictory business meaning that prevents a faithful write.
+5. Settle the Aggregate Roots one at a time. For each, ask the probes that its boundary depends on, and describe it with the aggregate template: its commands, a state table where the business treats it differently by stage, its invariants, and its inner concepts. Every fact that a rule needs at the moment it decides is held by the Root or passed to the command, and a fact that another context decides is passed. Tell, Don't Ask: a decision that a caller would make by reading the Root is a command of the Root. Walk the scenarios of the requirement that reach it, the failures as well as the successes. Each scenario that it serves badly, and each stage in which it waits for another party, is a trade-off: give its options and your recommendation. Ask each open question that it depends on. Present the Root, ask each trade-off in turn, revise until the user confirms, and write `docs/ddd-expert/contexts/<context>/<aggregate-root>.md` in English with the template below. A later Root that moves the boundary of a written one reopens that one with the user. Done when every candidate is a written Root or part of one, and every rule is a condition, a state move, or an invariant of exactly one Root, or a decision that reads several.
 
-## Relentless interview contract
+6. Design the seams of the context: a Domain Service for each decision that reads several Roots, and the Application seams by the Seams row of the [conformance table](../../references/conformance.md). Walk the scenarios through the whole context as in step 5. Present the seams, ask each trade-off in turn, revise until the user confirms, write `design.md` beside the Roots with the template below, and register in Events of `context.md` each event that the design merged, added, or dropped. Done when the user has confirmed, every decision across Roots has its Domain Service, every reaction its Event Handler, and every authority its Port.
 
-Use the shared [design interview presentation](../../references/workflow.md#design-interview-presentation) for questions, recommendations, changes, and conflicts.
+7. Run `node <this skill's directory>/../../scripts/check-design.mjs docs/ddd-expert`, and correct every error; where an error can be removed only by bending the design, keep the design and report the error. Done when every error is corrected or reported.
 
-- If a fact can be found in the repository, look it up instead of asking the user.
-- Ask one material unresolved question at a time and resolve its dependent branch before moving sideways.
-- Every decision question includes a recommended answer, concise reasoning, and the strongest credible alternative or deletion case.
-- Challenge both user proposals and agent proposals. An existing class or table proves current implementation, not the correct object boundary.
-- Stop asking when another answer would not change this Aggregate Root's business pressures, responsibility ownership, object composition, or descriptions.
+## Probes
 
-Work one Aggregate Root at a time. Within it, follow the smallest affected business-pressure slice; when a Root has no accepted slice, cover every Business Rule that shapes it. Account for every retained or changed object, but do not interview through an entity checklist or reopen unaffected objects without evidence.
+Ask with a concrete command of this context, about the business.
 
-Before the first pressure list or comparison of a refinement, read the [worked example](../../references/tactical-design-example.md) for the shape of a pressure list, a probe turn, a comparison table, and a confirmed description.
+| Probe | The commands hint at it when | Ask | Answer -> action |
+|---|---|---|---|
+| Decision | A command can be accepted or refused. | When `<command>` is accepted or refused, which rule decides, and what does it read and change? | What holds the facts that the rule changes, with an identity and a life of its own, is a candidate Root; what the rule only reads from another Root is a reference by identity. |
+| Memory | A course of several steps may stop between two of them. | When `<course>` stops after `<step>`, what must the business remember to go on or to undo it? | Its progress: a candidate Root that holds it, with a state per stage. Nothing: each step reacts to the event before it. |
+| Strength | A rule reads or changes what two candidates hold, and a breach found later would do harm. | If `<rule>` is found broken only afterwards, what goes wrong, and is that acceptable? | Not acceptable: one Aggregate. Acceptable: two Roots, and one follows the other. |
+| Life | A candidate is created inside another, or ends with it. | Does the business refer to `<B>` on its own? | Yes: its own Root. No: an inner concept of `<A>`. |
+| Load | Strength has widened an Aggregate. | How many parties change `<state>` at once, and does what it holds keep growing? | Often, or without bound: keep inside only what the rule needs. Rarely and bounded: keep it. |
+| Same kind | Two candidates go through the same shape of life. | Does the business treat `<A>` and `<B>` under one set of rules, or two? | One: one Root with a type. Two: separate Roots. |
 
-## Derive essential business pressures
+When two answers pull in opposite directions, the user decides: show what each side costs.
 
-For the current slice, derive the smallest complete set of **essential business pressures** from `model.md`. A pressure is a business decision, Lifecycle State transition, invariant, material external-authority need, or actual Domain Event that the object model must realize. Group interacting rules when their difficulty comes from being true together; one Business Rule need not produce one pressure.
+<aggregate-template>
 
-Every pressure names its governing Business Rules, Policies, or owned Published Fact Contract in the working conversation. Stories, specifications, and code may challenge whether those rules are complete, but they add no confirmed business meaning until the user accepts it. When a material pressure cannot be traced to the Model or the rules contradict it, resolve the smallest strategic correction with the user before continuing and include it in the Root-level review. Keep the pressure set transient; it is reasoning input, not another artifact.
+# <Aggregate Root>
 
-## Probe behavior ownership
+## Description
 
-Whenever proposing a candidate Root, Entity, or Domain Service, explain together what it represents and how it operates, then introduce its candidate Behaviors immediately in the owning Bounded Context's Domain language. If no precise Domain verb follows from that account, keep clarifying the proposal instead of assigning a technical placeholder name.
+Two or three sentences: what this Aggregate is, what identifies one instance, where its life starts and ends, and the rules that need what it holds together.
 
-A straightforward object may need only one sentence. Where operation is material, follow how it makes Domain progress or produces a result, including any autonomous progress, external-decision boundary, or owned-object result flow. Use that account to discover and connect Behaviors rather than waiting for scenario-by-scenario probing to stall. Keep the How as conversational working reasoning, carrying only an operating characteristic essential to what the object is into its Definition.
+## Commands
 
-For each pressure, explore candidate responsibility with short behavior statements:
+Every command of the Aggregate Root. `Accepted when` is the rule that can refuse it, decided from what the Aggregate holds and the facts passed in. `Changes` is what it does, in the words of the business. A command that ends differently by case names each Domain Event it may leave, separated by commas. A command that only takes over a decision of another context leaves no Domain Event.
 
-```text
-<Subject> <domain verb> <Object>.
-```
+| Command | Accepted when | Changes | Domain Event |
+|---|---|---|---|
+| Borrow | The member has no overdue loan | Starts the loan with its due date | Book Borrowed |
+| Renew | Fewer than two renewals, and not overdue | Moves the due date | Loan Renewed |
+| Return | | Ends the loan with its return date | Book Returned |
+| Mark lost | Thirty days overdue | Ends the loan as lost | Book Lost |
 
-The Subject is the candidate behavior owner and the Object is its Domain target.
+## States
 
-When a behavior transitions the object's Lifecycle State, name the transition:
+Only where the business treats the Aggregate differently by stage. One row per move; `When` tells apart two rows with the same start and command. `(new)` is the state before the Aggregate exists. Below the table, `Final:` names the states that end its life, and `Open:` each state whose way out waits for an open question.
 
-```text
-<Subject> <domain verb> <Object>, transitioning <Lifecycle State name> from <before> to <after>.
-```
+| From | Command | When | To |
+|---|---|---|---|
+| (new) | Borrow | | Borrowed |
+| Borrowed | Return | | Returned |
+| Borrowed | Mark lost | | Lost |
 
-Do not force this clause onto behavior that has no Lifecycle State transition. There is no universal result slot.
+Final: Returned, Lost
 
-During exploration, vary the Subject when different owners are credible. Resolve every material Subject and Object as the current Root, an owned Entity, a Value Object, a Domain Service, a Fact owned by one of those objects, an identity reference to another Root, or an external role or authority, and name each Lifecycle State transition explicitly. Explicit resolution does not promote every noun into a Domain object.
+## Invariants
 
-In the accepted design, the object whose behavior is described becomes the grammatical Subject and behavior owner. The sentence describes Domain meaning, not a method signature or call graph.
+What one instance guarantees at every moment, one sentence each.
 
-When a Root exposes a capability by composing an owned Entity's behavior, connect the accepted Behavior entries with this optional Root form:
+- A loan has at most two renewals.
 
-```text
-<Root Behavior> — <Root> <domain verb> <Object> by composing <Entity>.<Entity Behavior>.
-```
+## Inner Concepts
 
-`<Entity>.<Entity Behavior>` references the Entity-owned Domain behavior; it does not prescribe a method call. Keep the Root entry about aggregate capability and composition, and the Entity entry the owner of its decision, citing its Business Rules, instead of repeating that decision under the Root. Use the ordinary Subject form when no owned behavior is composed.
+Each concept inside the Aggregate that a rule names, as an Entity or a Value Object, with the rule it carries; fields are left to implementation. An Entity with stages of its own gets a state table under a `### <Entity>` heading in States, with its own `Final:` line; its commands stay in Commands. Omit the section when there is none.
 
-### Ownership probes
+- Renewal (Value Object): one extension of the due date. A loan has at most two.
 
-A probe is a question whose every answer maps to a design action. Ask it against one candidate Behavior with a concrete scenario, and answer it from repository evidence first. Every candidate Behavior passes the Knowledge and External authority probes before it enters a comparison.
+</aggregate-template>
 
-| Probe | Ask | Answer -> action |
-|---|---|---|
-| Knowledge | Which Facts must be known at the moment `<behavior>` decides? | All owned by one object: that object is the Subject. Spread across objects: the object holding the decisive Facts owns it, and the Root composes it when a cross-object invariant is involved. |
-| Caller inspection | Would a caller have to read `<object>` state to reproduce this decision? | Yes: the decision is a Behavior of `<object>`. No: the caller may keep it. |
-| True invariant | `<rule>` spans `<Entity A>` and `<Entity B>` under the same Root; must it hold every time either changes, or may the business notice and correct a violation afterwards? | Every time: both stay under the Root. Afterwards: the split is a credible candidate; raise it as a strategic correction when it moves Root identity. |
-| Deletion | If `<Entity>` merges into `<Root>`, which decision becomes unclear or duplicated? | A named decision: keep the Entity. None: merge it. |
-| Identity | Two `<objects>` share `<name or attributes>`; are they the same `<object>`, and within what scope can only one exist? | The distinguishing fact becomes the identity in the object heading; a business limit becomes its `unique per <scope>`. |
-| External authority | Does `<behavior>` need a Fact or answer another authority owns? | The caller can supply it at command time without changing decision ownership or timing: **Supplied Fact**, the default. The Behavior itself must choose when to ask and use the answer mid-decision: **Domain-owned Port**. |
-| Occurrence | Does an accepted same-context Policy react to `<occurrence>`, does this context publish it as a Published Fact Contract, or does the model need it as Domain evidence beyond the resulting state? | Yes: select an actual Domain Event, name its recording Behavior, cite each reacting same-context Policy, and name the Published Fact Contract it feeds. A newly found local reaction first becomes a Policy through a strategic correction. No: the Workshop Event stays conversational. |
+<design-template>
 
-For a Domain-owned Port, establish its direct Behavior owner, Domain-role name ending in `Port`, and sparse Methods with their business decision point and Domain result. Exact signatures, source topology, and technical fulfillment policy remain realization choices. If concern about obtaining external data or handling its technical failure starts shaping a candidate Root or Entity, surface the hidden Domain-owned Port and continue the object design from its fulfilled Domain result.
+# <Context> Design
 
-For each candidate Behavior, follow any resulting fact that requires or enables a later Domain intent and establish whether the producing Behavior succeeds independently of that intent before applying the Occurrence probe.
+## Aggregates
 
-## Compare object compositions
+One line per Aggregate, linked to its file, with what it decides and the answer that shaped its boundary.
 
-Construct the smallest credible candidate set: no new split, plus the strongest relevant split, merge, move, or deletion alternative that the probe answers make credible. Do not enumerate combinations that no confirmed pressure distinguishes.
-
-Present the comparison as one table, one row per pressure and one column per candidate, each cell holding the behavior statement that realizes the pressure, with a final Burden row:
-
-```text
-| Pressure | No split | <Strongest alternative> |
-|---|---|---|
-| P1 <pressure> (<Rules>) | <Subject> <domain verb> <Object> | <Subject> <domain verb> <Object> |
-| Burden | <knowledge exposed; coordination; duplicated state or decisions; identity and lifecycle; mapping and test surface> | <same dimensions> |
-```
-
-The Burden row names the accidental complexity each composition introduces, not implementation techniques. A candidate remains viable only when it realizes every pressure and keeps the Root able to protect cross-object invariants.
-
-Prefer the viable candidate that localizes each decision with the state it needs while exposing less knowledge and coordination. Keep a child Entity when it has Domain identity or lifecycle plus cohesive state, rules, or transitions, and the Deletion probe names a decision that merging would spread or duplicate. Otherwise use the simpler supported representation. The Root composes owned-object behavior. Follow a retained Entity's behavior through any material Domain result that the Root or another owned object composes next. When the Root exposes the same capability, describe the Root's composition and the Entity's owned decision without duplicating that decision.
-
-Use a Value Object when Domain meaning, validity, and equality come from its attributes rather than identity; name it within the Facts, Lifecycle State, or Behavior it explains.
-
-Carry a realization concern into the design only when a confirmed Business Rule changes the required ownership or Domain result. Express that constraint through the affected object's Facts, Lifecycle State, behavior, Domain-owned Port Method, or actual Domain Event, or through the project's decision mechanism when it is a hard-to-reverse project choice.
+- Loan: whether a book may be borrowed, renewed, and returned. Decision: the desk refuses a loan by the member's overdue loans.
 
 ## Domain Services
 
-Use a Domain Service only for an accepted named Domain operation with no natural Entity or Value Object owner; it owns that Domain decision while Application retains loading, persistence, and transaction coordination.
+One line per Domain Service: the decision it makes, and why no Aggregate owns it. Record a Domain-owned Port here only where the decision cannot conclude without another authority, with the answer that requires it and the trade-off for a failure in the middle.
 
-A Domain Service slice uses the same interview: its governing Business Rules and affected Roots supply the pressures, its Behaviors pass the ownership probes, and its composition is compared against the strongest Entity or Root owner. Establish its Domain inputs, decision or result, and any collaboration through public Aggregate behavior. Review only the collaborating Root behaviors whose responsibilities change.
+## Application
 
-Record it once at Bounded Context scope using the template's Domain Service section; collaborating Root descriptions reference that responsibility where needed. Confirmation and write steps are the same as for an Entity, and completing its slice includes accepted changes to affected collaborator descriptions and Business Rules.
+### Query Repositories
 
-## Complete the current slice
+Only those that read across Aggregates.
 
-Before presenting any object description, read the [domain-object template](../../templates/domain-objects.md), including its field definitions. Use it for every object, whether or not it has Ports or Events. Record only the accepted objects and fields that carry this slice's business meaning.
+| Query Repository | Reads |
+|---|---|
+| Member Account | A member's loans and fines together |
 
-## Object and Root confirmation
+### Application Ports
 
-When one retained Entity's definition, Facts, Lifecycle State, behavior, any Domain-owned Ports, and Root composition are coherent, show its complete compact description with any directly affected Root or owned-object wording. Use existing confirmation when it covers the proposed description; otherwise obtain confirmation under the workflow contract. Then update those descriptions in `docs/ddd-expert/context/<context-slug>/domain-objects.md` and continue the current Root. When the Entity is confirmed before its Root, write it under a Root heading that holds only the Root's accepted Definition, and complete the Root section at Root confirmation. An Entity confirmation gathers the decisions that close its responsibility; individual answers remain conversational working state.
+One per authority, named after it. A new use of the same authority is one more entry in `Covers`.
 
-For a Domain Service, present its complete template description with any affected collaborator wording once its decision ownership, inputs, result, and external-authority needs are resolved.
+| Application Port | Authority | Covers |
+|---|---|---|
+| Card Charging | Payment Provider | Charging a fine to a member's card |
 
-For a newly designed Root, show its integrated compact slice when its composition is complete. Before confirming any newly designed slice, verify that:
+### Event Handlers
 
-- every pressure is traceable to its Business Rules, Policies, or owned Published Fact Contract and assigned to one Behavior; each Behavior cites its Business Rules, and each Consumed by line cites its Policy;
-- every accepted decision rule is a Business Rule in `model.md`, in the subsection of the Root that decides it, and every Business Rule of this Root is cited by a Behavior;
-- every Root and retained Entity states its identity, and its uniqueness scope where the business limits it;
-- every external-authority need is classified as Supplied Fact or Domain-owned Port, and every Supplied Fact names its owning authority; a need whose timing only the Architecture Design entries reveal takes the Supplied Fact default and is handed on as an open decision;
-- every material behavior owner, target, and Lifecycle State transition is resolved;
-- every Lifecycle State is entered and left by a named Behavior, or is the initial or terminal state, and every transition states its source states; show the transitions of an object with a Lifecycle State as one Behavior, From, To table;
-- every retained or changed object has a reason to exist;
-- the strongest credible alternative was compared under the same pressures;
-- every description matches the template, including Port Methods, recording Behaviors, and reacting Policies.
+One per event that reaches this context other than by a user's own action. `From` is this context, another context, an external context, or `Schedule`. `Reaction` is `<Aggregate>: <Command>` or `<Application Port>: <what it does>`, several separated by `;`.
 
-Complete when every material decision that would change composition or ownership is settled, or is an [open decision](../../references/workflow.md#progressive-refinement) whose evidence a later step owns.
+| Event | From | Reaction |
+|---|---|---|
+| Loan Overdue For Thirty Days | Schedule | Loan: Mark lost |
 
-For an already-confirmed Root, check the supplied description against the template
-and accepted authority. Resolve only material gaps that prevent a faithful write.
+## Trade-offs
 
-Use the workflow contract's confirmation rule for the integrated Root. Before any object write, read the [artifact layout and write checks](../../templates/artifact-layout.md). Write or replace accepted descriptions while preserving unrelated content. At completion of a Root or Domain Service slice, revisit the affected `ddd-expert` current artifacts and relevant project decisions as a whole, updating only accepted content changed by the completed design. Run the write checks for changed artifacts, with `--root` for a completed Root, then continue with the next affected slice within the requested scope. `domain-objects.md` contains only current accepted descriptions in the template's layout. Pressure sets, probe answers, comparison tables, and rejected alternatives remain conversational working state.
+One line per scenario that the design does not serve: the decision and its reason.
 
-## Completion
+- A member with an unpaid fine may not borrow. Reason: the desk cannot collect a fine later.
 
-Ask the decisive question only while material business meaning remains unresolved;
-request confirmation only for proposed content not already covered by confirmation
-or delegated choices under the workflow contract. Otherwise write the accepted
-object, run its affected write checks, and continue authorized work.
-
-After an object write, continue its current slice; after completing a slice, continue
-with the next affected slice in scope. Once all requested slices are complete,
-continue by the [step order](../../references/workflow.md#step-order).
-
-Report confirmed or updated descriptions, any accepted strategic correction,
-write-check results, and remaining decisions or blockers with current filesystem
-state. Cite the required slices when implementation can begin.
+</design-template>

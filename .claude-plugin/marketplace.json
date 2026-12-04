@@ -43,7 +43,7 @@
     {
       "name": "ddd-expert",
       "source": "./plugins/ddd-expert",
-      "description": "Strategic EventStorming, sparse Tactical Design, architecture design, implementation, and review",
+      "description": "Model a user's requirement rigorously with Domain-Driven Design, and make sure the code faithfully follows the business model",
       "version": "1.18.12",
       "author": {
         "name": "xuhao"
