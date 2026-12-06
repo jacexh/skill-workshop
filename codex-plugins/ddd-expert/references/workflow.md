@@ -5,7 +5,7 @@ How `strategic-design` and `tactical-design` ask, confirm, and move between step
 ## Asking and confirming
 
 - The user's explicit instructions come first. Reuse decisions and confirmations that the conversation or the files already hold.
-- Settle from the requirement and the repository all that they answer before the first question, and say so.
+- Settle from the requirement and the repository the facts that they state before the first question, and say so. A model that the requirement already sketches, such as its modules, is a hypothesis: the probes test it, and the advisor is sent the requirement without it, so that its view stays its own.
 - Ask one question at a time, phrased with the concrete Roles, events, and terms of this business.
 - For a business fact, ask openly what happens at a concrete moment, so that the user can answer what you did not think of, and give the practices of the field with a recommended one, so that a user who does not know can choose. An answer that leaves the asked moment open is not yet the fact: ask again at that moment. For a design choice, name the options, and give a recommended answer, its reason, and the strongest alternative. A user who is no modeller follows a recommendation, so it decides. Hold each recommendation, and each departure of the advisor, against what the user and the files have said, and where one departs from an answer, quote that answer and ask which stands.
 - Ask a question only when its answer changes what this step decides and neither the user nor the files have answered it. Record the rest as open questions.
