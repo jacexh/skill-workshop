@@ -19,12 +19,11 @@ lifetime, hooks, and error semantics.
 
 ## Application Scope
 
-Application receives `transaction.Transactor` and calls `Within` once at the use-case boundary. Inside its callback it:
+Application receives `transaction.Transactor`. It loads the Root and invokes the command first, then calls `Within` once, scoped by [Local Transactions](ddd-core.md#local-transactions). Inside its callback it:
 
 1. passes the derived ctx unchanged to the Repository and to the Outbox;
-2. invokes the command on the Aggregate Root;
-3. saves the Root through its Repository, then dispatches the drained events; and
-4. returns an error for any failed command, save, or dispatch, so the whole scope rolls back.
+2. saves the Root through its Repository, then dispatches the drained events; and
+3. returns an error for a failed save or dispatch, so the whole scope rolls back.
 
 The callback holds database work only. Effects outside the database run after commit, through the Outbox's Relay. Return the successful result once `Within` commits.
 
@@ -41,6 +40,6 @@ A one-Root write of several statements, such as an Aggregate spread over several
 ## Verification
 
 For changed orchestration, use real Domain behavior and focused Repository
-fakes to check that one `Within` encloses the command, the save, and the dispatch. For changed transaction participation, use real Repository
+fakes to check that one `Within` encloses the save and the dispatch, and the load and the command run before it. For changed transaction participation, use real Repository
 adapters and MySQL. A fresh observer sees the Aggregate and its Outbox record after
 commit, and neither when a later step fails. Callback fakes do not prove physical enlistment.
