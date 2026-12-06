@@ -1,16 +1,15 @@
 # Deriving Test Cases
 
-Use the sections whose conditions occur in the target behavior. These methods
-produce candidate cases for the main skill's Oracle, Seam, Control, Proof, and
-suite selection; they are not mandatory test categories.
+Use the sections whose conditions occur in the target behavior. They produce
+candidates for the main skill's Oracle, Seam, Control, Proof, and suite
+selection.
 
 ## Data Partitions and Boundaries
 
-When values change the outcome, group inputs by the rule they exercise. Choose a
-representative from each meaningful valid and invalid partition, then examine
-boundaries using the domain's actual precision: just below, at, and just above a
-limit. Empty, absent, null, malformed, and unknown values are separate only where
-the contract distinguishes them.
+When values change the outcome, apply equivalence partitioning and
+boundary-value analysis at the domain's actual precision. Empty, absent, null,
+malformed, and unknown values are separate partitions only where the contract
+distinguishes them.
 
 Include relationships between fields or records, not just individual values:
 start before end, owner matching tenant, or total matching line items. Derive
@@ -20,10 +19,9 @@ than uniform defaults that let swapped fields or missing filters pass.
 
 ## Interacting Rules
 
-When multiple conditions determine an outcome, make a compact decision table:
-conditions, feasible combinations, expected result, and precedence. Include
-contrasting cases where changing one decisive condition changes the result.
-Identify exclusions and dependencies before sampling combinations.
+When multiple conditions determine an outcome, use a decision table over the
+feasible combinations, with precedence where the contract defines it. Include
+contrasting pairs where flipping one decisive condition changes the result.
 
 For example, suppose a coupon requires membership and a pre-discount subtotal
 of at least 100. These obligations lead to different witnesses:
@@ -45,10 +43,10 @@ for known business interactions; pairwise coverage does not justify omitting the
 
 ## State Histories and Concurrency
 
-For lifecycle behavior, identify relevant states, events, guards, and permitted
-or rejected transitions. Include prior history when identical inputs behave
-differently after earlier events. Record invariants during the sequence as well
-as its terminal outcome.
+For lifecycle behavior, apply state-transition testing, including rejected
+transitions. Include prior history when identical inputs behave differently
+after earlier events, and check invariants along the sequence, not only at its
+end.
 
 For async or concurrent behavior, choose orderings that can change the result:
 for example, commit followed by a lost reply and client retry, or success followed
@@ -82,13 +80,7 @@ For example, a publish acknowledgement lost after acceptance requires recovery
 under uncertain delivery; it is not the same case as a rejected publish. Derive
 whether retry, deduplication, compensation, or manual recovery is correct from
 the contract. Assert the recovered result and surviving residue, not only the
-initial exception. Defer recovery cases whose policy is unspecified with a clear
-question or assumption rather than choosing a new product policy.
+initial exception.
 
-## Turning Candidates into a Suite
-
-Return candidates to the main skill's suite selection. Trace each to a rule,
-interaction, history, or recovery obligation; retain representatives that catch
-different plausible defects. A boundary case can also serve as the success case.
-Record coverage gaps for the requested behavior, without expanding the scope to
-every condition mentioned in an input document.
+Return the candidates to the main skill's suite selection; a boundary case can
+also serve as the success case.

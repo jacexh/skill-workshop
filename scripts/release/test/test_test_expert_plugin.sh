@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# Validate the hookless designing-tests plugin contract and cross-track parity.
+# Validate the hookless test-expert plugin contract and cross-track parity.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/../../.." && pwd)"
-CLAUDE_ROOT="$ROOT/plugins/designing-tests"
-CODEX_ROOT="$ROOT/codex-plugins/designing-tests"
+CLAUDE_ROOT="$ROOT/plugins/test-expert"
+CODEX_ROOT="$ROOT/codex-plugins/test-expert"
 CLAUDE_SKILL="$CLAUDE_ROOT/skills/designing-tests"
 CODEX_SKILL="$CODEX_ROOT/skills/designing-tests"
 
@@ -18,14 +18,14 @@ for removed in \
   "$CODEX_ROOT/hooks" \
   "$CODEX_ROOT/codex-hooks-snippet.json" \
   "$CODEX_ROOT/scripts/install-codex-hooks.js"; do
-  [ ! -e "$removed" ] || fail "designing-tests must be hookless: ${removed#"$ROOT/"}"
+  [ ! -e "$removed" ] || fail "test-expert must be hookless: ${removed#"$ROOT/"}"
 done
 
 jq -e 'has("hooks") | not' "$CODEX_ROOT/.codex-plugin/plugin.json" >/dev/null ||
-  fail "Codex designing-tests manifest must not declare hooks"
+  fail "Codex test-expert manifest must not declare hooks"
 
 if rg -n 'PreToolUse|UserPromptSubmit|\$superpowers:' "$CLAUDE_ROOT" "$CODEX_ROOT" >/dev/null; then
-  fail "designing-tests must not contain cross-workflow hook routing"
+  fail "test-expert must not contain cross-workflow hook routing"
 fi
 
 CLAUDE_ROOT="$CLAUDE_ROOT" CODEX_ROOT="$CODEX_ROOT" node <<'NODE'
@@ -132,11 +132,25 @@ for (const skillRoot of [claudeSkill, codexSkill]) {
 const claudeManifest = JSON.parse(read(path.join(claudeRoot, ".claude-plugin", "plugin.json")));
 const codexManifest = JSON.parse(read(path.join(codexRoot, ".codex-plugin", "plugin.json")));
 const marketplace = JSON.parse(read(path.join(root, ".claude-plugin", "marketplace.json")));
-const marketplaceEntry = marketplace.plugins.find((plugin) => plugin.name === "designing-tests");
-if (!marketplaceEntry) fail("Claude marketplace lacks designing-tests");
+const marketplaceEntry = marketplace.plugins.find((plugin) => plugin.name === "test-expert");
+if (!marketplaceEntry) fail("Claude marketplace lacks test-expert");
 if (new Set([claudeManifest.description, codexManifest.description, marketplaceEntry.description]).size !== 1) {
-  fail("designing-tests manifest descriptions drifted");
+  fail("test-expert manifest descriptions drifted");
+}
+if (claudeManifest.name !== "test-expert" || codexManifest.name !== "test-expert") {
+  fail("plugin manifests must be named test-expert");
+}
+if (marketplaceEntry.source !== "./plugins/test-expert") fail("Claude marketplace source is not ./plugins/test-expert");
+const codexMarketplace = JSON.parse(read(path.join(root, ".agents", "plugins", "marketplace.json")));
+const codexEntry = codexMarketplace.plugins.find((plugin) => plugin.name === "test-expert");
+if (!codexEntry || codexEntry.source.path !== "./codex-plugins/test-expert") {
+  fail("Codex marketplace lacks test-expert at ./codex-plugins/test-expert");
+}
+for (const catalog of [marketplace, codexMarketplace]) {
+  if (catalog.plugins.some((plugin) => plugin.name === "designing-tests")) {
+    fail("a marketplace still lists the renamed designing-tests plugin");
+  }
 }
 NODE
 
-echo "  designing-tests plugin: hookless workflow and cross-track parity correct"
+echo "  test-expert plugin: hookless workflow and cross-track parity correct"

@@ -20,7 +20,7 @@ Skill Workshop is a curated collection of plugins that enhance agentic software 
 /plugin install superpowers-memory@skill-workshop
 /plugin install superpowers-architect@skill-workshop
 /plugin install ddd-expert@skill-workshop
-/plugin install designing-tests@skill-workshop
+/plugin install test-expert@skill-workshop
 /plugin install dogfood@skill-workshop
 ```
 
@@ -76,16 +76,20 @@ The skills settle from the requirement what it answers and ask the user only wha
 - **Claude details:** [plugins/ddd-expert/README.md](plugins/ddd-expert/README.md)
 - **Codex details:** [codex-plugins/ddd-expert/README.md](codex-plugins/ddd-expert/README.md)
 
-### designing-tests
+### test-expert
 
-Hookless, evidence-first guidance for choosing tests, checks, dry-runs, smoke
-validation, and residual-risk reporting from intent and observable risk. When a
-test is justified, it drives construction through Oracle, Seam, Control, and
-Proof, with architecture, integration, and hand-off references on demand.
+Hookless, evidence-first guidance for choosing tests, checks, formal
+verification, dry-runs, smoke validation, and residual-risk reporting from
+intent and observable risk. When a test is justified, it drives construction
+through Oracle, Seam, Control, and Proof, where each case goes red on a named
+break, with architecture, integration, formal-verification, and hand-off
+references on demand.
+Formerly named `designing-tests`; the skill keeps that name. Existing
+installations replace the plugin once, as each track's README describes.
 
 - **License:** MIT
-- **Claude details:** [plugins/designing-tests/README.md](plugins/designing-tests/README.md)
-- **Codex details:** [codex-plugins/designing-tests/README.md](codex-plugins/designing-tests/README.md)
+- **Claude details:** [plugins/test-expert/README.md](plugins/test-expert/README.md)
+- **Codex details:** [codex-plugins/test-expert/README.md](codex-plugins/test-expert/README.md)
 
 ### dogfood
 
@@ -113,13 +117,13 @@ agent-browser; the CLI and browser runtime must be installed separately.
 │   ├── superpowers-memory/       # Claude track: project knowledge persistence
 │   ├── superpowers-architect/    # Architectural design patterns
 │   ├── ddd-expert/               # Standalone DDD/backend skills
-│   ├── designing-tests/          # Test design guidance
+│   ├── test-expert/              # Test design guidance
 │   └── dogfood/                  # Exploratory web QA and evidence reports
 ├── codex-plugins/
 │   ├── superpowers-memory/       # Codex track: project knowledge persistence
 │   ├── superpowers-architect/    # Codex track: architectural design patterns
 │   ├── ddd-expert/               # Codex track: standalone DDD/backend skills
-│   ├── designing-tests/          # Codex track: test design guidance
+│   ├── test-expert/              # Codex track: test design guidance
 │   └── dogfood/                  # Codex track: exploratory web QA
 ├── CONTEXT.md                    # Project glossary
 ├── docs/
@@ -188,7 +192,7 @@ Plugins that declare lifecycle hooks require this feature in
 hooks = true
 ```
 
-`ddd-expert`, `designing-tests`, and `dogfood` are hookless and do not require this flag.
+`ddd-expert`, `test-expert`, and `dogfood` are hookless and do not require this flag.
 
 Install the Codex plugins you need:
 
@@ -196,7 +200,7 @@ Install the Codex plugins you need:
 codex plugin add superpowers-memory@skill-workshop-codex
 codex plugin add superpowers-architect@skill-workshop-codex
 codex plugin add ddd-expert@skill-workshop-codex
-codex plugin add designing-tests@skill-workshop-codex
+codex plugin add test-expert@skill-workshop-codex
 codex plugin add dogfood@skill-workshop-codex
 ```
 
