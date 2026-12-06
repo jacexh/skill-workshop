@@ -34,15 +34,19 @@ Restart Codex after the marketplace upgrade.
 ## Capabilities
 
 - **`designing-tests` skill** — Intent / Risk / Evidence selection followed by
-  case derivation, Oracle / Seam / Control / Proof, and suite selection
+  case derivation, Oracle / Seam / Control / Proof with a named break that turns
+  each case red, and suite selection
 - **Case design reference** — derives input partitions, rule combinations, state
   histories, and failure/recovery cases from the requested behavior
 - **Architecture reference** — turns design goals and sequence phases into
   traceable evidence or residual risk
 - **Integration reference** — protects database, transport, contract, and
   production-wiring fidelity
-- **Hand-off reference** — distinguishes executed tests and checks from skipped,
-  unavailable, or residual risk
+- **Formal verification reference** — chooses model checking, code verifiers,
+  or property-based generation for promises tests rarely reach, with stated
+  bounds and replayed counterexamples
+- **Hand-off reference** — reports each claim as pass, fail, inconclusive,
+  blocked, planned, or assessed, with residual risk
 
 The plugin installs no lifecycle hooks and does not inject guidance into other
 workflows. Invoke `$test-expert:designing-tests` explicitly or let its skill

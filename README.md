@@ -78,10 +78,12 @@ The skills settle from the requirement what it answers and ask the user only wha
 
 ### test-expert
 
-Hookless, evidence-first guidance for choosing tests, checks, dry-runs, smoke
-validation, and residual-risk reporting from intent and observable risk. When a
-test is justified, it drives construction through Oracle, Seam, Control, and
-Proof, with architecture, integration, and hand-off references on demand.
+Hookless, evidence-first guidance for choosing tests, checks, formal
+verification, dry-runs, smoke validation, and residual-risk reporting from
+intent and observable risk. When a test is justified, it drives construction
+through Oracle, Seam, Control, and Proof, where each case goes red on a named
+break, with architecture, integration, formal-verification, and hand-off
+references on demand.
 Formerly named `designing-tests`; the skill keeps that name. Existing
 installations replace the plugin once, as each track's README describes.
 

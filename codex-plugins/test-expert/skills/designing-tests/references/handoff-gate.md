@@ -1,35 +1,30 @@
 # Verification Hand-off
 
 Use for executed work or a request to summarize verification. Scale the record
-to the task; a short result is enough for one risk. Group commands that support
-the same claim instead of repeating a fixed template per case.
+to the task; one risk needs a short result. Group commands that support the same
+claim instead of repeating a template per case.
 
 ## Evidence Record
 
-Report the evidence that exists and the material gaps:
+Give each in-scope claim one outcome and its evidence:
 
-- Tests or checks: command or procedure, observed result, and claim supported.
-- Unexecuted or skipped evidence: affected claim and remaining impact.
-- Residual risk: what remains unproven within the requested scope.
+- `pass`: the command or procedure ran and supports the claim
+- `fail`: it ran and contradicts the claim; name the finding
+- `inconclusive`: it ran, but the observation cannot decide the claim
+- `blocked`: it could not run; name the blocker
+- `planned`: a design proposes it; nothing has run
+- `assessed`: a static review judged its adequacy without running it
 
-Distinguish your own executions from user-supplied or previously recorded
-results. Identify the tested revision or relevant state when available; disclose
-uncertain provenance. Planned commands and skipped tests are not passing results.
+For each, record the command or procedure, the observed result, and the claim
+it supports. A pass covers what ran: name the seam, bound, or environment, and
+whether its break was seen to turn it red. List residual risk within the
+requested scope.
 
-Use the main skill's verification rule to decide whether a prior result remains
-applicable. A design-only hand-off may report planned evidence; a static review
-may assess adequacy without executing it. Label both accurately.
+Distinguish your own executions from user-supplied or earlier results. Identify
+the tested revision or state when available, and disclose uncertain
+provenance. Reuse a design's claim-to-case mapping when present, adding actual
+outcomes to it instead of producing another inventory.
 
-**Complete when:** the reader can tell what was observed, what was assessed or
-planned, which claims it supports, and which material gaps remain. Optional
-sections with no information can be omitted.
-
-## Architecture Evidence
-
-For architecture work, attach evidence to in-scope claims rather than marking
-an entire design as proven. Distinguish measured behavior, static checks,
-assumptions, and unverified claims. Thresholds or recovery policies that have not
-been specified remain assumptions or open questions, not passing evidence.
-
-Reuse the design's claim-to-case mapping if present; add actual outcomes to it
-instead of producing another inventory.
+**Complete when** the reader can tell what was observed, assessed, or planned,
+which claims each result supports, and which material gaps remain. Omit
+sections with nothing to report.

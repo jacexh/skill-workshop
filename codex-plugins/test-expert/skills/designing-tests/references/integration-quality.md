@@ -4,14 +4,12 @@ Use this when the Evidence step selects an integration, API, contract, seam, or
 E2E test. Apply the main workflow's Seam, Control, and Proof criteria; the rules
 below define the additional fidelity required at integration boundaries.
 
-## Boundary Definitions
+## Boundary Scope
 
-| Type | Purpose | Typical boundary | Does not prove |
-| --- | --- | --- | --- |
-| API | externally visible interface contract | HTTP, gRPC, Connect, GraphQL, CLI | full internal workflow unless real collaborators are included |
-| Integration | production components cooperate | handler + service + repository + DB, producer + broker + consumer | browser journey or full deployment health |
-| Seam / Contract | two sides continue to agree | generated client/server, schema, topic, event, serializer | every business branch |
-| E2E | critical user or system journey works end to end | UI/client + backend + real dependencies | detailed rule coverage |
+A boundary proves only what runs inside it. An API test proves the internal
+workflow only when real collaborators run behind it; a contract test proves
+agreement, not business branches; an E2E test proves a journey, not detailed
+rules.
 
 ## Integration Fidelity
 
@@ -39,36 +37,10 @@ commit, transport, or serialization boundary.
 
 ## When This Boundary Is Needed
 
-Choose integration or contract evidence when lighter checks cannot catch:
-
-- transaction boundaries, partial writes, optimistic locks, uniqueness, or
-  migration drift
-- request/response mapping, error codes, auth claims, tenancy filters, or
-  resource ownership
-- JSON/Protobuf/Avro serialization, null semantics, enum drift, time precision,
-  or timezone handling
-- producer/consumer compatibility, topic or route wiring, retry, deduplication,
-  dead-letter, or out-of-order delivery
-- cache consistency, stale reads, idempotency keys, duplicate requests, or
-  concurrent updates
-- feature flags, environment variables, connection pools, timeouts, startup, or
-  graceful shutdown
-- security-sensitive paths such as path traversal, redaction, token scope,
-  permission denial, or privilege escalation
-
-## Example Boundaries
-
-Include only the collaborators needed for the selected claim. These are examples
-of where risks can span components, not required full stacks for each case:
-
-- API entry: route + parsing + auth + service + repository + side effect
-- write path: command + transaction + event, message, or audit side effect
-- read path: filters + permission scope + pagination or sort + cache behavior
-- async path: producer + broker/log + consumer + eventual durable state
-- cross-service path: generated client + server + timeout/error mapping +
-  compatibility
-- migration path: current code reads historical data and writes the new shape
-- observability path: critical failure emits actionable diagnostic evidence
+Choose integration or contract evidence when the failure lives in wiring that a
+lighter check replaces: transactions and constraints, migrations, serialization,
+auth and tenancy filters, messaging and retries, caching, configuration, or
+startup and shutdown. Include only the collaborators the selected claim needs.
 
 ## Execution Environment
 

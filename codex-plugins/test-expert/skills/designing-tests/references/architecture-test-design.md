@@ -51,23 +51,20 @@ a separate case. Use integration fidelity only for the boundaries selected.
 
 ## Quality Thresholds
 
-A quality claim needs a measurable target and conditions under which it applies:
-
-- latency or convergence: percentile or deadline, workload, and observation point
-- capacity: request or message rate, data distribution, concurrency, and saturation
-- recovery: failure model, allowable loss, replay bounds, or recovery time
-- compatibility: supported API, message, schema, or historical-data versions
-- observability: failure signal and the diagnostic information it must expose
-
-Use the supplied targets. If none exists, report that gap; a fast sample or vague
-property is not proof of an unspecified SLO. Designing a load or recovery exercise
-does not require executing it as part of a design-only request.
+A quality claim, such as latency, capacity, recovery, compatibility, or
+observability, needs a measurable target and the conditions it holds under:
+workload, failure model, supported versions, or observation point. Use the
+supplied targets; without one, report the gap, since a fast sample does not
+prove an unspecified SLO. A design-only request designs a load or recovery
+exercise without running it.
 
 ## Coverage and Delivery
 
 Extend the main skill's claim-to-case mapping with a phase or quality threshold
-only where useful. Include existing evidence and material gaps for the requested
-goals; reuse this mapping for the eventual verification hand-off.
+where it clarifies a gap. Attach evidence to in-scope claims rather than marking
+the design as proven, and keep measured behavior, static checks, assumptions,
+and unverified claims apart. An unspecified threshold or recovery policy stays
+an open question, not passing evidence. The hand-off reuses this mapping.
 
 **Complete when:** the relevant goals, histories, ownership rules, and specified
 thresholds have selected evidence or explicit gaps, and proposed evidence is

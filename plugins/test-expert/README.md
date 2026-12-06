@@ -7,10 +7,11 @@ regression-protective tests at the right production boundary.
 
 - `designing-tests`: choose evidence from intent and observable risk, then
   derive cases from rules, data, histories, and failures; refine their Oracle /
-  Seam / Control / Proof and select a suite with explicit coverage gaps.
+  Seam / Control / Proof, show each case goes red on a named break, and select
+  a suite with explicit coverage gaps.
 
-The skill includes case derivation, architecture, integration-quality, and
-hand-off references. Design, implementation, and review have separate completion
+The skill includes case derivation, architecture, integration-quality, formal
+verification, and hand-off references. Design, implementation, and review have separate completion
 conditions.
 Its description handles discovery; the plugin does not intercept other workflow
 skills. Invoke it explicitly as `test-expert:designing-tests`.
