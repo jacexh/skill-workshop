@@ -2,6 +2,8 @@
 
 What code must satisfy to follow a design. `tactical-design` derives the seams by the Seams row, `codify` writes code that satisfies every row, and `guard` checks every row.
 
+A row states what the code does; how a language makes it hold is the [House Style](../skills/using-house-style/SKILL.md)'s. Code keeps or breaks a row by what it does, not by what it would let other code do.
+
 | In the design | In the code |
 |---|---|
 | Aggregates | Each Aggregate Root is exactly one Domain type, with one Repository, defined in the Domain, that loads and saves the whole Aggregate. The Domain holds no business concept that the design does not. |
