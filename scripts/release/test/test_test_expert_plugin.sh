@@ -5,8 +5,6 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/../../.." && pwd)"
 CLAUDE_ROOT="$ROOT/plugins/test-expert"
 CODEX_ROOT="$ROOT/codex-plugins/test-expert"
-CLAUDE_SKILL="$CLAUDE_ROOT/skills/designing-tests"
-CODEX_SKILL="$CODEX_ROOT/skills/designing-tests"
 
 fail() {
   echo "FAIL $1" >&2
@@ -35,8 +33,7 @@ const path = require("path");
 const root = path.resolve(process.env.CLAUDE_ROOT, "../..");
 const claudeRoot = process.env.CLAUDE_ROOT;
 const codexRoot = process.env.CODEX_ROOT;
-const claudeSkill = path.join(claudeRoot, "skills", "designing-tests");
-const codexSkill = path.join(codexRoot, "skills", "designing-tests");
+const expectedSkills = ["designing-tests", "pruning-tests"];
 
 function fail(message) {
   console.error(`FAIL ${message}`);
@@ -60,24 +57,6 @@ function frontmatter(file) {
   return { fields, body: raw.slice(match[0].length) };
 }
 
-const claudeFile = path.join(claudeSkill, "SKILL.md");
-const codexFile = path.join(codexSkill, "SKILL.md");
-const claude = frontmatter(claudeFile);
-const codex = frontmatter(codexFile);
-
-for (const parsed of [claude, codex]) {
-  if (parsed.fields.name !== "designing-tests") fail("unexpected skill name");
-  if (!parsed.fields.description) fail("skill must have a discovery description");
-  if (!parsed.body.trim()) fail("skill instructions are empty");
-}
-
-if (claude.fields.description !== codex.fields.description) {
-  fail("Claude and Codex skill descriptions differ");
-}
-if (read(claudeFile) !== read(codexFile)) {
-  fail("Claude and Codex SKILL.md files differ");
-}
-
 function markdownFiles(directory) {
   const found = [];
   for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {
@@ -98,34 +77,57 @@ function relativeFiles(directory, current = directory) {
   return found.sort();
 }
 
-const claudeInventory = relativeFiles(claudeSkill);
-const codexInventory = relativeFiles(codexSkill);
-if (claudeInventory.join("\0") !== codexInventory.join("\0")) {
-  fail("Claude and Codex skill file inventories differ");
-}
-for (const relative of claudeInventory) {
-  if (read(path.join(claudeSkill, relative)) !== read(path.join(codexSkill, relative))) {
-    fail(`Claude and Codex skill file differs: ${relative}`);
+for (const tree of [claudeRoot, codexRoot]) {
+  const names = fs.readdirSync(path.join(tree, "skills")).sort();
+  if (names.join(",") !== expectedSkills.join(",")) {
+    fail(`${tree} skills are ${names.join(", ")}; expected ${expectedSkills.join(", ")}`);
   }
 }
 
-for (const skillRoot of [claudeSkill, codexSkill]) {
-  const reachable = new Set();
-  function visit(file) {
-    if (reachable.has(file)) return;
-    reachable.add(file);
-    const raw = read(file);
-    for (const match of raw.matchAll(/\]\(([^)]+)\)/g)) {
-      const target = match[1].split("#", 1)[0];
-      if (!target || /^(?:https?:|mailto:)/.test(target)) continue;
-      const resolved = path.resolve(path.dirname(file), target);
-      if (!fs.existsSync(resolved)) fail(`${file} has broken link ${target}`);
-      if (resolved.endsWith(".md")) visit(resolved);
+for (const name of expectedSkills) {
+  const claudeSkill = path.join(claudeRoot, "skills", name);
+  const codexSkill = path.join(codexRoot, "skills", name);
+  const claudeFile = path.join(claudeSkill, "SKILL.md");
+  const codexFile = path.join(codexSkill, "SKILL.md");
+  const claude = frontmatter(claudeFile);
+  const codex = frontmatter(codexFile);
+
+  for (const parsed of [claude, codex]) {
+    if (parsed.fields.name !== name) fail(`${name}: unexpected skill name ${parsed.fields.name}`);
+    if (!parsed.fields.description) fail(`${name}: skill must have a discovery description`);
+    if (!parsed.body.trim()) fail(`${name}: skill instructions are empty`);
+  }
+  if (read(claudeFile) !== read(codexFile)) fail(`${name}: Claude and Codex SKILL.md files differ`);
+
+  const claudeInventory = relativeFiles(claudeSkill);
+  const codexInventory = relativeFiles(codexSkill);
+  if (claudeInventory.join("\0") !== codexInventory.join("\0")) {
+    fail(`${name}: Claude and Codex skill file inventories differ`);
+  }
+  for (const relative of claudeInventory) {
+    if (read(path.join(claudeSkill, relative)) !== read(path.join(codexSkill, relative))) {
+      fail(`${name}: Claude and Codex skill file differs: ${relative}`);
     }
   }
-  visit(path.join(skillRoot, "SKILL.md"));
-  for (const file of markdownFiles(skillRoot)) {
-    if (!reachable.has(file)) fail(`skill reference is unreachable: ${file}`);
+
+  for (const skillRoot of [claudeSkill, codexSkill]) {
+    const reachable = new Set();
+    function visit(file) {
+      if (reachable.has(file)) return;
+      reachable.add(file);
+      const raw = read(file);
+      for (const match of raw.matchAll(/\]\(([^)]+)\)/g)) {
+        const target = match[1].split("#", 1)[0];
+        if (!target || /^(?:https?:|mailto:)/.test(target)) continue;
+        const resolved = path.resolve(path.dirname(file), target);
+        if (!fs.existsSync(resolved)) fail(`${file} has broken link ${target}`);
+        if (resolved.endsWith(".md")) visit(resolved);
+      }
+    }
+    visit(path.join(skillRoot, "SKILL.md"));
+    for (const file of markdownFiles(skillRoot)) {
+      if (!reachable.has(file)) fail(`skill reference is unreachable: ${file}`);
+    }
   }
 }
 

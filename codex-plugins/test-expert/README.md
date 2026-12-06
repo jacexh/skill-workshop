@@ -47,10 +47,13 @@ Restart Codex after the marketplace upgrade.
   bounds and replayed counterexamples
 - **Hand-off reference** — reports each claim as pass, fail, inconclusive,
   blocked, planned, or assessed, with residual risk
+- **`pruning-tests` skill** — ranks a grown suite by cost, maps each case to the
+  protection it holds, proposes keep / merge / move down / strengthen / delete,
+  and after approval shows each taken-over protection still goes red
 
 The plugin installs no lifecycle hooks and does not inject guidance into other
-workflows. Invoke `$test-expert:designing-tests` explicitly or let its skill
-description match test-design work.
+workflows. Invoke `$test-expert:designing-tests` or `$test-expert:pruning-tests`
+explicitly, or let their skill descriptions match the work.
 
 If an older installation left a fallback command in `~/.codex/hooks.json` that
 points to a deleted designing-tests runtime, remove that entry manually once.

@@ -59,7 +59,7 @@
     {
       "name": "test-expert",
       "source": "./plugins/test-expert",
-      "description": "Evidence-first design for regression-protective tests, integration boundaries, formal and architecture verification, and hand-off evidence",
+      "description": "Evidence-first design for regression-protective tests, integration boundaries, formal and architecture verification, hand-off evidence, and test-suite pruning",
       "version": "1.19.4",
       "author": {
         "name": "xuhao"
