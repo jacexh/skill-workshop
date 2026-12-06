@@ -1,0 +1,7 @@
+interface:
+  display_name: "DDD Expert Wish"
+  short_description: "Make a wish for the code and the model"
+  default_prompt: "Use $ddd-expert:wish to make a wish for this product's code and model."
+
+policy:
+  allow_implicit_invocation: false

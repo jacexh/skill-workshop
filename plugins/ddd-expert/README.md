@@ -17,6 +17,7 @@ Model a user's requirement rigorously with Domain-Driven Design, and make sure t
 /ddd-expert:tactical-design   -> Aggregates, Domain Services, Application seams, and trade-offs of one context
 /ddd-expert:codify          -> code and tests that follow the design
 /ddd-expert:guard           -> findings where the code left the design
+/ddd-expert:wish            -> a wish for the code and the model
 ```
 
 The plugin starts from a written requirement: a spec, user stories, an issue. Gathering requirements is outside it, and it keeps no copy of the requirement or of its business rules: the design names who decides a rule, and the code holds the rule.
@@ -28,6 +29,7 @@ Each step reads what the earlier steps wrote and writes only its own files. The 
 - `/ddd-expert:tactical-design` is the tactical design of one context. An Aggregate exists to keep rules, so the skill finds the Aggregates from the decisions that the business makes, never from the nouns of the requirement: a candidate Root is the concept with an identity and a life of its own that a command's rule changes, named last. Aggregates start small and grow only where a rule must hold at every moment. Probes that the user answers shape them (Decision, Memory, Strength, Life, Load, Same kind). One Aggregate Root at a time, the skill settles with the user and writes each Root: its commands (what can refuse each, what it changes, and the Domain Event it leaves), a state table where the business treats it differently by stage, its invariants, and the inner concepts that its rules name. Once every Root is written, it adds a Domain Service only for a decision that spans Aggregates, keeps the Application seams from multiplying with one rule each, walks the scenarios of the requirement through the tables, and lists what the model serves badly as trade-offs for the user to decide.
 - `/ddd-expert:codify` turns that design into code: one Domain type per Aggregate Root, one command per command row, and one test per command row, state move, and invariant. What the design does not hold is decided by the principles of DDD and reported; a core concept that the model lacks, such as a Bounded Context or an Aggregate Root, goes to the user and into the design before the code follows it.
 - `/ddd-expert:guard` hands the check to the [auditor](agents/auditor.md), a subagent that sees only the scope, the diff base, the file paths, and the decisions `codify` reported, and checks in both directions that the code follows the design and that the design lives in the code, by default only for what the change touches. It is not a code review: bugs, style, and House Style are outside it.
+- `/ddd-expert:wish` holds only a wish: extreme goals for the code and the model, whose result stays a correct DDD model, though not necessarily the current one.
 
 The [advisor](agents/advisor.md) is a subagent, `ddd-expert:advisor`, that gives the best practice of the field independently of the user and of the skill: it reads no code and sees nothing but what it is sent. `strategic-design` and `tactical-design` draft their own proposal first, then consult it twice, first with the requirement, without the model that it already sketches, and then with its view and the proposal, so that its view is formed before it sees the proposal; each departure becomes a question for the user. Advice enters the model only through the user's choice or delegation.
 
@@ -37,7 +39,7 @@ The plugin covers DDD modeling and code that follows the model. Delivery guarant
 
 `scripts/check-design.mjs` checks the design files against themselves by script: every event belongs to exactly one context, the Domain Events of the commands are the events of their context, every state table uses commands of its Aggregate, every Event Handler and Application Port matches the Aggregates and the Context Map, and every state can be reached and has a way out, is final, or is marked as waiting for an open question. What needs a person's judgment is a warning: an open question, an event that no command leaves behind yet, a context that is not designed yet. `strategic-design` and `tactical-design` run it. It does not evaluate a guard, an invariant, an Aggregate, or a boundary, so a clean run means only that the design is consistent.
 
-`guard` and `setup` run by explicit invocation only (`disable-model-invocation: true`). The others also start when the request matches their description.
+`guard`, `setup`, and `wish` run by explicit invocation only (`disable-model-invocation: true`). The others also start when the request matches their description.
 
 ## Artifacts
 
