@@ -1,4 +1,4 @@
-# designing-tests (Codex)
+# test-expert (Codex)
 
 Hookless, on-demand guidance for choosing verification evidence and designing
 regression-protective tests at the right production boundary.
@@ -7,10 +7,21 @@ regression-protective tests at the right production boundary.
 
 ```bash
 codex plugin marketplace add jacexh/skill-workshop
-codex plugin add designing-tests@skill-workshop-codex
+codex plugin add test-expert@skill-workshop-codex
 ```
 
 Restart Codex so the installed skill is discovered.
+
+## Migrating from designing-tests
+
+This plugin was named `designing-tests` before. The skill keeps its name; only
+the plugin name changed. Replace an existing installation once, then restart
+Codex:
+
+```bash
+codex plugin remove designing-tests@skill-workshop-codex
+codex plugin add test-expert@skill-workshop-codex
+```
 
 ## Upgrade
 
@@ -34,7 +45,7 @@ Restart Codex after the marketplace upgrade.
   unavailable, or residual risk
 
 The plugin installs no lifecycle hooks and does not inject guidance into other
-workflows. Invoke `$designing-tests:designing-tests` explicitly or let its skill
+workflows. Invoke `$test-expert:designing-tests` explicitly or let its skill
 description match test-design work.
 
 If an older installation left a fallback command in `~/.codex/hooks.json` that
