@@ -82,7 +82,7 @@ the provider leaf.
 | UUID identity | `github.com/google/uuid`, UUIDv7 | A new UUID identity is required |
 | Domain Events | `github.com/go-jimu/components/ddd/event` | Aggregate records same-context facts |
 | Must-run Domain Event handlers | `github.com/go-jimu/components/ddd/event/outbox`, `github.com/go-jimu/contrib/event/outbox/xorm` | The project or the user requires a reaction to survive a process stop |
-| Local transactions | `github.com/go-jimu/components/transaction`, `github.com/go-jimu/contrib/transaction/xorm` | A use case runs in `Within` |
+| Local transactions | `github.com/go-jimu/components/transaction`, `github.com/go-jimu/contrib/transaction/xorm` | A use case saves a Root and records its Domain Events in the Outbox together |
 | Integration Messages | `github.com/go-jimu/components/ddd/message` | Contexts collaborate asynchronously |
 | Kafka | `github.com/go-jimu/contrib/message/kafka` | Kafka delivers the messages |
 | Kafka Runtime | `github.com/twmb/franz-go` | Kafka exists; import only from Runtime/provider code |
