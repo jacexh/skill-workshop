@@ -83,7 +83,9 @@ verification, dry-runs, smoke validation, and residual-risk reporting from
 intent and observable risk. When a test is justified, it drives construction
 through Oracle, Seam, Control, and Proof, where each case goes red on a named
 break, with architecture, integration, formal-verification, and hand-off
-references on demand.
+references on demand. `pruning-tests` slims a grown suite: it proposes which
+cases to keep, merge, move to a cheaper seam, strengthen, or delete, and after
+approval shows each taken-over protection still goes red.
 Formerly named `designing-tests`; the skill keeps that name. Existing
 installations replace the plugin once, as each track's README describes.
 
@@ -117,13 +119,13 @@ agent-browser; the CLI and browser runtime must be installed separately.
 │   ├── superpowers-memory/       # Claude track: project knowledge persistence
 │   ├── superpowers-architect/    # Architectural design patterns
 │   ├── ddd-expert/               # Standalone DDD/backend skills
-│   ├── test-expert/              # Test design guidance
+│   ├── test-expert/              # Test design and pruning guidance
 │   └── dogfood/                  # Exploratory web QA and evidence reports
 ├── codex-plugins/
 │   ├── superpowers-memory/       # Codex track: project knowledge persistence
 │   ├── superpowers-architect/    # Codex track: architectural design patterns
 │   ├── ddd-expert/               # Codex track: standalone DDD/backend skills
-│   ├── test-expert/              # Codex track: test design guidance
+│   ├── test-expert/              # Codex track: test design and pruning
 │   └── dogfood/                  # Codex track: exploratory web QA
 ├── CONTEXT.md                    # Project glossary
 ├── docs/
