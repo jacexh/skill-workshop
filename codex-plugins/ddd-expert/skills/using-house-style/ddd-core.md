@@ -111,15 +111,18 @@ a gap rather than implement it.
 
 ## Local Transactions
 
-A transaction holds only what must commit or roll back together. A Repository
-owns the local transaction of its own Root and restores the Root as a state that
-existed, whatever transaction its caller is in. Application defines a wider
-scope only to save a Root and record its Domain Events in the Outbox together
-([ddd-collaboration.md](ddd-collaboration.md#domain-event-shape)); its
-optimistic loads and reads run before that scope, and the version check rejects
-a save made from a stale load. Infrastructure owns begin, enlistment, commit,
-and rollback, and Domain code stays transaction-unaware. The active-language
-leaf defines the participation mechanism.
+A transaction holds only what must commit, roll back, or hold a lock together.
+A Repository owns the local transaction of its own Root and restores the Root
+as a state that existed, whatever transaction its caller is in. Application
+defines a wider scope only to bind a Root's save with companion records (such
+as Outbox events,
+[ddd-collaboration.md](ddd-collaboration.md#domain-event-shape), or a
+same-database idempotency record) or to hold a pessimistic lock across a
+command and its save ([database.md](database.md#pessimistic-locking)). Under
+optimistic concurrency, loads and reads run before that scope, and the version
+check rejects a save made from a stale load. Infrastructure owns begin,
+enlistment, commit, and rollback, and Domain code stays transaction-unaware.
+The active-language leaf defines the participation mechanism.
 
 ## Errors and Logs
 

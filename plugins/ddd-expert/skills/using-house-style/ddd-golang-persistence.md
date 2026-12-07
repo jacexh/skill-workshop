@@ -60,9 +60,10 @@ A resident-checkpoint adapter instead accepts the immutable snapshot and
 checkpoint token of the resident lifecycle.
 
 When one Aggregate maps to several tables, its Repository owns a local session
-and transaction around all statements, rolling back on failure and closing the
-session. When the database has a transaction Manager, the adapter instead
-follows [Repository participation](ddd-golang-transactions.md#repository-participation).
+and transaction around each multi-statement save or load, rolling back on
+failure and closing the session. When the database has a transaction Manager,
+the adapter instead follows
+[Repository participation](ddd-golang-transactions.md#repository-participation).
 
 ## Query Repository Adapter
 

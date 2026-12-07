@@ -17,7 +17,7 @@ Three narrow exceptions do not collapse the layer boundary:
 
 - a producer-side `application/eventhandler` may map its own Domain Event to the same bounded context's generated Integration Message contract under `gen/<context>/integration/...` and publish it through `github.com/go-jimu/components/ddd/message.Publisher`;
 - when the context uses the Task Queue, `application/task` may import its own generated `gen/<context>/task/v1` payload schema and use `github.com/go-jimu/components/taskqueue` types such as `Definition` and `Enqueuer` to construct protobuf-backed tasks;
-- for an Outbox dispatch, an Application method calls `Within` on `transaction.Transactor` ([ddd-golang-transactions.md](ddd-golang-transactions.md)).
+- when a use case requires an Application transaction scope ([Local Transactions](ddd-core.md#local-transactions)), an Application method calls `Within` on `transaction.Transactor` ([ddd-golang-transactions.md](ddd-golang-transactions.md)).
 
 Generated RPC types remain Transport. Kafka and Asynq types remain Runtime. A call to another context goes through its Application Port; the Infrastructure ACL maps it to that context's generated contract.
 
@@ -58,11 +58,11 @@ from the saved Aggregate. A use case that creates an Aggregate calls the Domain
 Factory, saves through the Repository, and returns the zero
 result with any error.
 
-When the Aggregate records Domain Events, add their flow from
-[`ddd-golang-events.md`](ddd-golang-events.md), and
-[the transaction guide](ddd-golang-transactions.md) for a use case that
-dispatches to the Outbox. Integration Messages use
-[`ddd-golang-messages.md`](ddd-golang-messages.md).
+When the Aggregate records Domain Events, add
+[`ddd-golang-events.md`](ddd-golang-events.md); when the use case requires a
+local transaction scope, add
+[`ddd-golang-transactions.md`](ddd-golang-transactions.md). Integration
+Messages use [`ddd-golang-messages.md`](ddd-golang-messages.md).
 
 ## Read Models
 
@@ -74,7 +74,7 @@ Transport never calls a Repository or Query Repository directly.
 
 Place each Application Port beside the use cases that call it, under the name the design gives it with a `Port` suffix, such as `CardChargingPort`; keep provider-mechanism names on Infrastructure implementations. Do not wrap an adopted go-jimu port with a same-shape local interface.
 
-Application owns what must commit together; Infrastructure owns how. A single-Aggregate Repository may hide its storage transaction only when no Application scope is active; under an active scope it joins the current transaction. Raw `xorm.Session` never enters Application.
+Application owns the use-case transaction scope ([Local Transactions](ddd-core.md#local-transactions)); Infrastructure owns how. A single-Aggregate Repository may hide its storage transaction only when no Application scope is active; under an active scope it joins the current transaction. Raw `xorm.Session` never enters Application.
 
 ## Tests
 

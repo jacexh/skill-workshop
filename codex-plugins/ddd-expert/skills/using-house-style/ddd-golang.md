@@ -43,7 +43,7 @@ all affected guides; a conditional mechanism needs its guide only when the code 
 | xorm Repository, Data Object, persistence conversion | [Infrastructure](ddd-golang-infrastructure.md), [Persistence](ddd-golang-persistence.md), and affected [Database](database.md) rules |
 | Query Repository | [CQRS](ddd-golang-cqrs.md); Infrastructure and Database for SQL/read mapping changes |
 | Resident Aggregate snapshots or checkpoints | Domain, Application, Persistence, and Runtime as actually affected |
-| Outbox dispatch | [Transactions](ddd-golang-transactions.md) plus every affected layer; Database for persistence and Runtime for composition |
+| Local transaction scope (Outbox dispatch, pessimistic `FOR UPDATE`, idempotency record, or worker `Within`) | [Transactions](ddd-golang-transactions.md) plus every affected layer; Database for persistence and Runtime for composition |
 | Domain Event or its Event Handler | [Events](ddd-golang-events.md) plus every affected layer |
 | Integration Message, published or sent to another context | [Messages](ddd-golang-messages.md) plus every affected layer; [Kafka](ddd-golang-kafka.md) only for that provider |
 | Internal task, processor, polling, or periodic work | [Task Queue](ddd-golang-taskqueue.md) plus every affected layer; [Asynq](ddd-golang-asynq.md) only for that provider |
@@ -56,12 +56,14 @@ all affected guides; a conditional mechanism needs its guide only when the code 
 
 ## Adopted Technical Contracts
 
-Two shared technical contracts are go-jimu contracts, not Application Ports:
+Three shared technical contracts are go-jimu contracts, not Application Ports:
 Application depends on them directly, and Runtime composes their adapters from
 the provider leaf.
 
 | Contract | Go realization |
 |---|---|
+| Local transaction | `transaction.Transactor` |
+| Its adapter | the database's transaction Manager in `internal/pkg/database`; [Transactions](ddd-golang-transactions.md) when a scope is required |
 | Publisher | `message.Publisher` |
 | Its adapter | the provider publisher in `internal/pkg/messagebus`; [Kafka](ddd-golang-kafka.md) when Kafka applies |
 | Task enqueue | `taskqueue.Enqueuer` |
@@ -82,7 +84,7 @@ the provider leaf.
 | UUID identity | `github.com/google/uuid`, UUIDv7 | A new UUID identity is required |
 | Domain Events | `github.com/go-jimu/components/ddd/event` | Aggregate records same-context facts |
 | Must-run Domain Event handlers | `github.com/go-jimu/components/ddd/event/outbox`, `github.com/go-jimu/contrib/event/outbox/xorm` | The project or the user requires a reaction to survive a process stop |
-| Local transactions | `github.com/go-jimu/components/transaction`, `github.com/go-jimu/contrib/transaction/xorm` | A use case saves a Root and records its Domain Events in the Outbox together |
+| Local transactions | `github.com/go-jimu/components/transaction`, `github.com/go-jimu/contrib/transaction/xorm` | A use case or Infrastructure worker owns a top-level `Within` scope |
 | Integration Messages | `github.com/go-jimu/components/ddd/message` | Contexts collaborate asynchronously |
 | Kafka | `github.com/go-jimu/contrib/message/kafka` | Kafka delivers the messages |
 | Kafka Runtime | `github.com/twmb/franz-go` | Kafka exists; import only from Runtime/provider code |

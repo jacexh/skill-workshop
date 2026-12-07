@@ -68,7 +68,7 @@ internal/
   pkg/
     module.go                     # shared Runtime module selection
     connectrpc/                   # ConnectRPC server, interceptors, and health
-    database/                     # xorm lifecycle; transaction Manager when a use case needs Within
+    database/                     # xorm lifecycle; transaction Manager when Within is needed
     eventbus/                     # in-memory Domain Event dispatcher; Outbox when must-run handlers exist
     messagebus/                   # Kafka publisher/consumer Runtime
     taskqueue/                    # Asynq client/worker/scheduler Runtime
@@ -125,7 +125,7 @@ no use-case behavior or active provider loops.
 
 ## Shared Packages
 
-`internal/pkg/<capability>` owns a reusable technical resource only when multiple contexts or the process composition need it. It may expose an initialized xorm engine, a transaction Manager, ConnectRPC server, event dispatcher or Outbox, message publisher/subscriber, task worker, logger, or telemetry provider. A Domain object, product DTO, ACL mapping, or persistence that one context owns stays in that context. The transaction Manager appears only once a use case needs `Within`; do not pre-create it for ordinary one-Root commands.
+`internal/pkg/<capability>` owns a reusable technical resource only when multiple contexts or the process composition need it. It may expose an initialized xorm engine, a transaction Manager, ConnectRPC server, event dispatcher or Outbox, message publisher/subscriber, task worker, logger, or telemetry provider. A Domain object, product DTO, ACL mapping, or persistence that one context owns stays in that context. The transaction Manager appears only once a use case or Infrastructure worker needs `Within`; do not pre-create it for ordinary one-Root commands.
 
 `internal/pkg/<language>` implements an external Published Language that several contexts conform to, so they agree on every value. It holds values and validation without Runtime dependencies, and Domain imports it.
 
