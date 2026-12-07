@@ -18,7 +18,7 @@ The adopted database is MySQL 8. The active language House Style selects the ada
 
 - Tables are persistence representations, not Domain objects. An Aggregate may map to several tables, and a read model may project or join several sources.
 - The Aggregate boundary of the design determines atomic write ownership. A foreign key, shared table, or database transaction does not create an Aggregate boundary.
-- A Repository persists exactly one Aggregate Root and its owned state in one local transaction; [ddd-core.md](ddd-core.md#local-transactions) adds the Outbox.
+- A Repository persists and restores one Aggregate Root and its owned state consistently; [ddd-core.md](ddd-core.md#local-transactions) defines when Application opens a wider transaction scope.
 - Infrastructure owns persistence records, mappings, and adapters; Runtime owns the shared connection-pool or database-client lifecycle.
 
 ### Language Adapter Boundary
@@ -178,11 +178,11 @@ The legacy 767-byte/191-utf8mb4-character limit is not a MySQL 8 universal limit
 
 ### Request-scoped Optimistic Aggregate Lifecycle
 
-This is the default: a fresh Aggregate is loaded per transaction.
+This is the default: a fresh Aggregate is loaded per use case.
 
 - The Repository checks affected rows. An update count other than one maps to a stable concurrency-conflict error; do not hide it as not-found or success.
-- Repository save does not increment the loaded in-memory Aggregate version. Under this branch, a successful save makes that instance stale: Application may assemble a result and drain recorded events, but must not expose the stale token, mutate, or save the instance again. A later transaction reloads it.
-- An Aggregate spanning several owned tables uses one local database transaction. All writes succeed or roll back together.
+- Repository save does not increment the loaded in-memory Aggregate version. Under this branch, a successful save makes that instance stale: Application may assemble a result and drain recorded events, but must not expose the stale token, mutate, or save the instance again. A later operation reloads it.
+- An Aggregate spanning several owned tables runs multi-statement writes in one local transaction and restores one consistent snapshot on load (via one query or one local transaction).
 - The adapter binds the identity, loaded version, and active-row predicate, performs the increment in SQL, checks the affected-row count, and translates provider failures at its owned boundary. Language-specific syntax belongs in the active language House Style.
 
 ### Resident Aggregate Checkpoints
@@ -222,7 +222,7 @@ paths.
 | Request-scoped update or concurrency handling | Atomic version comparison/increment, conflict mapping, and stale-instance behavior |
 | Resident snapshot or checkpoint persistence | Snapshot/token behavior and continued live Aggregate authority |
 | Deletion or active-row filtering | Affected write/read visibility through real adapters and MySQL |
-| One-Root multi-table persistence | Owned-table atomicity and rollback when a later statement fails |
+| One-Root multi-table persistence | Owned-table write atomicity and rollback when a later statement fails, and single-snapshot reconstitution on multi-statement loads |
 | Outbox participation | Real Repository adapters and MySQL; a fresh observer sees the Aggregate and its Outbox record after commit, and neither when a later step fails |
 | Query Repository SQL or mapping | Affected real column selection, filters, ordering, pagination boundaries, and read-model mapping; representative plan evidence for material query changes |
 | Schema or migration | Affected naming, standard columns, types, comments, collation, indexes, rollout compatibility, and migration execution/plan evidence |

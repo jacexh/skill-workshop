@@ -55,8 +55,9 @@ reported once.
 
 Once an Outbox exists, it is the only dispatcher of the use cases on its
 database. It hands committed events to best-effort handlers too. A use case that
-raises events runs in `Within` ([ddd-golang-transactions.md](ddd-golang-transactions.md)),
-and a dispatch error rolls the transaction back and is returned.
+raises events saves and dispatches in `Within`
+([ddd-golang-transactions.md](ddd-golang-transactions.md)), and a dispatch
+error rolls the transaction back and is returned.
 
 The loaded Aggregate may supply that command's result and drained events, then
 is stale. A handler that changes state enters a fresh Application use case and

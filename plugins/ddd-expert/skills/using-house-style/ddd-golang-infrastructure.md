@@ -36,7 +36,7 @@ internal/business/<context>/infrastructure/
   [database rules](database.md).
 - For Query Repository SQL and read mapping, read [CQRS](ddd-golang-cqrs.md)
   and the affected database rules; load persistence conversion only if touched.
-- For a use case that dispatches to the Outbox, read
+- When a use case or Infrastructure worker uses a transaction Manager, read
   [transaction participation](ddd-golang-transactions.md).
 - For Port adapters or ACLs, use the adapter rules below.
 
