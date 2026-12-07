@@ -62,6 +62,6 @@ Every file is written in English, and the Ubiquitous Language table keeps the us
 
 ## House Style
 
-`$ddd-expert:using-house-style` holds the libraries, layering, and conventions for backend code in Go, Python, and TypeScript. It applies whenever backend code is written, with or without a DDD design, and the project's own conventions come first. A router per language (`ddd-golang.md`, `ddd-python.md`, `ddd-typescript.md`) points to the smallest set of guides for the code touched; `ddd-core.md`, `ddd-collaboration.md`, and `database.md` are shared by every language. All of them live in `skills/using-house-style/`.
+`$ddd-expert:using-house-style` holds the libraries, layering, and conventions for Go backend code. It applies whenever Go backend code is written, with or without a DDD design, and the project's own conventions come first. The router `ddd-golang.md` points to the smallest set of guides for the code touched; `ddd-core.md`, `ddd-collaboration.md`, and `database.md` hold the language-neutral rules. All of them live in `skills/using-house-style/`.
 
 Upgrade with `codex plugin marketplace upgrade skill-workshop-codex`.

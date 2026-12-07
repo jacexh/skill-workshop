@@ -15,7 +15,7 @@
   "interface": {
     "displayName": "DDD Expert",
     "shortDescription": "Rigorous DDD models and code that follows them",
-    "longDescription": "Model a user's requirement rigorously with Domain-Driven Design, and make sure the code faithfully follows the business model. Decide the Bounded Contexts, their Ubiquitous Language, and the Context Map, design one context as Aggregates with their commands, states, and Application seams, codify the design into tested code, and guard the code against the design. Using House Style supplies the libraries and conventions for Go, Python, and TypeScript backend code.",
+    "longDescription": "Model a user's requirement rigorously with Domain-Driven Design, and make sure the code faithfully follows the business model. Decide the Bounded Contexts, their Ubiquitous Language, and the Context Map, design one context as Aggregates with their commands, states, and Application seams, codify the design into tested code, and guard the code against the design. Using House Style supplies the libraries and conventions for Go backend code.",
     "developerName": "xuhao",
     "category": "Productivity",
     "capabilities": [
