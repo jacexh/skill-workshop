@@ -17,11 +17,8 @@ Skill Workshop is a curated collection of plugins that enhance agentic software 
 ### Install plugins
 
 ```bash
-/plugin install superpowers-memory@skill-workshop
-/plugin install superpowers-architect@skill-workshop
 /plugin install ddd-expert@skill-workshop
 /plugin install test-expert@skill-workshop
-/plugin install dogfood@skill-workshop
 ```
 
 ### Enable auto-update
@@ -36,7 +33,7 @@ By default, third-party marketplaces do not auto-update. To automatically receiv
 **Option 2: Manual update**
 ```bash
 /plugin update --check
-/plugin update superpowers-memory@skill-workshop
+/plugin update ddd-expert@skill-workshop
 /plugin update --all
 ```
 
@@ -46,22 +43,6 @@ By default, third-party marketplaces do not auto-update. To automatically receiv
 
 Current versions are declared in `.claude-plugin/marketplace.json` and each Codex plugin's `.codex-plugin/plugin.json`. The release pipeline bumps those manifests; this README intentionally avoids duplicating version numbers.
 
-### superpowers-memory
-
-Project Knowledge Base query, ingest, lint, and write-lock support for superpowers workflows.
-
-- **License:** MIT
-- **Claude details:** [plugins/superpowers-memory/README.md](plugins/superpowers-memory/README.md)
-- **Codex details:** [codex-plugins/superpowers-memory/README.md](codex-plugins/superpowers-memory/README.md)
-
-### superpowers-architect
-
-Injects architectural design pattern standards as constraints into planning, execution, and code review workflows. Bundled patterns load automatically on install; customize via layered overrides (`SPA_DEFAULTS`, `SPA_GLOBAL`, project `docs/design-patterns/`). You can also invoke `$superpowers-architect:standards` explicitly when you want the same standards workflow on demand.
-
-- **License:** MIT
-- **Claude details:** [plugins/superpowers-architect/README.md](plugins/superpowers-architect/README.md)
-- **Codex details:** [codex-plugins/superpowers-architect/README.md](codex-plugins/superpowers-architect/README.md)
-
 ### ddd-expert
 
 Model a user's requirement rigorously with Domain-Driven Design, and make sure the code faithfully follows the business model. Short hookless skills run in order: `strategic-design`, `tactical-design`, `codify`, `guard`.
@@ -70,7 +51,7 @@ The plugin starts from a written requirement and gathers none itself. `strategic
 
 The skills settle from the requirement what it answers and ask the user only what the user must decide. They write under `docs/ddd-expert/`: `context-map.md`, `contexts/<context>/context.md`, `contexts/<context>/design.md`, and `contexts/<context>/<aggregate-root>.md`. Each file has one step that writes it, and all are in English. The plugin keeps no copy of the requirement or of its business rules.
 
-`using-house-style` holds the libraries, layering, and conventions for Go, Python, and TypeScript backend code, and applies with or without a DDD design. `setup` adds one line to the repository's `AGENTS.md` or `CLAUDE.md` so every agent treats `docs/ddd-expert/` as accepted design. `wish` holds only a wish: extreme goals for the code and the model, whose result stays a correct DDD model, though not necessarily the current one. `guard`, `setup`, and `wish` run by explicit invocation only: Claude declares that with `disable-model-invocation: true` and Codex with `agents/openai.yaml` `allow_implicit_invocation: false`. The advisor and the auditor that `guard` hands its check to are plugin subagents on Claude; the Codex plugin manifest declares skills only, so its skills run the same files in a fresh Codex subagent.
+`using-house-style` holds the libraries, layering, and conventions for Go backend code, and applies with or without a DDD design. `setup` adds one line to the repository's `AGENTS.md` or `CLAUDE.md` so every agent treats `docs/ddd-expert/` as accepted design. `wish` holds only a wish: extreme goals for the code and the model, whose result stays a correct DDD model, though not necessarily the current one. `guard`, `setup`, and `wish` run by explicit invocation only: Claude declares that with `disable-model-invocation: true` and Codex with `agents/openai.yaml` `allow_implicit_invocation: false`. The advisor and the auditor that `guard` hands its check to are plugin subagents on Claude; the Codex plugin manifest declares skills only, so its skills run the same files in a fresh Codex subagent.
 
 - **License:** MIT
 - **Claude details:** [plugins/ddd-expert/README.md](plugins/ddd-expert/README.md)
@@ -93,17 +74,6 @@ installations replace the plugin once, as each track's README describes.
 - **Claude details:** [plugins/test-expert/README.md](plugins/test-expert/README.md)
 - **Codex details:** [codex-plugins/test-expert/README.md](codex-plugins/test-expert/README.md)
 
-### dogfood
-
-Explicitly invoked exploratory web QA using the external `agent-browser` CLI.
-Produces reports with reproduction steps, screenshots, videos, coverage limits,
-and separate unconfirmed observations. Adapted from ZCode and Vercel's
-agent-browser; the CLI and browser runtime must be installed separately.
-
-- **License:** Apache-2.0
-- **Claude details:** [plugins/dogfood/README.md](plugins/dogfood/README.md)
-- **Codex details:** [codex-plugins/dogfood/README.md](codex-plugins/dogfood/README.md)
-
 ---
 
 ## Repository Structure
@@ -116,17 +86,11 @@ agent-browser; the CLI and browser runtime must be installed separately.
 │   └── plugins/
 │       └── marketplace.json      # Codex marketplace catalog
 ├── plugins/
-│   ├── superpowers-memory/       # Claude track: project knowledge persistence
-│   ├── superpowers-architect/    # Architectural design patterns
-│   ├── ddd-expert/               # Standalone DDD/backend skills
-│   ├── test-expert/              # Test design and pruning guidance
-│   └── dogfood/                  # Exploratory web QA and evidence reports
+│   ├── ddd-expert/               # Claude track: standalone DDD/backend skills
+│   └── test-expert/              # Test design and pruning guidance
 ├── codex-plugins/
-│   ├── superpowers-memory/       # Codex track: project knowledge persistence
-│   ├── superpowers-architect/    # Codex track: architectural design patterns
 │   ├── ddd-expert/               # Codex track: standalone DDD/backend skills
-│   ├── test-expert/              # Codex track: test design and pruning
-│   └── dogfood/                  # Codex track: exploratory web QA
+│   └── test-expert/              # Codex track: test design and pruning
 ├── CONTEXT.md                    # Project glossary
 ├── docs/
 │   └── agents/                   # Agent workflow configuration
@@ -186,30 +150,16 @@ This repository also publishes Codex-compatible variants of the plugins under `c
 codex plugin marketplace add jacexh/skill-workshop
 ```
 
-Plugins that declare lifecycle hooks require this feature in
-`~/.codex/config.toml`:
-
-```toml
-[features]
-hooks = true
-```
-
-`ddd-expert`, `test-expert`, and `dogfood` are hookless and do not require this flag.
+`ddd-expert` and `test-expert` are hookless and need no Codex feature flag.
 
 Install the Codex plugins you need:
 
 ```bash
-codex plugin add superpowers-memory@skill-workshop-codex
-codex plugin add superpowers-architect@skill-workshop-codex
 codex plugin add ddd-expert@skill-workshop-codex
 codex plugin add test-expert@skill-workshop-codex
-codex plugin add dogfood@skill-workshop-codex
 ```
 
-Restart Codex after installing or upgrading plugins. Hook-bearing plugins load
-lifecycle configuration from `.codex-plugin/plugin.json` and `hooks/hooks.json`;
-users do not run a setup skill to install hooks. If you previously used setup-era fallback hooks,
-remove stale entries from `~/.codex/hooks.json` using the relevant plugin README.
+Restart Codex after installing or upgrading plugins.
 
 Upgrade the Codex marketplace with:
 
@@ -222,6 +172,17 @@ capabilities, upgrade flow, and any host-specific migration guidance.
 
 The Claude Code variants under `plugins/` and the marketplace at
 `.claude-plugin/marketplace.json` remain the primary supported track.
+
+## Removed Plugins
+
+`superpowers-memory`, `superpowers-architect`, and `dogfood` are no longer
+maintained and have left both marketplaces (ADR 0024). Uninstall them with
+`/plugin uninstall <name>@skill-workshop` or
+`codex plugin remove <name>@skill-workshop-codex`. If you used the setup-era
+Codex fallback hooks of a `superpowers-*` plugin, delete the entries in
+`~/.codex/hooks.json` that point at its plugin cache path, or run
+`node <installed-plugin-dir>/scripts/install-codex-hooks.js remove` before
+uninstalling it.
 
 ## Releases
 

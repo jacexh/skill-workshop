@@ -22,7 +22,7 @@ done
 jq -e 'has("hooks") | not' "$CODEX_ROOT/.codex-plugin/plugin.json" >/dev/null ||
   fail "Codex test-expert manifest must not declare hooks"
 
-if rg -n 'PreToolUse|UserPromptSubmit|\$superpowers:' "$CLAUDE_ROOT" "$CODEX_ROOT" >/dev/null; then
+if rg -n 'PreToolUse|UserPromptSubmit' "$CLAUDE_ROOT" "$CODEX_ROOT" >/dev/null; then
   fail "test-expert must not contain cross-workflow hook routing"
 fi
 

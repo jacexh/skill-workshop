@@ -235,5 +235,3 @@ transaction participation.
 - [`ddd-core.md`](ddd-core.md) for Repository, read-side, and transaction semantics.
 - [`ddd-golang-infrastructure.md`](ddd-golang-infrastructure.md) for Go persistence-record conversion and Repository adapters.
 - [`ddd-golang-cqrs.md`](ddd-golang-cqrs.md) for Application Query Repository contracts.
-- [`ddd-python-infrastructure.md`](ddd-python-infrastructure.md) for Python persistence mapping, conversion, and Repository adapters.
-- [`ddd-typescript-infrastructure.md`](ddd-typescript-infrastructure.md) for TypeScript persistence mapping, conversion, and Repository adapters.

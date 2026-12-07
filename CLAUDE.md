@@ -72,7 +72,7 @@ The exception is host-specific capability support. If a capability cannot be ali
 
 ### Skill writing
 
-Writing or revising a ddd-expert skill follows the owner's requirements in `plugins/ddd-expert/skill-writing.md`.
+Writing or revising a ddd-expert skill: load `skill-creator:skill-creator` and `mattpocock-skills:writing-for-agents` first, then follow the owner's requirements in `docs/adr/0025-ddd-expert-skill-writing.md`, which add to them.
 
 ### Verification for plugin changes
 
