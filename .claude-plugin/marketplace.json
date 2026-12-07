@@ -9,38 +9,6 @@
   },
   "plugins": [
     {
-      "name": "superpowers-memory",
-      "source": "./plugins/superpowers-memory",
-      "description": "Project Knowledge Base query, ingest, and lint for superpowers workflows",
-      "version": "1.14.13",
-      "author": {
-        "name": "xuhao"
-      },
-      "license": "MIT",
-      "keywords": [
-        "superpowers",
-        "memory",
-        "project-knowledge",
-        "plan-tracking"
-      ]
-    },
-    {
-      "name": "superpowers-architect",
-      "source": "./plugins/superpowers-architect",
-      "description": "Explicit-only general architecture standards lookup",
-      "version": "1.14.7",
-      "author": {
-        "name": "xuhao"
-      },
-      "license": "MIT",
-      "keywords": [
-        "superpowers",
-        "architect",
-        "design-patterns",
-        "standards"
-      ]
-    },
-    {
       "name": "ddd-expert",
       "source": "./plugins/ddd-expert",
       "description": "Model a user's requirement rigorously with Domain-Driven Design, and make sure the code faithfully follows the business model",
@@ -70,22 +38,6 @@
         "test-design",
         "quality",
         "regression"
-      ]
-    },
-    {
-      "name": "dogfood",
-      "source": "./plugins/dogfood",
-      "description": "Explore web applications with agent-browser and report bugs with reproducible screenshots, videos, and steps",
-      "version": "1.16.16",
-      "author": {
-        "name": "xuhao"
-      },
-      "license": "Apache-2.0",
-      "keywords": [
-        "dogfood",
-        "qa",
-        "exploratory-testing",
-        "agent-browser"
       ]
     }
   ]
