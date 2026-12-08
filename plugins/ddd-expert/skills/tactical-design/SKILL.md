@@ -119,7 +119,7 @@ One per authority, named after it. A new use of the same authority is one more e
 
 ### Policies
 
-A Policy reacts to an event that reaches this context, other than a user's own action: one per event. `From` is this context, another context, an external context, or `Schedule`. `Reaction` is `<Aggregate>: <Command>` or `<Application Port>: <what it does>`, several separated by `;`.
+A Policy reacts to a Domain Event, of this context or another, or to a moment on the schedule: one per event. `From` is this context, another context, an external context, or `Schedule`. `Reaction` is `<Aggregate>: <Command>` or `<Application Port>: <what it does>`, several separated by `;`.
 
 | Event | From | Reaction |
 |---|---|---|
