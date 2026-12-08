@@ -55,7 +55,7 @@ internal/
       transport/
         connectrpc/             # handler.go, assembler.go, error.go
         http/                   # hand-written HTTP
-        messagesubscriber/<message>.go
+        messagehandler/<message>.go
         taskhandler/<task>.go
       infrastructure/
         do.go                   # Data Objects
@@ -88,9 +88,9 @@ provider directories. Avoid `common`, `shared`, `utils`, and `models`.
 Every context has `application/application.go`, its `Application` entry, and
 `<context>.go`, which exposes `fx.Module("business.<context>", ...)`. The module
 provides the context's adapters, `application.NewApplication`, and inbound
-handlers, and in `fx.Invoke` binds every handler, subscriber, and publication,
-and registers each generated Connect handler on the shared server. The concept
-guides show each binding.
+handlers, and in `fx.Invoke` binds every Event Handler, Message Handler, Task
+Handler, and publication, and registers each generated Connect handler on the
+shared server. The concept guides show each binding.
 
 A context may have Application and Transport without Domain or Infrastructure; a
 model-only package gains Transport only with an inbound contract.
@@ -100,8 +100,8 @@ model-only package gains Transport only with an inbound contract.
 One context never imports another context's `domain`, `application`,
 `transport`, or `infrastructure`, even in one process. It calls another context
 through an Application Port and its ACL, and reacts to another context's
-Integration Messages through a subscriber. `internal/architecture_test.go` keeps
-these imports and the layer direction of the
+Integration Messages through a Message Handler. `internal/architecture_test.go`
+keeps these imports and the layer direction of the
 [router](ddd-golang.md#dependency-direction) from regressing.
 
 `internal/pkg/<capability>` owns a technical resource that several contexts or

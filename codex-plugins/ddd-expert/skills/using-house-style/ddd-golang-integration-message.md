@@ -1,6 +1,6 @@
 ---
 name: ddd-golang-integration-message
-description: Go House Style for the Integration Message chain, from protobuf contract through publication and Kafka to the receiving subscriber.
+description: Go House Style for the Integration Message chain, from protobuf contract through publication and Kafka to the receiving Message Handler.
 ---
 
 # Go Integration Message
@@ -14,19 +14,20 @@ Message. Use `github.com/go-jimu/components/message`, and
 contract.
 
 ```text
-proto/<owner>/integration/v1  ->  infrastructure/publication  ->  Kafka  ->  transport/messagesubscriber  ->  Application
+proto/<owner>/integration/v1  ->  infrastructure/publication  ->  Kafka  ->  transport/messagehandler  ->  Application
 ```
 
 ## Publication
 
 A context's published Integration Messages leave from
 `infrastructure/publication`, one translation per message, and nothing else
-publishes. A translation is an Event Handler of the context's own Domain Event
-that maps it explicitly into the context's generated contract, with the ordering
-identity as `Key` and the event's occurrence time; the payload holds the stable
-identities and facts the contract promises. Like any Event Handler, it is
-best-effort unless the project or the user requires the message to survive a
-process stop ([Domain Event](ddd-golang-domain-event.md#handler-kinds)).
+publishes. A translation subscribes, in the background, to the context's own
+Domain Event, maps it explicitly into the context's generated contract, with the
+ordering identity as `Key` and the event's occurrence time; the payload holds
+the stable identities and facts the contract promises, and sends it through the
+Message Publisher, `message.Publisher`. Like an Event Handler, it is best-effort
+unless the project or the user requires the message to survive a process stop
+([Domain Event](ddd-golang-domain-event.md#handler-kinds)).
 
 A best-effort publication binds with `event.Bind`, publishes once, and logs a
 failure it suppresses:
@@ -64,19 +65,19 @@ case calls the Application Port named after the receiver, and its
 [ACL](ddd-golang-anti-corruption-layer.md) builds the receiver's message with
 `message.New` and publishes it through `message.Publisher`.
 
-## Subscriber Shape
+## Message Handler Shape
 
-A subscriber under `transport/messagesubscriber/` takes one generated payload
-and delegates to one Application use case:
+A Message Handler under `transport/messagehandler/` takes one generated
+payload and delegates to one Application use case:
 
 ```go
-// internal/business/notification/transport/messagesubscriber/user_registered.go
-type UserRegisteredSubscriber struct{ app *application.Application }
+// internal/business/notification/transport/messagehandler/user_registered.go
+type UserRegisteredHandler struct{ app *application.Application }
 
-func (s *UserRegisteredSubscriber) Handle(
+func (h *UserRegisteredHandler) Handle(
 	ctx context.Context, msg message.Message, payload *userintegrationv1.UserRegisteredV1,
 ) error {
-	return s.app.SendWelcomeNotification(ctx, application.SendWelcomeNotification{
+	return h.app.SendWelcomeNotification(ctx, application.SendWelcomeNotification{
 		UserID:    payload.GetUserId(),
 		Reference: msg.ID(),
 	})
@@ -84,7 +85,7 @@ func (s *UserRegisteredSubscriber) Handle(
 ```
 
 The receiver module binds it with
-`message.Bind(payloads, subscriber, s.Handle)`, which registers the payload
+`message.Bind(payloads, subscriber, h.Handle)`, which registers the payload
 type. A payload that breaks the published contract fails the same way on every
 delivery, so its error wraps `message.ErrPermanent`; an Application error
 returns as is. Redelivery reaches the use case with the same message ID: pass it
@@ -92,7 +93,7 @@ on as the business reference, or use `message/inbox` when the effect must apply
 once per message. The Inbox is built once in `internal/pkg` with the
 `github.com/go-jimu/contrib/message/inbox/xorm` store and the database's
 `Transactor`, its purge loop joins the Group, and its table ships as a migration
-of the store's schema. A subscriber whose use case opens no `Within` binds
+of the store's schema. A Message Handler whose use case opens no `Within` binds
 through `Inbox.Middleware`; a use case that opens its own calls `JoinTx` inside
 it.
 
@@ -121,7 +122,7 @@ headers, so a consumer's handlers continue the producer's trace.
 
 Use real generated Protobuf values and `message.Message`. Test contract
 compatibility, each translation from a real event, that every published message
-is bound, Port mapping, subscriber binding, one Application delegation, and
+is bound, Port mapping, Message Handler binding, one Application delegation, and
 returned disposition; these tests stay provider-neutral. Kafka integration
 evidence covers client options, payload resolution, serialization, keying,
 configured failure policy, startup on a reachable broker, exit surfacing, and

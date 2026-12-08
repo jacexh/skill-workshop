@@ -24,7 +24,7 @@ Infrastructure -> Application and Domain contracts
 |---|---|---|
 | Domain | Aggregates, Entities, Value Objects, Domain Services, Domain Events, business sequencing, Repository and Domain-owned Port contracts | protocol, persistence, logging, task/message provider mechanics, Runtime |
 | Application | Use cases, Query Repository contracts, Application Ports, `Application` entry, DTO assemblers, Event Handlers of Domain Events, internal task contracts | ConnectRPC/HTTP handlers, xorm, Kafka/Asynq clients, process lifecycle |
-| Transport | ConnectRPC/HTTP handlers, Integration Message subscribers, task handlers | Repositories, transactions, Aggregate mutation, provider runtimes |
+| Transport | ConnectRPC/HTTP handlers, Message Handlers, Task Handlers | Repositories, transactions, Aggregate mutation, provider runtimes |
 | Infrastructure | Repository and Query Repository adapters, DO conversion, ACLs, Port adapters, Integration Message publication | Domain decisions, inbound protocol handling, process lifecycle |
 | Runtime | Fx composition, configuration, shared clients, servers, consumers, workers, schedulers, telemetry, shutdown | business rules and bounded-context language |
 
@@ -79,7 +79,7 @@ project-local port. Runtime composes their adapters.
 | Outbox | `github.com/go-jimu/components/event/outbox`, `github.com/go-jimu/contrib/event/outbox/xorm` | A must-run handler exists: a reaction, or a published Integration Message, that the project or the user requires to survive a process stop |
 | Local transactions | `github.com/go-jimu/components/transaction`, `github.com/go-jimu/contrib/transaction/xorm` | A use case or Infrastructure worker owns a top-level `Within` scope |
 | Integration Messages | `github.com/go-jimu/components/message`; `event/outbox/publish` for a must-run publication | Contexts collaborate asynchronously |
-| Consumer deduplication | `github.com/go-jimu/components/message/inbox`, `github.com/go-jimu/contrib/message/inbox/xorm` | A subscriber's effect must apply once per message |
+| Consumer deduplication | `github.com/go-jimu/components/message/inbox`, `github.com/go-jimu/contrib/message/inbox/xorm` | A Message Handler's effect must apply once per message |
 | Idempotent commands | `github.com/go-jimu/components/idempotency`, `github.com/go-jimu/contrib/idempotency/xorm` | A command takes an idempotency key |
 | Message broker | `github.com/go-jimu/contrib/message/kafka` on `github.com/twmb/franz-go` | Contexts collaborate asynchronously |
 | Task Queue | `github.com/go-jimu/components/task`; `github.com/go-jimu/contrib/task/asynq` on `github.com/hibiken/asynq` | Internal deferred work exists |

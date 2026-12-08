@@ -42,7 +42,8 @@ parameter and only assigns it to an unexported field. Add a Query Repository
 field when Application query methods need one, or a query object when the
 [read-side placement rule](ddd-core.md#application-and-transport-shape) selects
 one. The [context module](ddd-golang-bounded-context.md#context-module) owns Fx
-wiring and binds event handlers, subscribers, and task handlers.
+wiring and binds Event Handlers, Message Handlers, Task Handlers, and
+publications.
 
 ## Conditional `assembler.go`
 

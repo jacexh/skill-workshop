@@ -38,8 +38,8 @@ state.
 
 An Event Handler is best-effort unless the project or the user requires its
 reaction to survive a process stop
-([ddd-collaboration.md](ddd-collaboration.md#domain-event-shape)). A published
-Integration Message is such a handler too ([Integration
+([ddd-collaboration.md](ddd-collaboration.md#domain-event-shape)). Publishing an
+Integration Message follows the same rule ([Integration
 Message](ddd-golang-integration-message.md#publication)).
 
 - **Best-effort**, the default: a reaction lost on a process stop stays lost.

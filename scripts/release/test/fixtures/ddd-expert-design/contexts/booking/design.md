@@ -10,7 +10,7 @@ None.
 
 ## Application
 
-### Event Handlers
+### Policies
 
 | Event | From | Reaction |
 |---|---|---|

@@ -16,7 +16,7 @@ None.
 |---|---|---|
 | Card Charging | Payment Provider | Charging an invoice |
 
-### Event Handlers
+### Policies
 
 | Event | From | Reaction |
 |---|---|---|

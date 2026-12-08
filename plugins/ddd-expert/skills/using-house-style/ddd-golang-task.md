@@ -8,7 +8,7 @@ description: Go House Style for the internal Task chain, from protobuf payload c
 ## Applies When
 
 A Task Queue is an internal delivery mechanism for deferred Application work,
-and for the Event Handlers whose source is the schedule. Use
+and for a Policy whose event is the schedule. Use
 `github.com/go-jimu/components/task`; Asynq delivers the tasks.
 
 ```text
@@ -117,7 +117,7 @@ concurrency, provider attempts, middleware, and timeouts. The Client is the
 process's `task.Enqueuer`, wrapped with `task.PropagatingEnqueuer` so a task
 carries the trace of its enqueue.
 
-Context modules bind their task handlers and contribute `task.Periodic` values
+Context modules bind their Task Handlers and contribute `task.Periodic` values
 before the Group starts. `internal/pkg/task` wraps every bound handler with
 `task.Chain` in the order of the "Middleware" section of the task package doc,
 with `task.Propagating`, `task.Logging`, and `task.Recover`, so the worker

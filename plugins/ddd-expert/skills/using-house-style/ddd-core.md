@@ -19,7 +19,7 @@ filenames, and verification commands.
 |---|---|
 | Business state, behavior, invariants, lifecycle, Domain Events, Repository contract, Domain-owned Port contract | Domain |
 | Use-case coordination, transaction scope, Application DTO, Query Repository, Application Port | Application |
-| Endpoints, Integration Message subscribers, task handlers: decoding, actor extraction, one Application delegation, result/error mapping | Transport |
+| Endpoints, Message Handlers, Task Handlers: decoding, actor extraction, one Application delegation, result/error mapping | Transport |
 | Persistence mapping, generated clients, adapters of Repositories, Query Repositories, and Ports (an ACL when the authority is another context), broker and framework mechanisms | Infrastructure |
 | Composition, configuration, listeners, workers, shared clients, telemetry, startup and shutdown | Runtime |
 
@@ -85,12 +85,11 @@ result built from a few fields inside one use case stays in that use case.
   when several share dependencies that no command uses.
 - An endpoint decodes one external request, delegates once to an Application use
   case, and maps the result or error. Generated types end at that boundary.
-- Each Event Handler of the design is realized by the path of its source, and
-  delegates to one Application use case or publishes one Integration Message: a
-  Domain Event of this context through an Event Handler of this context, placed
-  by the active-language leaf; an Integration Message through a Transport
-  subscriber; a callback of an external system through a Transport endpoint; the
-  schedule through a periodic task and its Transport task handler.
+- Each Policy of the design is realized by what carries its event, and delegates
+  to one Application use case: a Domain Event of this context through an Event
+  Handler; an Integration Message through a Message Handler; a callback of an
+  external system through an endpoint; the schedule through a periodic task and
+  its Task Handler.
 
 ## Technical Mechanisms
 

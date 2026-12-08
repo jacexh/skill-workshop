@@ -42,11 +42,12 @@ expect_error state-command   "$A" 's/^| Missed | Reinstate | | Booked |/| Missed
 expect_error event-unlisted  "$B" '/^- Pet Checked In$/d' 'Domain Event "Pet Checked In" is not in Events of Booking'
 expect_error event-twice     "$C" 's/^- Invoice Paid$/&\n- Visit Completed/' 'an event belongs to exactly one context'
 # The seams against the Aggregates and the Context Map.
-expect_error handler-command "$BD" 's/Appointment: Mark no-show/Appointment: Expire/' 'which is no command of Appointment'
-expect_error handler-event   "$CD" 's/^| Visit Completed | Booking |/| Visit Finished | Booking |/' 'Booking lists no event "Visit Finished"'
-expect_error handler-target  "$CD" 's/Invoice: Issue/Bill: Issue/' 'names no Aggregate and no Application Port'
+expect_error policy-command "$BD" 's/Appointment: Mark no-show/Appointment: Expire/' 'which is no command of Appointment'
+expect_error policy-event    "$CD" 's/^| Visit Completed | Booking |/| Visit Finished | Booking |/' 'Booking lists no event "Visit Finished"'
+expect_error policy-target   "$CD" 's/Invoice: Issue/Bill: Issue/' 'names no Aggregate and no Application Port'
 expect_error port-authority  "$CD" 's/| Card Charging | Payment Provider |/| Card Charging | Card Network |/' 'which is no other context'
 expect_error no-relationship context-map.md '/^| Booking | Billing |/d' 'Relationships lacks Booking > Billing'
+expect_error old-heading     "$CD" 's/^### Policies$/### Event Handlers/' 'rename the heading "Event Handlers" to "Policies"'
 
 # What needs a person's judgment is a warning, not an error.
 expect_warning open-state    "$A" 's/^Final: Cancelled, Completed/Final: Cancelled\nOpen: Completed/' 'state "Completed" has no way out yet'
@@ -54,4 +55,4 @@ expect_warning event-waiting "$A" '/^| Cancel | | Gives the place back |/d' 'no 
 expect_warning open-question "$B" 's/^# Booking$/&/' 'open question: How late counts as a no-show?'
 
 cmp -s "$CHECK" "$ROOT/codex-plugins/ddd-expert/scripts/check-design.mjs" || { echo "the Codex copy of the checker differs"; exit 1; }
-echo "PASS ddd-expert design checker (12 seeded defects, 3 judgment warnings)"
+echo "PASS ddd-expert design checker (13 seeded defects, 3 judgment warnings)"
