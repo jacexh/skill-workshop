@@ -39,7 +39,7 @@ A Query Repository, Application Port, or Policy of one Bounded Context. One rule
 _Avoid_: use case list, interface catalog
 
 **Policy**:
-The design-level reaction to an event that reaches a Bounded Context other than by a user's own action, whatever carries it: "whenever this event, then that command or Port call", as in EventStorming. The House Style realizes it by what carries the event.
+The design-level reaction to a Domain Event, of this context or another, or to a moment on the schedule: "whenever this event, then that command or Port call", as in EventStorming. The House Style realizes it by what carries the event.
 _Avoid_: Event Handler (in a design), process manager, saga
 
 **Trade-off**:
