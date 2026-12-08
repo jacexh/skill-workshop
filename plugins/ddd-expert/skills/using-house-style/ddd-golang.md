@@ -1,14 +1,16 @@
 ---
 name: ddd-golang
-description: Go DDD House Style baseline and navigation index for dependency boundaries, mandatory components, and the focused layer, flow, or platform guide to load.
+description: Go DDD House Style baseline and navigation index for dependency boundaries, adopted components, and the DDD concept guide to load.
 ---
 
 # Go DDD House Style Baseline
 
 ## Applies When
 
-Load this router when the code is Go. Read this baseline, then
-load the smallest complete set of leaves covering the touched code surfaces.
+Load this router when the code is Go. Read this baseline, then load the guide of
+each DDD concept the change implements. Each guide follows its concept's chain
+end to end, from contract to provider and composition; Runtime holds what every
+chain shares.
 
 ## Dependency Direction
 
@@ -22,52 +24,43 @@ Infrastructure -> Application and Domain contracts
 |---|---|---|
 | Domain | Aggregates, Entities, Value Objects, Domain Services, Domain Events, business sequencing, Repository and Domain-owned Port contracts | protocol, persistence, logging, task/message provider mechanics, Runtime |
 | Application | Use cases, Query Repository contracts, Application Ports, `Application` entry, DTO assemblers, Event Handlers of Domain Events, internal task contracts | ConnectRPC/HTTP handlers, xorm, Kafka/Asynq clients, process lifecycle |
-| Transport | ConnectRPC/HTTP handlers, Integration Message subscribers, task processors | Repositories, transactions, Aggregate mutation, provider runtimes |
-| Infrastructure | Repository and Query Repository adapters, DO conversion, ACLs, Port adapters | Domain decisions, inbound protocol handling, process lifecycle |
+| Transport | ConnectRPC/HTTP handlers, Integration Message subscribers, task handlers | Repositories, transactions, Aggregate mutation, provider runtimes |
+| Infrastructure | Repository and Query Repository adapters, DO conversion, ACLs, Port adapters, Integration Message publication | Domain decisions, inbound protocol handling, process lifecycle |
 | Runtime | Fx composition, configuration, shared clients, servers, consumers, workers, schedulers, telemetry, shutdown | business rules and bounded-context language |
 
-Application's narrow provider-neutral exceptions are listed in the
-[Application guide](ddd-golang-application.md#boundary-and-allowed-exceptions).
+Application's narrow provider-neutral exceptions are listed in the [Application
+Service
+guide](ddd-golang-application-service.md#boundary-and-allowed-exceptions).
 
 ## Reference Map
 
-Load each guide only for the code surface it covers. A cross-layer change needs
-all affected guides; a conditional mechanism needs its guide only when the code uses it.
-
-| Touched code surface | Load |
+| Implementing | Load |
 |---|---|
-| Aggregate, Entity, Value Object, Domain Service, lifecycle, Repository or Domain-owned Port contract | [Domain](ddd-golang-domain.md) |
-| Use case, Application entry or assembler | [Application](ddd-golang-application.md); [CQRS](ddd-golang-cqrs.md) for reads |
-| RPC/HTTP endpoint, message subscriber, task processor, public error mapping | [Transport](ddd-golang-transport.md) plus the affected event/message/task flow below |
-| Domain-owned Port implementation or outbound ACL | [Infrastructure](ddd-golang-infrastructure.md); Domain for contract changes and Runtime for composition changes |
-| xorm Repository, Data Object, persistence conversion | [Infrastructure](ddd-golang-infrastructure.md), [Persistence](ddd-golang-persistence.md), and affected [Database](database.md) rules |
-| Query Repository | [CQRS](ddd-golang-cqrs.md); Infrastructure and Database for SQL/read mapping changes |
-| Resident Aggregate snapshots or checkpoints | Domain, Application, Persistence, and Runtime as actually affected |
-| Local transaction scope (Outbox dispatch, pessimistic `FOR UPDATE`, idempotency record, or worker `Within`) | [Transactions](ddd-golang-transactions.md) plus every affected layer; Database for persistence and Runtime for composition |
-| Domain Event or its Event Handler | [Events](ddd-golang-events.md) plus every affected layer |
-| Integration Message, published or sent to another context | [Messages](ddd-golang-messages.md) plus every affected layer; [Kafka](ddd-golang-kafka.md) only for that provider |
-| Internal task, processor, polling, or periodic work | [Task Queue](ddd-golang-taskqueue.md) plus every affected layer; [Asynq](ddd-golang-asynq.md) only for that provider |
-| components/fsm lifecycle | Domain and [FSM](ddd-golang-fsm.md) |
-| Multi-BC layout, package/module structure, generated contracts, test placement | [Scaffold](ddd-golang-scaffold.md) |
-| Fx wiring, configuration, logging, active loops, startup or shutdown | [Runtime](ddd-golang-runtime.md); Scaffold when package/module structure changes |
-| Shared ConnectRPC listener, health, or server lifecycle | Runtime and [Server](ddd-golang-server.md) |
-| OpenTelemetry | [Observability](ddd-golang-observability.md) plus affected Transport/provider guides |
+| A Bounded Context: layout, its `<context>.go` module, package boundaries, generated contracts, test placement | [Bounded Context](ddd-golang-bounded-context.md) |
+| Aggregate Root, Entity, Value Object, Factory, Domain Service, Domain-owned Port contract | [Aggregate](ddd-golang-aggregate.md); [FSM](ddd-golang-fsm.md) when the lifecycle uses `components/fsm` |
+| Repository: contract, Data Object, xorm adapter, transaction participation | [Repository](ddd-golang-repository.md) and affected [Database](database.md) rules |
+| Use case, Application entry or assembler, Application Port contract, transaction scope, idempotency key | [Application Service](ddd-golang-application-service.md) |
+| Read model or Query Repository | [Query](ddd-golang-query.md) and affected Database rules |
+| Domain Event, its handler (including a projection it writes), or the Outbox | [Domain Event](ddd-golang-domain-event.md) |
+| Integration Message published, sent, or received, and Kafka | [Integration Message](ddd-golang-integration-message.md) |
+| Internal task, polling, periodic work, and Asynq | [Task](ddd-golang-task.md) |
+| RPC or HTTP endpoint, public error mapping, shared server, health | [Open Host Service](ddd-golang-open-host-service.md) |
+| Domain-owned or Application Port adapter toward another context or external system | [Anti-Corruption Layer](ddd-golang-anti-corruption-layer.md) |
+| Configuration, Fx composition, startup and shutdown order, logging, OpenTelemetry setup | [Runtime](ddd-golang-runtime.md) |
 | MySQL schema, SQL, indexes, locking, or migrations | Affected [Database](database.md) rules |
+
+A change that implements several concepts loads each of their guides.
 
 ## Adopted Technical Contracts
 
-Three shared technical contracts are go-jimu contracts, not Application Ports:
-Application depends on them directly, and Runtime composes their adapters from
-the provider leaf.
+Three go-jimu contracts are used directly, never wrapped in a same-shape
+project-local port. Runtime composes their adapters.
 
-| Contract | Go realization |
-|---|---|
-| Local transaction | `transaction.Transactor` |
-| Its adapter | the database's transaction Manager in `internal/pkg/database`; [Transactions](ddd-golang-transactions.md) when a scope is required |
-| Publisher | `message.Publisher` |
-| Its adapter | the provider publisher in `internal/pkg/messagebus`; [Kafka](ddd-golang-kafka.md) when Kafka applies |
-| Task enqueue | `taskqueue.Enqueuer` |
-| Its adapter | the provider client in `internal/pkg/taskqueue`; [Asynq](ddd-golang-asynq.md) when Asynq applies |
+| Contract | Caller | Adapter |
+|---|---|---|
+| `transaction.Transactor` | Application, and workers that own a transaction | the database's transaction Manager in `internal/pkg/database` ([Application Service](ddd-golang-application-service.md#transaction-scope)) |
+| `message.Publisher` | `infrastructure/publication` and sending ACLs | the Kafka publisher in `internal/pkg/messagebus` ([Integration Message](ddd-golang-integration-message.md)) |
+| `task.Enqueuer` | Application | the Asynq client in `internal/pkg/task` ([Task](ddd-golang-task.md)) |
 
 ## Adopted Stack Defaults
 
@@ -82,32 +75,41 @@ the provider leaf.
 | ORM | `xorm.io/xorm` | MySQL persistence or Query Repository exists |
 | MySQL driver | `github.com/go-sql-driver/mysql` | MySQL Runtime exists |
 | UUID identity | `github.com/google/uuid`, UUIDv7 | A new UUID identity is required |
-| Domain Events | `github.com/go-jimu/components/ddd/event` | Aggregate records same-context facts |
-| Must-run Domain Event handlers | `github.com/go-jimu/components/ddd/event/outbox`, `github.com/go-jimu/contrib/event/outbox/xorm` | The project or the user requires a reaction to survive a process stop |
+| Domain Events | `github.com/go-jimu/components/event`, `event/inmem` for best-effort handlers | Aggregate records same-context facts |
+| Outbox | `github.com/go-jimu/components/event/outbox`, `github.com/go-jimu/contrib/event/outbox/xorm` | A must-run handler exists: a reaction, or a published Integration Message, that the project or the user requires to survive a process stop |
 | Local transactions | `github.com/go-jimu/components/transaction`, `github.com/go-jimu/contrib/transaction/xorm` | A use case or Infrastructure worker owns a top-level `Within` scope |
-| Integration Messages | `github.com/go-jimu/components/ddd/message` | Contexts collaborate asynchronously |
-| Kafka | `github.com/go-jimu/contrib/message/kafka` | Kafka delivers the messages |
-| Kafka Runtime | `github.com/twmb/franz-go` | Kafka exists; import only from Runtime/provider code |
-| Task Queue | `github.com/go-jimu/components/taskqueue` | Internal deferred work exists |
-| Asynq adapter | `github.com/go-jimu/contrib/taskqueue/asynq` | Asynq delivers the tasks |
-| Asynq Runtime | `github.com/hibiken/asynq` | Asynq exists; import only from Runtime/provider code |
+| Integration Messages | `github.com/go-jimu/components/message`; `event/outbox/publish` for a must-run publication | Contexts collaborate asynchronously |
+| Consumer deduplication | `github.com/go-jimu/components/message/inbox`, `github.com/go-jimu/contrib/message/inbox/xorm` | A subscriber's effect must apply once per message |
+| Idempotent commands | `github.com/go-jimu/components/idempotency`, `github.com/go-jimu/contrib/idempotency/xorm` | A command takes an idempotency key |
+| Message broker | `github.com/go-jimu/contrib/message/kafka` on `github.com/twmb/franz-go` | Contexts collaborate asynchronously |
+| Task Queue | `github.com/go-jimu/components/task`; `github.com/go-jimu/contrib/task/asynq` on `github.com/hibiken/asynq` | Internal deferred work exists |
 | State machine | `github.com/go-jimu/components/fsm` | Lifecycle behavior warrants FSM |
-| Logging | `log/slog` and `github.com/go-jimu/components/sloghelper` | Every Go service |
+| Runtime lifecycle | `github.com/go-jimu/components/lifecycle` | Every Go service Runtime |
+| Logging | `log/slog` and `github.com/go-jimu/components/logging` | Every Go service |
 | Error enrichment | `github.com/samber/oops` | Errors cross a controlled boundary |
 | Configuration | `github.com/go-jimu/components/config/loader` | Go service Runtime |
-| Distributed tracing | OpenTelemetry Go, OTLP, `connectrpc.com/otelconnect` | The project traces requests |
+| Distributed tracing | OpenTelemetry Go, OTLP, `connectrpc.com/otelconnect`, `github.com/go-jimu/contrib/observe/otel` | The project traces requests |
 
-Library APIs and behavior, including error identity and failure outcomes,
-follow the documentation of the version pinned in `go.mod`, read through
-`go doc` or the module source. The leaves state house choices that hold across
-library versions: placement, ownership, and when to use an API.
-
-The table supplies defaults for what the project's own decisions leave open. A
-language choice alone is not a stack migration.
+The guides are written for go-jimu components v1. Library APIs and behavior,
+including error identity and failure outcomes, follow the documentation of the
+version pinned in `go.mod`, read through `go doc`; each go-jimu package doc
+opens with a "Read by task" index into its sections. The guides state house
+choices: placement, ownership, and when to use an API.
 
 ## Logs and Errors
 
-- The caller of an Application use case logs that call once: Transport middleware for a synchronous request; the Domain Event handler, message subscriber, or task processor for asynchronous work. go-jimu components and provider adapters log delivery. A level states business meaning: Error marks a business failure that nothing recovers. Application emits a separate business-semantic log only when it adds independent value or owns a terminal/suppressed outcome.
-- At the first controlled boundary, enrich and wrap a provider error once with `oops.With(...).Wrap(providerErr)`, or `oops.Wrap(providerErr)` when there is no owned context. Later layers add context only for new semantics and preserve `errors.Is/As`. A function that returns an error leaves logging to the execution owner.
+- Each execution is logged once, by what runs it: the server's access log for a
+  request; for asynchronous work, the dispatcher, consumer, or worker that runs
+  the handler, through its built-in log or logging middleware. A handler logs
+  only a result it suppresses. A level states business meaning: Error marks a
+  business failure that nothing recovers. Application emits a separate
+  business-semantic log only when it adds independent value or owns a
+  terminal/suppressed outcome.
+- At the first controlled boundary, enrich and wrap a provider error once with
+  `oops.With(...).Wrap(providerErr)`, or `oops.Wrap(providerErr)` when there is
+  no owned context. Later layers add context only for new semantics and preserve
+  `errors.Is/As`. A function that returns an error leaves logging to the
+  execution owner.
 - Expected rejection is not an internal failure.
-- Errors and logs carry no secret configuration, credentials, DSNs, full payloads, unbounded SQL values, or sensitive personal data.
+- Errors and logs carry IDs and outcomes, never secrets, credentials, DSNs, full
+  payloads, unbounded SQL values, or personal data.

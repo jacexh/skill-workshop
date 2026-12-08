@@ -26,6 +26,7 @@ The adopted database is MySQL 8. The active language House Style selects the ada
 - Runtime validates the DSN, opens and verifies the database client, configures bounded connection pools, and keeps the client usable until every execution entry point has drained.
 - Bounded-context Infrastructure receives an initialized database capability; it does not load configuration or open a process-wide connection.
 - Use ordered SQL migrations for production schema changes. ORM metadata creation, auto-sync, and schema-push features are not deployment mechanisms.
+- A table whose store adapter defines its schema, such as an Outbox, Inbox, or idempotency store, ships that schema unchanged in a migration, and the adapter owns its naming, columns, and collation. The rules below cover the project's own tables.
 
 ## 2. Naming, Storage, and Encoding
 
@@ -233,5 +234,5 @@ transaction participation.
 ## Related References
 
 - [`ddd-core.md`](ddd-core.md) for Repository, read-side, and transaction semantics.
-- [`ddd-golang-infrastructure.md`](ddd-golang-infrastructure.md) for Go persistence-record conversion and Repository adapters.
-- [`ddd-golang-cqrs.md`](ddd-golang-cqrs.md) for Application Query Repository contracts.
+- [`ddd-golang-repository.md`](ddd-golang-repository.md) for Go persistence-record conversion and Repository adapters.
+- [`ddd-golang-query.md`](ddd-golang-query.md) for Application Query Repository contracts.

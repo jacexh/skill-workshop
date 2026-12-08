@@ -20,7 +20,7 @@ part lives in code.
 | Record a Domain Event | The command that establishes it |
 | Dispatch a Domain Event | Producing Application, after the save |
 | Event Handler of a Domain Event of this context | Application event handler |
-| Publish an Integration Message to other contexts | Producing Application event handler, through the adopted publisher contract |
+| Publish an Integration Message to other contexts | An Event Handler of the producing context, placed by the active-language message leaf |
 | Call another context or an external system | Its Application Port, with an Infrastructure adapter (an ACL for another context) |
 | Event Handler of an Integration Message | Receiving Transport subscriber |
 | Broker clients, polling, acknowledgement, registration, and lifecycle | Infrastructure / Runtime |
@@ -41,13 +41,14 @@ service types never enter its Domain.
   holding the facts its Event Handlers need.
 - Topics, provider headers, offsets, trace identifiers, and retry state stay
   outside the event.
-- An Application event handler delegates to one use case or publishes one
-  Integration Message.
-- An Event Handler is best-effort by default: a reaction lost when the process
-  stops stays lost, a risk that most projects accept for a simpler design. It is must-run, through the Outbox of the active-language
-  leaf, only when the project or the user requires the reaction to survive a
-  process stop; the Outbox record then commits with the Aggregate. Where that
-  leaf has no Outbox, report the requirement as a decision for the project.
+- An Event Handler delegates to one use case, or publishes one Integration
+  Message where the active-language message leaf places publication. - An Event
+  Handler is best-effort by default: a reaction lost when the process stops
+  stays lost, a risk that most projects accept for a simpler design. It is
+  must-run, through the Outbox of the active-language leaf, only when the
+  project or the user requires the reaction to survive a process stop; the
+  Outbox record then commits with the Aggregate. Where that leaf has no Outbox,
+  report the requirement as a decision for the project.
 
 ## Integration Message Shape
 
@@ -55,8 +56,8 @@ service types never enter its Domain.
   producer owns. Its payload holds stable identities and the occurrence-time
   facts promised to consumers, not an Aggregate snapshot.
 - A message that a context sends to ask another context to act goes through the
-  Application Port named after the receiver, and uses a schema that the
-  receiver owns; the Port's ACL maps the call to it.
+  Application Port named after the receiver, and uses a schema that the receiver
+  owns; the Port's ACL maps the call to it.
 - A subscriber decodes the envelope and generated payload in Transport, maps it
   to one Application use case, delegates once, and returns the result so that
   Runtime applies its acknowledgement policy.
