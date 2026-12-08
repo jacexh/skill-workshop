@@ -21,7 +21,7 @@ Read the [workflow contract](../../references/workflow.md) for how to ask, confi
 
 5. Settle the Aggregate Roots one at a time. For each, ask the probes that its boundary depends on, and describe it with the aggregate template: its commands, a state table where the business treats it differently by stage, its invariants, and its inner concepts. Every fact that a rule needs at the moment it decides is held by the Root or passed to the command, and a fact that another context decides is passed. Tell, Don't Ask: a decision that a caller would make by reading the Root is a command of the Root. Walk the scenarios of the requirement that reach it, the failures as well as the successes. Each scenario that it serves badly, and each stage in which it waits for another party, is a trade-off: give its options and your recommendation. Ask each open question that it depends on. Present the Root, ask each trade-off in turn, revise until the user confirms, and write `docs/ddd-expert/contexts/<context>/<aggregate-root>.md` in English with the template below. A later Root that moves the boundary of a written one reopens that one with the user. Done when every candidate is a written Root or part of one, and every rule is a condition, a state move, or an invariant of exactly one Root, or a decision that reads several.
 
-6. Design the seams of the context: a Domain Service for each decision that reads several Roots, and the Application seams by the Seams row of the [conformance table](../../references/conformance.md). Walk the scenarios through the whole context as in step 5. Present the seams, ask each trade-off in turn, revise until the user confirms, write `design.md` beside the Roots with the template below, and register in Events of `context.md` each event that the design merged, added, or dropped. Done when the user has confirmed, every decision across Roots has its Domain Service, every reaction its Event Handler, and every authority its Port.
+6. Design the seams of the context: a Domain Service for each decision that reads several Roots, and the Application seams by the Seams row of the [conformance table](../../references/conformance.md). Walk the scenarios through the whole context as in step 5. Present the seams, ask each trade-off in turn, revise until the user confirms, write `design.md` beside the Roots with the template below, and register in Events of `context.md` each event that the design merged, added, or dropped. Done when the user has confirmed, every decision across Roots has its Domain Service, every reaction its Policy, and every authority its Port.
 
 7. Run `node <this skill's directory>/../../scripts/check-design.mjs docs/ddd-expert`, and correct every error; where an error can be removed only by bending the design, keep the design and report the error. Done when every error is corrected or reported.
 
@@ -117,9 +117,9 @@ One per authority, named after it. A new use of the same authority is one more e
 |---|---|---|
 | Card Charging | Payment Provider | Charging a fine to a member's card |
 
-### Event Handlers
+### Policies
 
-One per event that reaches this context other than by a user's own action. `From` is this context, another context, an external context, or `Schedule`. `Reaction` is `<Aggregate>: <Command>` or `<Application Port>: <what it does>`, several separated by `;`.
+A Policy reacts to an event that reaches this context, other than a user's own action: one per event. `From` is this context, another context, an external context, or `Schedule`. `Reaction` is `<Aggregate>: <Command>` or `<Application Port>: <what it does>`, several separated by `;`.
 
 | Event | From | Reaction |
 |---|---|---|

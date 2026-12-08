@@ -35,8 +35,12 @@ The moves between the stages of an Aggregate Root or of an inner Entity, written
 _Avoid_: lifecycle diagram, a table for every Aggregate
 
 **Application Seam**:
-A Query Repository, Application Port, or Event Handler of one Bounded Context. One rule each keeps them from multiplying: one Query Repository per Aggregate Root, one Application Port per authority, one Event Handler per event.
+A Query Repository, Application Port, or Policy of one Bounded Context. One rule each keeps them from multiplying: one Query Repository per Aggregate Root, one Application Port per authority, one Policy per event.
 _Avoid_: use case list, interface catalog
+
+**Policy**:
+The design-level reaction to an event that reaches a Bounded Context other than by a user's own action, whatever carries it: "whenever this event, then that command or Port call", as in EventStorming. The House Style realizes it by what carries the event.
+_Avoid_: Event Handler (in a design), process manager, saga
 
 **Trade-off**:
 A scenario that the design of a context decided not to serve, or to serve another way, with its reason. The user decides each one.
@@ -121,7 +125,7 @@ A codebase that demonstrates the intended architectural direction and supplies r
 _Avoid_: canonical specification, incidental implementation
 
 **Published Fact Contract**:
-A versioned Integration Message contract owned by the Bounded Context authoritative for the fact. The producing Application may translate an internal Domain Event into its own generated Published Fact Contract and submit it through the active language's provider-neutral publisher port.
+A versioned Integration Message contract owned by the Bounded Context authoritative for the fact. The producing context translates an internal Domain Event into its own generated Published Fact Contract and sends it through the Message Publisher.
 _Avoid_: shared Domain Event, broker event type
 
 **Asynchronous Intent Contract**:
@@ -156,7 +160,19 @@ _Avoid_: service locator, generated RPC service
 A versioned, provider-neutral task type and payload owned by one Bounded Context's Application layer. It describes internal deferred Application work and is never a cross-context collaboration contract.
 _Avoid_: Integration Message, Asynq job type
 
-**Task Processor**:
+**Event Handler**:
+The House Style handler of a Domain Event of its own Bounded Context.
+_Avoid_: a Policy in a design, Integration Message subscriber
+
+**Message Handler**:
+The inbound Transport adapter that receives one Integration Message and delegates to one Application use case.
+_Avoid_: Event Handler, subscriber
+
+**Message Publisher**:
+The provider-neutral sender of an Integration Message. The translation of a Domain Event into a published message is background wiring that uses it, not a separate concept.
+_Avoid_: publication handler, broker client
+
+**Task Handler**:
 The inbound Transport adapter that decodes one Internal Task Contract, maps it to one Application Command, and maps its outcome to the task provider's completion, retry, or skip contract.
 _Avoid_: Application use case, scheduler callback
 

@@ -52,12 +52,12 @@ if (!existsSync(join(root, "context-map.md"))) {
   console.log("warning  context-map.md: not written yet; nothing to check");
   process.exit(0);
 }
-const contexts = {}; // name -> { external, file, events, designed, aggregates, ports, handlers }
+const contexts = {}; // name -> { external, file, events, designed, aggregates, ports, policies }
 const map = sections(read("context-map.md"));
 for (const row of table(map["Bounded Contexts"], "context-map.md", ["Context"])) {
   const external = /\(external\)\s*$/.test(row.Context);
   const name = plain(row.Context.replace(/\s*\(external\)\s*$/, ""));
-  contexts[name] = { external, file: link(row.Context)?.[2] ?? `contexts/${slug(name)}/context.md`, events: [], aggregates: [], ports: [], handlers: [] };
+  contexts[name] = { external, file: link(row.Context)?.[2] ?? `contexts/${slug(name)}/context.md`, events: [], aggregates: [], ports: [], policies: [] };
 }
 const relationships = table(map["Relationships"], "context-map.md", ["Upstream", "Downstream"])
   .map(row => ({ up: plain(row.Upstream), down: plain(row.Downstream) }));
@@ -95,7 +95,8 @@ for (const [name, context] of Object.entries(contexts)) {
   }
   const part = sections(read(file));
   context.ports = table(part["Application Ports"], file, ["Application Port", "Authority"]);
-  context.handlers = table(part["Event Handlers"], file, ["Event", "From", "Reaction"]);
+  if (part["Event Handlers"]) error(file, "rename the heading \"Event Handlers\" to \"Policies\"");
+  context.policies = table(part["Policies"], file, ["Event", "From", "Reaction"]);
 
   for (const item of items(part["Aggregates"])) {
     const aggregateName = plain(item);
@@ -143,28 +144,28 @@ for (const [name, context] of Object.entries(contexts)) {
     else if (!related(authority, name)) error("context-map.md", `Relationships lacks ${authority} and ${name}, which Application Port "${port["Application Port"]}" needs`);
   }
 
-  for (const handler of context.handlers) {
-    // One handler may react in several ways, separated by ";".
-    for (const reaction of handler.Reaction.split(";").map(s => s.trim()).filter(Boolean)) {
+  for (const policy of context.policies) {
+    // One Policy may react in several ways, separated by ";".
+    for (const reaction of policy.Reaction.split(";").map(s => s.trim()).filter(Boolean)) {
       const [target, rest] = reaction.split(/[:：]/).map(s => s.trim());
       const aggregate = context.aggregates.find(a => a.name === target);
       if (aggregate) {
-        if (!aggregate.commands.some(r => r.Command === rest)) error(file, `Event Handler of "${handler.Event}" calls "${reaction}", which is no command of ${target}`);
+        if (!aggregate.commands.some(r => r.Command === rest)) error(file, `Policy of "${policy.Event}" calls "${reaction}", which is no command of ${target}`);
       } else if (!context.ports.some(p => p["Application Port"] === target)) {
-        error(file, `Event Handler of "${handler.Event}" reacts with "${reaction}", which names no Aggregate and no Application Port of this context`);
+        error(file, `Policy of "${policy.Event}" reacts with "${reaction}", which names no Aggregate and no Application Port of this context`);
       }
     }
-    if (handler.From === "Schedule") continue;
-    const source = contexts[handler.From];
+    if (policy.From === "Schedule") continue;
+    const source = contexts[policy.From];
     if (!source) {
-      error(file, `Event Handler of "${handler.Event}" is from "${handler.From}", which is no context`);
+      error(file, `Policy of "${policy.Event}" is from "${policy.From}", which is no context`);
       continue;
     }
-    if (handler.From !== name && !relationships.some(r => r.up === handler.From && r.down === name)) {
-      error("context-map.md", `Relationships lacks ${handler.From} > ${name}, which the Event Handler of "${handler.Event}" needs`);
+    if (policy.From !== name && !relationships.some(r => r.up === policy.From && r.down === name)) {
+      error("context-map.md", `Relationships lacks ${policy.From} > ${name}, which the Policy of "${policy.Event}" needs`);
     }
-    if (!source.external && !source.events.includes(handler.Event)) {
-      error(file, `${handler.From} lists no event "${handler.Event}"`);
+    if (!source.external && !source.events.includes(policy.Event)) {
+      error(file, `${policy.From} lists no event "${policy.Event}"`);
     }
   }
 

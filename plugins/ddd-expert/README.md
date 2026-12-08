@@ -37,7 +37,7 @@ The [conformance table](references/conformance.md) is the single statement of wh
 
 The plugin covers DDD modeling and code that follows the model. Delivery guarantees, retries, and other engineering defaults belong to House Style. A later change enters at the earliest file it changes. A step that finds an earlier file lacking fills the gap where it stands, by the method of the step that owns the file; a step that finds an earlier decision in doubt stops and asks the user again. A question that waits for the user is asked by the step that needs its answer; what the user leaves undecided stays an open question of its context and holds no step back.
 
-`scripts/check-design.mjs` checks the design files against themselves by script: every event belongs to exactly one context, the Domain Events of the commands are the events of their context, every state table uses commands of its Aggregate, every Event Handler and Application Port matches the Aggregates and the Context Map, and every state can be reached and has a way out, is final, or is marked as waiting for an open question. What needs a person's judgment is a warning: an open question, an event that no command leaves behind yet, a context that is not designed yet. `strategic-design` and `tactical-design` run it. It does not evaluate a guard, an invariant, an Aggregate, or a boundary, so a clean run means only that the design is consistent.
+`scripts/check-design.mjs` checks the design files against themselves by script: every event belongs to exactly one context, the Domain Events of the commands are the events of their context, every state table uses commands of its Aggregate, every Policy and Application Port matches the Aggregates and the Context Map, and every state can be reached and has a way out, is final, or is marked as waiting for an open question. What needs a person's judgment is a warning: an open question, an event that no command leaves behind yet, a context that is not designed yet. `strategic-design` and `tactical-design` run it. It does not evaluate a guard, an invariant, an Aggregate, or a boundary, so a clean run means only that the design is consistent.
 
 `guard`, `setup`, and `wish` run by explicit invocation only (`disable-model-invocation: true`). The others also start when the request matches their description.
 
@@ -55,7 +55,7 @@ docs/ddd-expert/
 
 - `context-map.md`: the Bounded Contexts, and each upstream and downstream pair with its context-mapping pattern and what the downstream relies on.
 - `contexts/<context>/context.md`: Responsibility, Ubiquitous Language, Events (names only, each in exactly one context), and Open Questions.
-- `contexts/<context>/design.md`: Aggregates, Domain Services, Application (Query Repositories, Application Ports, Event Handlers), and Trade-offs.
+- `contexts/<context>/design.md`: Aggregates, Domain Services, Application (Query Repositories, Application Ports, Policies), and Trade-offs.
 - `contexts/<context>/<aggregate-root>.md`: Description, Commands, States, Invariants, and the Inner Concepts that its rules name (Entities and Value Objects, without their fields).
 
 Every file is written in English, and the Ubiquitous Language table keeps the user's wording beside each English term. The story stays in the conversation.
