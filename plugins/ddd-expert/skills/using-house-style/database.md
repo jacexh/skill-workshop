@@ -47,7 +47,7 @@ jimu holds the part of the schema that it checks: table ownership and roles with
 - A leading-wildcard predicate such as `LIKE '%term%'` is prohibited on an unbounded candidate set. Use a search capability, or first bound the set through another indexed equality path.
 - Predicate values use the same type and collation as the indexed columns; implicit conversion is prohibited.
 - A function or expression on an indexed column in a predicate loses the access path. Index the derived value when it is a query key.
-- An `IN` list contains no more than 50 values. Larger input is chunked or handled by a bulk mechanism.
+- A list of values in a predicate is bounded, by the cap of the database's leaf. Larger input is chunked or handled by a bulk mechanism.
 - Evaluate `OR`, subqueries, joins, and full scans with representative plans and row counts, and compare them with the actual alternative rather than assuming that several application round trips are safer or faster.
 - A production read joins no more than three tables and never joins across databases. All selected columns are qualified through aliases.
 

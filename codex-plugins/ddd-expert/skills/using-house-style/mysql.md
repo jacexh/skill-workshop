@@ -29,6 +29,7 @@ Load this leaf with [database.md](database.md) in a service on MySQL. The adopte
 ## SQL Shape
 
 - A derived value that is a query key is a generated column with an index.
+- An `IN` list contains no more than 50 values.
 - Write the keyset predicate in expanded form, such as `created_at < ? OR (created_at = ? AND id < ?)` with `ORDER BY created_at DESC, id DESC`. A row-constructor range such as `(created_at, id) < (?, ?)` does not produce a full composite range seek on every MySQL 8 minor version.
 - The prohibited write forms are `UPDATE ... LIMIT`, `DELETE ... LIMIT`, `UPDATE ... JOIN`, and `DELETE ... JOIN`.
 
