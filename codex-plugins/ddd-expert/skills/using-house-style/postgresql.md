@@ -42,12 +42,13 @@ Load this leaf with [database.md](database.md) in a service on PostgreSQL. Each 
 - A statement binds at most 65535 parameters, which bounds a batch `INSERT` below 1000 rows on a wide table.
 - The prohibited write forms are `UPDATE ... FROM` and `DELETE ... USING` over another table. Over the statement's own parameters, `FROM (VALUES ...)` or `FROM unnest($1, $2)` matched on the key, they are the batch form. Each target row matches one source row, since PostgreSQL applies an arbitrary one of several.
 - `RETURNING` reads what a write changed in the same statement, and `INSERT ... ON CONFLICT` names its conflict target.
-- An adapter recognizes a failure by its SQLSTATE in `pgconn.PgError.Code`, such as `23505` for a unique violation, `40001` for a serialization failure, and `40P01` for a deadlock, and maps it to the outcome the Domain names.
+- A failed statement aborts its transaction, so no later statement of the use case runs. An insert that may hit a unique key is `INSERT ... ON CONFLICT DO NOTHING`, and the affected rows say whether it won.
+- Code that must tell one failure from another reads the SQLSTATE in `pgconn.PgError.Code`. `go doc github.com/go-jimu/contrib/transaction/pgx` names the ones the transaction adapter already reports as conflicts.
 
 ## Locks
 
-- The isolation level is `READ COMMITTED`, where each statement reads its own snapshot. An Aggregate over several tables loads in one statement, or in a `REPEATABLE READ` transaction, whose `40001` is a concurrency conflict.
-- No lock covers a row that does not exist. A check-then-insert is a unique index with `ON CONFLICT` or the mapping of `23505`.
+- The isolation level is `READ COMMITTED`, where each statement reads its own snapshot. An Aggregate over several tables loads in one statement. The transaction adapter sets the isolation level for a whole `DB` and none per transaction; its `go doc` (Isolation) says how a use case gets another level.
+- No lock covers a row that does not exist. A check-then-insert is a unique index with `INSERT ... ON CONFLICT`.
 - A worker claims queue rows with `FOR UPDATE SKIP LOCKED`, so workers pass over each other's rows instead of waiting.
 - An open transaction holds back vacuum on every table, so a transaction never waits on a call outside the database.
 
