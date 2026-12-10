@@ -6,7 +6,7 @@ A row states what the code does; how a language makes it hold is the [House Styl
 
 | In the design | In the code |
 |---|---|
-| Aggregates | Each Aggregate Root is exactly one Domain type, with one Repository, defined in the Domain, that loads and saves the whole Aggregate. The Domain holds no business concept that the design does not. |
+| Aggregates | Each Aggregate Root is exactly one Domain type, with one Repository, defined in the Domain, that loads and saves the whole Aggregate. A contract that only writes other records in the same transaction, such as a projection, may carry the name Repository without being a second one. The Domain holds no business concept that the design does not. |
 | Commands | Each row is one command on the Aggregate Root with the same condition, change, and Domain Event. No command exists outside the table, and nothing changes the Aggregate except a command. |
 | Accepted when | The Aggregate decides each condition from what it holds and from facts passed to the command. Application fetches a fact of another Aggregate through its Query Repository, and a fact of another context or an external system through its Application Port. |
 | States | Each move is made by its command, and no other move between stages exists. |

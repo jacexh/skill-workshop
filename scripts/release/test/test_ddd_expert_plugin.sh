@@ -11,7 +11,7 @@ const read = p => fs.readFileSync(p, "utf8");
 const json = p => JSON.parse(read(p));
 const skills = ["codify", "consult", "guard", "setup", "strategic-design", "tactical-design", "using-house-style", "wish"];
 // These skills are user-invoked; each host declares that in its own invocation mechanism.
-const userInvoked = ["guard", "setup", "wish"];
+const userInvoked = ["setup", "wish"];
 const claudeOnlyLine = "disable-model-invocation: true\n";
 const codexOnlyFiles = userInvoked.map(s => s + "/agents/openai.yaml");
 const tracks = ["plugins/ddd-expert", "codex-plugins/ddd-expert"];
@@ -86,7 +86,7 @@ for (const [index, track] of tracks.entries()) {
   }
   const entries = skills.map(s => path.join(plugin, "skills", s, "SKILL.md"));
   const reached = reachable(entries);
-  // The workflow contract and every House Style guide must be reachable from a skill entry.
+  // The workflow contract and every House Style file must be reachable from a skill entry.
   for (const dir of ["references", "skills"]) {
     for (const file of filesUnder(path.join(plugin, dir)).filter(p => p.endsWith(".md"))) {
       assert.ok(reached.has(file), "resource unreachable from skills: " + file);
