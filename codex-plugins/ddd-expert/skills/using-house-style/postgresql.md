@@ -10,6 +10,7 @@ Load this leaf with [database.md](database.md) in a service on PostgreSQL. Each 
 ## Naming
 
 - An index name carries its table, since indexes share the schema's namespace with tables: `<table>_<columns or purpose>_idx`, such as `user_account_active_name_idx`, and `<table>_<columns>_key` for a unique one.
+- A table whose name is a reserved word, such as `user` or `order`, is quoted in every statement, as `jimu add context` writes it: unquoted, `FROM user` reads the session's role.
 - Comments are `COMMENT ON TABLE` and `COMMENT ON COLUMN` statements beside the table.
 
 ## Column Choices
@@ -17,16 +18,20 @@ Load this leaf with [database.md](database.md) in a service on PostgreSQL. Each 
 - Integers are `smallint`, `integer`, or `bigint` by range. PostgreSQL has no unsigned type: a `CHECK (col >= 0)` refuses the negative value.
 - Text is `text` with `CHECK (char_length(col) <= n)`. An identifier or machine key adds `COLLATE "C"`, so it compares and sorts byte for byte.
 - A time column is `timestamptz`, and a calendar day is `date`. The connection's time zone is UTC. A time that has not happened is `NULL`, such as `deleted_at` on an active row. `timestamptz` keeps microseconds, so a test truncates a Go `time.Time` to the microsecond before it compares a stored value.
+- A state is `smallint` or `text` with a `CHECK` that lists its values.
 - A generated key is an identity column, `GENERATED ALWAYS AS IDENTITY`.
 - Columns are `NOT NULL` without a default, and every `INSERT` supplies the value. A default belongs to a value the schema owns from the first row, such as `version` or a counter. A column added to a live table may stay nullable until its backfill completes (Online Changes).
 - JSON that a query reads into or indexes is `jsonb`; JSON that is stored and returned as written is `json`.
 - Text without a collation takes the database's, which compares case-sensitively. A case-insensitive unique key is stored normalized, or has a unique index on `lower(col)`.
+- A unique index treats `NULL`s as distinct. Uniqueness among active rows is a partial unique index, `WHERE deleted_at IS NULL`.
 
 ## Index Access Paths
 
 - Active-row access uses a partial index, `WHERE deleted_at IS NULL`, and so does any path that reads one small subset, such as the pending rows of a queue. The planner uses a partial index only for a query that repeats its predicate.
 - A secondary index does not carry the primary key: a keyset order names its tie-breaker as the last key column.
 - `INCLUDE` adds the columns a covering read projects. An index-only scan still visits the heap for pages that vacuum has not marked all-visible, so the plan's `Heap Fetches` proves the covering.
+- An `UPDATE` that changes no indexed column writes no index entry. An index on a column that every write changes, such as `updated_at` or a status, takes that from every update of the table, so it needs a path that pays for it.
+- A `jsonb` containment or key-existence predicate uses a GIN index.
 - A prefix match such as `LIKE 'term%'` uses a B-tree index only when the column is `COLLATE "C"` or the index uses `text_pattern_ops`.
 
 ## SQL Shape
@@ -35,11 +40,15 @@ Load this leaf with [database.md](database.md) in a service on PostgreSQL. Each 
 - Write the keyset predicate as a row comparison, such as `(created_at, id) < ($1, $2)` with `ORDER BY created_at DESC, id DESC`: it is one composite range when every column runs in the same direction. Mixed directions take the expanded form.
 - Pass a list as one array parameter, `= ANY($1)`, so the statement text is the same for every length. The 50-value cap still holds.
 - A statement binds at most 65535 parameters, which bounds a batch `INSERT` below 1000 rows on a wide table.
-- The prohibited write forms are `UPDATE ... FROM` and `DELETE ... USING`.
+- The prohibited write forms are `UPDATE ... FROM` and `DELETE ... USING` over another table. Over the statement's own parameters, `FROM (VALUES ...)` or `FROM unnest($1, $2)` matched on the key, they are the batch form. Each target row matches one source row, since PostgreSQL applies an arbitrary one of several.
 - `RETURNING` reads what a write changed in the same statement, and `INSERT ... ON CONFLICT` names its conflict target.
+- An adapter recognizes a failure by its SQLSTATE in `pgconn.PgError.Code`, such as `23505` for a unique violation, `40001` for a serialization failure, and `40P01` for a deadlock, and maps it to the outcome the Domain names.
 
 ## Locks
 
+- The isolation level is `READ COMMITTED`, where each statement reads its own snapshot. An Aggregate over several tables loads in one statement, or in a `REPEATABLE READ` transaction, whose `40001` is a concurrency conflict.
+- No lock covers a row that does not exist. A check-then-insert is a unique index with `ON CONFLICT` or the mapping of `23505`.
+- A worker claims queue rows with `FOR UPDATE SKIP LOCKED`, so workers pass over each other's rows instead of waiting.
 - An open transaction holds back vacuum on every table, so a transaction never waits on a call outside the database.
 
 ## Online Changes
