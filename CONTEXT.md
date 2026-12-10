@@ -89,7 +89,7 @@ A Domain contract toward another authority, recorded in a design only where a Do
 _Avoid_: Application Port, Domain Service, provider client
 
 **Persistence House Style**:
-The part of House Style that `database.md` holds: MySQL naming, column choices, index access paths, SQL shape, locking, online changes, and their evidence. Table ownership, roles, standard columns, and the migration layout are jimu's.
+The part of House Style that `database.md` holds for both databases, and `mysql.md` and `postgresql.md` for each: naming, column choices, index access paths, SQL shape, locking, online changes, and their evidence. Table ownership, roles, standard columns, and the migration layout are jimu's.
 _Avoid_: Repository table design, generic database guidance
 
 **Reference authority**:

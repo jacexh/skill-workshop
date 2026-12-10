@@ -9,11 +9,11 @@ House Style is how Go backend code is written: as a go-jimu service. The `jimu` 
 
 1. Follow the project's own decisions and existing conventions first. House Style fills what they leave open.
 
-2. Enter through jimu. In a service whose `go.mod` lists `github.com/go-jimu/jimu` as a tool, run `go tool jimu explain workflow` and work as it says. Start a new service with `go run github.com/go-jimu/jimu@latest new <module>`, which names the same next step. A Go project that is no go-jimu service keeps its own layout, and takes from this skill the mechanisms and the database rules below.
+2. Enter through jimu. In a service whose `go.mod` lists `github.com/go-jimu/jimu` as a tool, run `go tool jimu explain workflow` and work as it says. Start a new service with `go run github.com/go-jimu/jimu@latest new <module>`, which names the same next step. Its `--database` is `mysql` or `postgresql`: the choice is the project's, so ask the user when neither the request nor the project states it. A Go project that is no go-jimu service keeps its own layout, and takes from this skill the mechanisms and the database rules below.
 
 3. Realize each item of a design by the table below. Without a design, enter the table by what the code needs.
 
-4. Load [database.md](database.md) when the change writes SQL, designs an index, or changes a schema.
+4. Load [database.md](database.md) when the change writes SQL, designs an index, or changes a schema, and with it the leaf of the service's database: [mysql.md](mysql.md) or [postgresql.md](postgresql.md).
 
 5. The change is done when `make verify` passes, with `make integration` and the evidence of [database.md](database.md) when SQL, the schema, or a Repository changed.
 
