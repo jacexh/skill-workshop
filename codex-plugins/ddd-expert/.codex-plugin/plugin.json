@@ -1,6 +1,6 @@
 {
   "name": "ddd-expert",
-  "version": "1.22.0",
+  "version": "1.22.1",
   "description": "Model a user's requirement rigorously with Domain-Driven Design, and make sure the code faithfully follows the business model",
   "author": {
     "name": "xuhao"
