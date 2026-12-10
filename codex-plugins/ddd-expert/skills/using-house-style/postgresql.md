@@ -19,7 +19,7 @@ Load this leaf with [database.md](database.md) in a service on PostgreSQL. Each 
 - Text is `text` with `CHECK (char_length(col) <= n)`. An identifier or machine key adds `COLLATE "C"`, so it compares and sorts byte for byte.
 - A time column is `timestamptz`, and a calendar day is `date`. The connection's time zone is UTC. A time that has not happened is `NULL`, such as `deleted_at` on an active row. `timestamptz` keeps microseconds, so a test truncates a Go `time.Time` to the microsecond before it compares a stored value.
 - A state is `smallint` or `text` with a `CHECK` that lists its values.
-- A generated key is an identity column, `GENERATED ALWAYS AS IDENTITY`.
+- A UUID key is `uuid`, which pgx reads and writes as a Go `string`. A generated key is an identity column, `GENERATED ALWAYS AS IDENTITY`.
 - Columns are `NOT NULL` without a default, and every `INSERT` supplies the value. A default belongs to a value the schema owns from the first row, such as `version` or a counter. A column added to a live table may stay nullable until its backfill completes (Online Changes).
 - JSON that a query reads into or indexes is `jsonb`; JSON that is stored and returned as written is `json`.
 - Text without a collation takes the database's, which compares case-sensitively. A case-insensitive unique key is stored normalized, or has a unique index on `lower(col)`.
@@ -38,7 +38,7 @@ Load this leaf with [database.md](database.md) in a service on PostgreSQL. Each 
 
 - A derived value that is a query key has an expression index, and the query writes the same expression.
 - Write the keyset predicate as a row comparison, such as `(created_at, id) < ($1, $2)` with `ORDER BY created_at DESC, id DESC`: it is one composite range when every column runs in the same direction. Mixed directions take the expanded form.
-- Pass a list as one array parameter, `= ANY($1)`, so the statement text is the same for every length. The 50-value cap still holds.
+- Pass a list as one array parameter, `= ANY($1)`, so the statement text is the same for every length. The array holds no more than 1000 values.
 - A statement binds at most 65535 parameters, which bounds a batch `INSERT` below 1000 rows on a wide table.
 - The prohibited write forms are `UPDATE ... FROM` and `DELETE ... USING` over another table. Over the statement's own parameters, `FROM (VALUES ...)` or `FROM unnest($1, $2)` matched on the key, they are the batch form. Each target row matches one source row, since PostgreSQL applies an arbitrary one of several.
 - `RETURNING` reads what a write changed in the same statement, and `INSERT ... ON CONFLICT` names its conflict target.
