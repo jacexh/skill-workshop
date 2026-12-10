@@ -55,7 +55,7 @@ One row per context. Link each name to its `context.md`, and mark an external sy
 
 ## Relationships
 
-One row per upstream and downstream pair, each context under its bare name without `(external)`, with a standard context-mapping pattern. Where the user said how soon the downstream must follow, or what may happen in between, write it here, so that `tactical-design` does not ask again.
+One row per upstream and downstream pair, each context under its bare name without `(external)`, with a standard context-mapping pattern. Each context keeps its own model, so a pair that would share one is two contexts with a contract between them, never a Shared Kernel. Where the user said how soon the downstream must follow, or what may happen in between, write it here, so that `tactical-design` does not ask again.
 
 | Upstream | Downstream | Relationship | The downstream relies on |
 |---|---|---|---|

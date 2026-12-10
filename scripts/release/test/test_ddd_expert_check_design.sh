@@ -45,7 +45,7 @@ expect_error event-twice     "$C" 's/^- Invoice Paid$/&\n- Visit Completed/' 'an
 expect_error policy-command "$BD" 's/Appointment: Mark no-show/Appointment: Expire/' 'which is no command of Appointment'
 expect_error policy-event    "$CD" 's/^| Visit Completed | Booking |/| Visit Finished | Booking |/' 'Booking lists no event "Visit Finished"'
 expect_error policy-target   "$CD" 's/Invoice: Issue/Bill: Issue/' 'names no Aggregate and no Application Port'
-expect_error port-authority  "$CD" 's/| Card Charging | Payment Provider |/| Card Charging | Card Network |/' 'which is no other context'
+expect_error port-authority  "$CD" 's/| Payment Provider | Payment Provider |/| Payment Provider | Card Network |/' 'which is no other context'
 expect_error no-relationship context-map.md '/^| Booking | Billing |/d' 'Relationships lacks Booking > Billing'
 expect_error old-heading     "$CD" 's/^### Policies$/### Event Handlers/' 'rename the heading "Event Handlers" to "Policies"'
 

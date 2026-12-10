@@ -14,7 +14,7 @@ None.
 
 | Application Port | Authority | Covers |
 |---|---|---|
-| Card Charging | Payment Provider | Charging an invoice |
+| Payment Provider | Payment Provider | Charging an invoice |
 
 ### Policies
 

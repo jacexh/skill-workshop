@@ -85,8 +85,8 @@ The named states of the state machine of an Aggregate Root or of an inner Entity
 _Avoid_: unnamed lifecycle flag, ordinary fact change, inferred state machine
 
 **Domain-owned Port**:
-A narrow Domain-language external-data contract directly invoked by its owning Root or Entity Behavior. Its name expresses that Domain role with a `Port` suffix, and it groups sparse Methods that name their invoking Behavior, business decision point, and Domain result; Infrastructure fulfills the contract and outer composition supplies its implementation.
-_Avoid_: Application-owned port, Domain Service, provider client
+A Domain contract toward another authority, recorded in a design only where a Domain Service cannot conclude its decision without that authority's answer. It is named after the authority, and an Infrastructure adapter fulfills it.
+_Avoid_: Application Port, Domain Service, provider client
 
 **Persistence House Style**:
 The part of House Style that `database.md` holds: MySQL naming, column choices, index access paths, SQL shape, locking, online changes, and their evidence. Table ownership, roles, standard columns, and the migration layout are jimu's.
@@ -104,18 +104,6 @@ _Avoid_: canonical specification, incidental implementation
 A versioned Integration Message contract owned by the Bounded Context authoritative for the fact. The producing context translates an internal Domain Event into its own generated Published Fact Contract and sends it through the Message Publisher.
 _Avoid_: shared Domain Event, broker event type
 
-**Asynchronous Intent Contract**:
-A versioned Integration Message contract owned by the Bounded Context that receives and decides whether to admit the requested action. A sender reaches it through a local semantic port and Infrastructure translation rather than importing the receiver's internal model.
-_Avoid_: sender-owned command, remote Application command
-
-**Best-effort Domain Event Dispatch**:
-The conditional Go House Style flow for a same-context, post-commit follow-up whose loss has been accepted: Application persists the Aggregate, drains its `event.Collection`, and submits the batch to the in-memory `event.Dispatcher`. Submission cannot change the already committed command result.
-_Avoid_: reliable event delivery, universal Domain Event lifecycle
-
-**Focused Aggregate Read**:
-A read-only Application use case that loads exactly one Aggregate through its Domain Repository and maps a result without introducing a distinct read shape, source, freshness, authorization, composition, or performance model.
-_Avoid_: product read model, universal non-CQRS shortcut
-
 **Application Assembler**:
 Pure Application mapping code from a Domain Entity to an Application DTO. A use case obtains an Aggregate from its Domain Factory or its Repository, never from a DTO.
 _Avoid_: Domain Factory, protocol mapper, persistence converter, DTO-to-Entity restore
@@ -123,14 +111,6 @@ _Avoid_: Domain Factory, protocol mapper, persistence converter, DTO-to-Entity r
 **Infrastructure Converter**:
 Pure Infrastructure mapping code that converts persistence representations to and from Domain Entities. It performs no business decisions, I/O, logging, or transaction control.
 _Avoid_: Application Assembler, ORM Entity
-
-**Stale Aggregate Instance**:
-In the request-scoped optimistic lifecycle only, an Aggregate instance after successful Repository `Save`: its existing state may be read and already-recorded Domain Events may be drained, but it cannot perform another business mutation or be saved again. A resident Aggregate with checkpoint persistence is outside this term.
-_Avoid_: universal post-save rule, unusable result, automatically refreshed Aggregate
-
-**Application Use-case Registry**:
-A protocol-neutral grouped use-case registry for one Bounded Context. It exposes Command Handlers through a Commands group and Query Handlers through a Queries group without implementing protocol adapters or duplicating handler methods.
-_Avoid_: service locator, generated RPC service
 
 **Internal Task Contract**:
 A versioned, provider-neutral task type and payload owned by one Bounded Context's Application layer. It describes internal deferred Application work and is never a cross-context collaboration contract.
@@ -159,7 +139,3 @@ _Avoid_: per-layer completion log, business audit record
 **Business Semantic Log**:
 An optional Application-owned record of a business-significant decision or fact that has independent operational value. It does not replace a Domain Event, durable audit record, metric, or trace.
 _Avoid_: duplicate request completion, durable business fact
-
-**Domain Validation**:
-The single validation authority for business data represented as a Domain Entity or Value Object. Application DTOs and persistence Data Objects are converted to Domain state and validated there rather than carrying duplicate validator rules in outer layers.
-_Avoid_: per-layer validation schema, transport validation model

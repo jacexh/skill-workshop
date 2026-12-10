@@ -115,7 +115,7 @@ One per authority, named after it. A new use of the same authority is one more e
 
 | Application Port | Authority | Covers |
 |---|---|---|
-| Card Charging | Payment Provider | Charging a fine to a member's card |
+| Payment Provider | Payment Provider | Charging a fine to a member's card |
 
 ### Policies
 
