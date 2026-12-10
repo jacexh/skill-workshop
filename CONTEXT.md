@@ -53,8 +53,8 @@ _Avoid_: implementation assumption, invented Domain concept
 ### DDD Expert References
 
 **House Style**:
-The libraries, layering, and conventions for backend code, held by the `using-house-style` skill. It decides how code is written, with or without a DDD design, and never selects business concepts, object ownership, or boundaries.
-_Avoid_: universal architecture, modeling authority
+How Go backend code is written: as a go-jimu service. The `jimu` CLI holds the layout, libraries, rules, and their reasons at the version a service pins; the `using-house-style` skill leads to it, maps a design onto it, and holds what it cannot check. It never selects business concepts, object ownership, or boundaries.
+_Avoid_: universal architecture, modeling authority, a second copy of jimu's rules
 
 **Conditional House Rule**:
 A House Style rule with an explicit applicability condition. It is not applied outside that condition; once applicable, its prescribed library and implementation shape are mandatory rather than one option among alternatives.
@@ -89,36 +89,12 @@ A narrow Domain-language external-data contract directly invoked by its owning R
 _Avoid_: Application-owned port, Domain Service, provider client
 
 **Persistence House Style**:
-The part of House Style governing storage representation and operations across Aggregate persistence, read models, integration state, SQL, and schema evolution. It is an Infrastructure concern related to, but not owned by, the Domain Repository abstraction.
+The part of House Style that `database.md` holds: MySQL naming, column choices, index access paths, SQL shape, locking, online changes, and their evidence. Table ownership, roles, standard columns, and the migration layout are jimu's.
 _Avoid_: Repository table design, generic database guidance
 
 **Reference authority**:
 The kind of claim made by a `ddd-expert` reference statement: a DDD Principle, a House Rule, or a Verified Technology Fact/API Example. Authority is independent of which document contains the statement.
 _Avoid_: reference category, file type
-
-**Knowledge leaf**:
-A focused reference document that owns reusable DDD knowledge, House Rules, or verified implementation guidance for one cohesive concern.
-_Avoid_: checklist fixture, routing prompt
-
-**Navigation index**:
-A lightweight reference document that selects relevant Knowledge Leaves without defining phase workflow or duplicating their rules.
-_Avoid_: workflow contract, aggregate reference
-
-**House Style Baseline**:
-A compact, always-loaded reference that owns cross-guide dependency rules and mandatory technology selection while routing detailed API usage to the responsible Knowledge Leaf.
-_Avoid_: pure navigation index, API manual
-
-**Layer Guide**:
-A Go House Style Knowledge Leaf that owns one stable layer's responsibilities, dependency direction, placement rules, and local code shapes.
-_Avoid_: end-to-end mechanism guide
-
-**Flow Guide**:
-A Go House Style Knowledge Leaf that owns an end-to-end flow spanning layers, including the prescribed component APIs and examples, without redefining each layer's general contract.
-_Avoid_: layer reference, workflow prompt
-
-**Platform Guide**:
-A Go House Style Knowledge Leaf that owns physical layout, composition, configuration, runtime lifecycle, or shutdown concerns without redefining Domain or collaboration semantics.
-_Avoid_: infrastructure layer guide, business workflow
 
 **Reference Implementation**:
 A codebase that demonstrates the intended architectural direction and supplies realistic examples without making its current file-level details normative. Details become House Style only after explicit confirmation.
@@ -141,8 +117,8 @@ A read-only Application use case that loads exactly one Aggregate through its Do
 _Avoid_: product read model, universal non-CQRS shortcut
 
 **Application Assembler**:
-Pure Application mapping code that converts existing Application DTO state to and from a Domain Entity. It does not create a new Aggregate in place of a Domain Factory or map protocol and persistence types.
-_Avoid_: Domain Factory, protocol mapper, persistence converter
+Pure Application mapping code from a Domain Entity to an Application DTO. A use case obtains an Aggregate from its Domain Factory or its Repository, never from a DTO.
+_Avoid_: Domain Factory, protocol mapper, persistence converter, DTO-to-Entity restore
 
 **Infrastructure Converter**:
 Pure Infrastructure mapping code that converts persistence representations to and from Domain Entities. It performs no business decisions, I/O, logging, or transaction control.

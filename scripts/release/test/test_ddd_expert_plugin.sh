@@ -86,7 +86,7 @@ for (const [index, track] of tracks.entries()) {
   }
   const entries = skills.map(s => path.join(plugin, "skills", s, "SKILL.md"));
   const reached = reachable(entries);
-  // The workflow contract and every House Style guide must be reachable from a skill entry.
+  // The workflow contract and every House Style file must be reachable from a skill entry.
   for (const dir of ["references", "skills"]) {
     for (const file of filesUnder(path.join(plugin, dir)).filter(p => p.endsWith(".md"))) {
       assert.ok(reached.has(file), "resource unreachable from skills: " + file);

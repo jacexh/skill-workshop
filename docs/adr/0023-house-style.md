@@ -1,7 +1,7 @@
 # ADR 0023: The House Style
 
 - Status: Accepted
-- Date: 2026-12-07, consolidated from ADR 0001 and 0023.
+- Date: 2026-12-07, consolidated from ADR 0001 and 0023. Its guide structure is superseded by ADR 0026.
 
 ## Context
 

@@ -4,6 +4,7 @@ description: Use whenever code is written or changed inside a Bounded Context th
 ---
 
 - Implement the code of the Bounded Context in scope so that it follows its design: the `context.md`, the `design.md`, and the Aggregate Root files, to every row of the [conformance table](../../references/conformance.md).
-- Write the code in [House Style](../using-house-style/SKILL.md).
+- Write the code in [House Style](../using-house-style/SKILL.md); in a go-jimu service the code is done when `make verify` passes.
 - Keep comments brief, and keep business logic out of them.
 - Decide what the design does not hold yourself, by the principles of DDD, and name each decision in your report. Where the code needs a core concept that the model lacks, such as a Bounded Context or an Aggregate Root, finish the rest and ask the user; the answer goes into the design through `strategic-design` or `tactical-design`, and the code follows it.
+- End the report by naming `guard` as the check of the change against its design, which the user starts.
