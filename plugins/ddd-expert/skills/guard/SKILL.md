@@ -1,7 +1,6 @@
 ---
 name: guard
-description: Check that the code of a Bounded Context still follows its design under `docs/ddd-expert/contexts/`.
-disable-model-invocation: true
+description: Use after code of a Bounded Context that has a design under `docs/ddd-expert/contexts/` is written or changed, and when the user asks whether the code still follows its design.
 ---
 
 This skill has an independent reviewer check that the code of a Bounded Context is the code of its design: what only a reader of both can tell. Bugs, style, and libraries belong to code review, and the rules that hold for any design belong to `jimu lint`.

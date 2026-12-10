@@ -24,5 +24,5 @@ DDD Expert starts from a written requirement: a spec, user stories, an issue, or
 | [strategic-design](../strategic-design/SKILL.md) | `context-map.md`, `contexts/<context>/context.md` | The requirement is not modelled yet, or it changes a boundary, a term, or the events of a context. |
 | [tactical-design](../tactical-design/SKILL.md) | `contexts/<context>/design.md`, `contexts/<context>/<aggregate-root>.md` | The contexts are decided, and the request needs an Aggregate, a command, a rule, or a seam that the design does not hold. |
 | [codify](../codify/SKILL.md) | code and tests | The design holds everything the request needs. |
-| [guard](../guard/SKILL.md) | findings only | The user asks whether the code still follows the design. |
+| [guard](../guard/SKILL.md) | findings only | `codify` has written the code, or the user asks whether the code still follows the design. |
 

@@ -11,7 +11,7 @@ const read = p => fs.readFileSync(p, "utf8");
 const json = p => JSON.parse(read(p));
 const skills = ["codify", "consult", "guard", "setup", "strategic-design", "tactical-design", "using-house-style", "wish"];
 // These skills are user-invoked; each host declares that in its own invocation mechanism.
-const userInvoked = ["guard", "setup", "wish"];
+const userInvoked = ["setup", "wish"];
 const claudeOnlyLine = "disable-model-invocation: true\n";
 const codexOnlyFiles = userInvoked.map(s => s + "/agents/openai.yaml");
 const tracks = ["plugins/ddd-expert", "codex-plugins/ddd-expert"];
