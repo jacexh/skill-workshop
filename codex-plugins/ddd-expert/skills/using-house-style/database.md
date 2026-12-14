@@ -23,17 +23,17 @@ jimu holds the part of the schema that it checks: table ownership and roles with
 - Persist money with its amount, currency, and unit or exponent; storage does not assume two decimal places.
 - Integer capacity matches the business range, and the schema refuses a negative value where none is meaningful.
 - The length bound of bounded text comes from the business maximum.
-- A time column stores an absolute instant.
+- A time column stores an absolute instant in UTC; a calendar date with no time of day uses a date column.
 - Large binary objects live in object storage with a persisted locator, unless the database must own the bytes atomically.
 - JSON holds only flexible or contract-shaped data. A field used for a constraint, join, ordering, or frequent filter is a typed column, or a derived value with an index.
 - Persistence preserves the Domain's distinction among `NULL`, empty string, zero, and an absent row. A value the Domain treats as optional keeps a representation that says so, and never becomes an apparently valid zero only to avoid `NULL`.
-- Schema review checks how every unique textual business key compares: a case-insensitive comparison does not preserve a case-sensitive identity, and a case-sensitive one admits two spellings of a case-insensitive identity.
+- Textual identifiers compare byte for byte. Schema review checks how every unique textual business key compares: a case-insensitive comparison does not preserve a case-sensitive identity, and a case-sensitive one admits two spellings of a case-insensitive identity.
 
 ## Index Access Paths
 
 - Every index serves a concrete uniqueness, filter, join, ordering, projection, or locking path. Column popularity alone is not an index design.
 - Production join keys and high-frequency filter and order paths have compatible indexes with matching types and collations.
-- Composite index order follows the actual equality predicates, then the range and order requirements, covering needs, and leftmost-prefix behavior. A column does not go first merely because it has higher standalone selectivity.
+- Composite index order follows the actual equality predicates, then the range and order requirements, covering needs, and leftmost-prefix behavior. A column does not go first merely because it has higher standalone selectivity; verify with the query plan when several indexes would share a low-cardinality leading column.
 - Remove an index that a leftmost prefix of another index already serves.
 - `deleted_at` is indexed on its own only when a concrete recycle, purge, audit, or restoration query uses it selectively.
 - `updated_at` is indexed when CDC, incremental synchronization, or an operational scan uses it, and `created_at` when an ordering or range path uses it.

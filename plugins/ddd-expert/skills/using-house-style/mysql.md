@@ -15,15 +15,15 @@ Load this leaf with [database.md](database.md) in a service on MySQL. The adopte
 
 - A counter is `int unsigned` or `bigint unsigned`; a column is signed where negative values are meaningful.
 - Short bounded text uses `varchar(n)`. `text` is for large text that the record owns and no query path indexes in full.
-- A time column is `bigint` Unix milliseconds.
+- A time column is `bigint` Unix milliseconds in UTC.
 - Ordinary scalar columns are `NOT NULL` with an explicit default: `''` for strings, `0` for numbers and times. `text`, `blob`, and other types whose default support varies by version are `NOT NULL` without a default, and every `INSERT` supplies the value. A column added to a live table may stay nullable until its backfill completes (Online Changes).
 - A JSON field that is a query key becomes a generated column with an index.
-- The collation of a unique textual business key decides how it compares, and the adopted `utf8mb4_unicode_ci` ignores case.
+- Tables use `utf8mb4_0900_bin`, so identifiers and text compare byte for byte (case-sensitively, `NO PAD`), matching PostgreSQL. A case-insensitive business key is stored normalized in the Domain, or indexed explicitly with `utf8mb4_0900_ai_ci`.
 
 ## Index Access Paths
 
 - A secondary index ends with the InnoDB primary key, so an index that repeats it as a suffix is redundant.
-- For ordinary active-row access `deleted_at` takes the position in a composite index that the full query supports.
+- For ordinary active-row access `deleted_at` takes the position in a composite index that the full query and its `EXPLAIN` plan support; avoid giving multiple secondary indexes the same low-cardinality `deleted_at` prefix when one of them serves an ordered keyset scan, as the optimizer may pick a shorter `ref` index and filesort.
 - A prefix index needs measured prefix cardinality that the concrete query semantics accept; uniqueness never relies on a lossy prefix.
 
 ## SQL Shape
