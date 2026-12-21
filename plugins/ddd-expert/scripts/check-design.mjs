@@ -95,6 +95,7 @@ for (const [name, context] of Object.entries(contexts)) {
   }
   const part = sections(read(file));
   context.ports = table(part["Application Ports"], file, ["Application Port", "Authority"]);
+  const queries = table(part["Query Repositories"], file, ["Query Repository"]).map(row => row["Query Repository"]);
   if (part["Event Handlers"]) error(file, "rename the heading \"Event Handlers\" to \"Policies\"");
   context.policies = table(part["Policies"], file, ["Event", "From", "Reaction"]);
 
@@ -151,8 +152,8 @@ for (const [name, context] of Object.entries(contexts)) {
       const aggregate = context.aggregates.find(a => a.name === target);
       if (aggregate) {
         if (!aggregate.commands.some(r => r.Command === rest)) error(file, `Policy of "${policy.Event}" calls "${reaction}", which is no command of ${target}`);
-      } else if (!context.ports.some(p => p["Application Port"] === target)) {
-        error(file, `Policy of "${policy.Event}" reacts with "${reaction}", which names no Aggregate and no Application Port of this context`);
+      } else if (!context.ports.some(p => p["Application Port"] === target) && !queries.includes(target)) {
+        error(file, `Policy of "${policy.Event}" reacts with "${reaction}", which names no Aggregate, no Application Port, and no Query Repository of this context`);
       }
     }
     if (policy.From === "Schedule") continue;

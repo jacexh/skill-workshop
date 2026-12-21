@@ -10,12 +10,19 @@ None.
 
 ## Application
 
+### Query Repositories
+
+| Query Repository | Reads |
+|---|---|
+| Vaccination Record | A pet's vaccinations, as the Vaccine Registry last reported them |
+
 ### Policies
 
 | Event | From | Reaction |
 |---|---|---|
 | Slot Passed Thirty Minutes | Schedule | Appointment: Mark no-show |
 | Day Before Slot | Schedule | Appointment: Send reminder |
+| Vaccination Reported | Vaccine Registry | Vaccination Record: keep the vaccination |
 
 ## Trade-offs
 
