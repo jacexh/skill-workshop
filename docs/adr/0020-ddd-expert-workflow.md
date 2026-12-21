@@ -1,7 +1,8 @@
 # ADR 0020: The ddd-expert Workflow
 
 - Status: Accepted
-- Date: 2026-12-03, consolidated 2026-12-07 from ADR 0016, 0020, and 0021.
+- Date: 2026-12-03, consolidated 2026-12-07 from ADR 0016, 0020, and 0021,
+  amended 2026-12-21.
   Earlier ddd-expert ADRs (0001, 0003-0019) are superseded; read them in git
   history.
 
@@ -44,6 +45,19 @@ written requirement -> strategic-design -> tactical-design -> codify -> guard
   never from nouns. A state table describes a Root only where the business
   treats it differently by stage: a state-table-only template turned a
   balance into three states and hid what its commands do.
+- A context, an event, and an Aggregate each stand for a decision of this
+  business. What another authority decides stays with it: no context, event, or
+  Root is made of it, its facts are passed to the commands that read them, and a
+  copy that the context keeps is a read model fed by a Policy, which a go-jimu
+  service holds as a projection. Reason: on the studio trial of 2026-12-21 every
+  `strategic-design` run made a context of a provider's sending limit, and
+  `tactical-design` then gave it a Root with stages and limits that no fact
+  stated. Where another party's record stayed inside a context with decisions of
+  its own, two of three runs kept it out of the Domain and one made it a Root so
+  that it would enter like everything else.
+- A recommendation that the user followed is marked apart from a fact that the
+  user gave. In the same trial most answers followed a recommendation, and the
+  files recorded them as the user's.
 - `codify` turns a design into code and takes a missing core concept to the user
   and into the design rather than inventing it. `guard` only checks code against
   the design, and runs by explicit invocation so it does not compete with code
