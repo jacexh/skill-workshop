@@ -5,40 +5,42 @@ description: Use when a Bounded Context from the strategic design needs its Aggr
 
 This skill designs one Bounded Context with the user: the Aggregates that keep its rules, each with its commands, states, invariants, and inner concepts, its Domain Services, and its Application seams, at the level that `codify` can follow one to one. What lies below this design is left to implementation.
 
-An Aggregate exists to keep rules, so find the Aggregates from the decisions that the business makes, and let the user's answers to the probes decide their boundaries. What another authority decides is no decision of this business: its facts are passed to the commands that read them, and a copy that the context keeps of them is a read model that no rule guards. Keep Aggregates small: each starts from one decision, refers to others by identity, and grows only where the Strength probe requires it.
+A requirement names things, acts, and values with the same nouns, so say what each concept is before deciding where it lives, and decide where it lives before deciding how it stays consistent. An Aggregate exists to keep rules. A Domain Service carries an act or a decision that means something to the business and belongs to no one Aggregate. What another authority decides is no decision of this business: its facts are passed to the commands that read them, and a copy that the context keeps of them is a read model that no rule guards. Keep Aggregates small: each holds only what its rules need, and refers to others by identity.
 
 Read the [workflow contract](../../references/workflow.md) for how to ask, confirm, and move between steps.
 
 ## Process
 
-1. Read the requirement, `docs/ddd-expert/context-map.md`, and `docs/ddd-expert/contexts/<context>/context.md`. When they lack what a rule needs, or the design puts an earlier decision in doubt, follow the workflow contract.
+1. Read `docs/ddd-expert/process.md`, `docs/ddd-expert/context-map.md`, and `docs/ddd-expert/contexts/<context>/context.md`. When they lack what a rule needs, or the design puts an earlier decision in doubt, follow the workflow contract.
 
-2. List the commands of this context: the intent that causes each of its events, who issues it, a Role or a reaction to another event, and the rule by which the business accepts or refuses it. An event that no decision of this business causes goes back to `strategic-design` by the workflow contract. Done when every event of the context has its command.
+2. Take the nodes of the process whose states this context decides or takes in from an external system, and refine them into its commands: the intent, who issues it, a Role or a reaction to another event, the rule by which the business accepts or refuses it, and what changes when the state is reached. What everyone who perceives a state relies on is an invariant that the model must keep. Done when every event of the context has its command, every state from outside the command that takes it in, and every state its invariant where someone relies on one.
 
-3. Find the candidate Aggregates with the Decision and Memory probes. Every decision has one owner: an Aggregate when it reads and changes only what that Aggregate holds, a Domain Service when it reads several Aggregates. Done when every command has its candidate owner.
+3. Say what each concept of this context is, in one sentence that the business would say and that names no element of the design: whether it is a thing, an act, or a value, and for an act, every thing that it changes. Concepts with the same sentence are one concept. Look behind each act for the thing that remains when it is done and that the business still points to. Done when every concept has its sentence; one that you cannot say is a question for the user.
 
-4. Consult the `ddd-expert:advisor` agent ([advisor](../../agents/advisor.md)) in two calls, so that its view is formed before it sees your proposal. First send the requirement and the responsibility of this context, and ask for the best practice of its design: the Aggregates that keep its rules, its Domain Services, and its seams with other contexts and external systems, each told as the decision of the business that it carries. Then, in a fresh call, send its view, the commands, and the candidate Aggregates, and ask where they depart from that view. Each departure is a question for the user in the steps that follow. Done when you hold each departure.
+4. Give each act its carrier with the Carrier, Identity, and Place probes, and then settle with the Strength probe how each course that spans several Aggregates goes from one to the next. Aggregates work together by their Domain Events: each says what became of a command that another waits for, a refusal as well as a success, and the other goes on by its own command. Done when every command has one carrier, every command whose outcome another Aggregate waits for leaves an event, and every Aggregate Root, Domain Service, and Entity still is what its sentence says.
 
-5. Settle the Aggregate Roots one at a time. For each, ask the probes that its boundary depends on, and describe it with the aggregate template: its commands, a state table where the business treats it differently by stage, its invariants, and its inner concepts. Every fact that a rule needs at the moment it decides is held by the Root or passed to the command, and a fact that another context decides is passed. Tell, Don't Ask: a decision that a caller would make by reading the Root is a command of the Root. Walk the scenarios of the requirement that reach it, the failures as well as the successes. Each scenario that it serves badly, and each stage in which it waits for another party, is a trade-off: give its options and your recommendation. Ask each open question that it depends on. Present the Root, ask each trade-off in turn, revise until the user confirms, and write `docs/ddd-expert/contexts/<context>/<aggregate-root>.md` in English with the template below. A later Root that moves the boundary of a written one reopens that one with the user. Done when every candidate is a written Root, part of one, or no decision of this business, and every rule is a condition, a state move, or an invariant of exactly one Root, or a decision that reads several.
+5. Consult the `ddd-expert:advisor` agent ([advisor](../../agents/advisor.md)) in two calls, so that its view is formed before it sees your proposal. First send the scenarios of the process that this context has a part in and its responsibility, and ask for the best practice of its design. Then, in a fresh call, send the same scenarios, its view, the sentences, and the carriers of every command, and ask it to challenge them. Settle each challenge by the scenario that it names, and change the model where the scenario goes better without what you proposed; ask the user only where a fact of the business decides. Done when every challenge has changed the model or has its answer.
 
-6. Design the seams of the context: a Domain Service for each decision that reads several Roots, and the Application seams by the Seams row of the [conformance table](../../references/conformance.md). Walk the scenarios through the whole context as in step 5. Present the seams, ask each trade-off in turn, revise until the user confirms, write `design.md` beside the Roots with the template below, and register in Events of `context.md` each event that the design merged, added, or dropped. Done when the user has confirmed, every decision across Roots has its Domain Service, every reaction its Policy, and every authority its Port.
+6. Settle the Aggregate Roots one at a time. For each, settle the probes that its boundary depends on, and describe it with the aggregate template: its commands, a state table where the business treats it differently by stage, its invariants, and its inner concepts. Every fact that a rule needs at the moment it decides is held by the Root or passed to the command, and a fact that another context decides is passed. Tell, Don't Ask: a decision that a caller would make by reading the Root is a command of the Root. Walk the scenarios of the process that reach it. Each scenario that it serves badly, and each stage in which it waits for another party, is a trade-off: decide it, and record what it costs. Ask each open question that it depends on, and write `docs/ddd-expert/contexts/<context>/<aggregate-root>.md` in English with the template below. Done when every concept is a written Root, part of one, an act that one or a Domain Service carries, or no decision of this business, and every rule is a condition, a state move, or an invariant of exactly one Root, or belongs to a Domain Service.
 
-7. Run `node <this skill's directory>/../../scripts/check-design.mjs docs/ddd-expert`, and correct every error; where an error can be removed only by bending the design, keep the design and report the error. Done when every error is corrected or reported.
+7. Design the seams of the context: its Domain Services, and the Application seams by the Seams row of the [conformance table](../../references/conformance.md). Walk every scenario of the process that enters this context through the whole of it, to each of its ends. Write `design.md` beside the Roots with the template below, and add to Events of `context.md` each event that only the inside of the context needs. Done when every scenario reaches its ends, everyone who perceives a state is told or finds it in a view that the design names, every course across Roots goes on or is ended when a step cannot be done, every reaction its Policy, and every authority its Port.
+
+8. Present the context once: what each element is, why it stands, what it costs, and one scenario walked through it. Revise until the user confirms. Then clear `process.md` of each node whose state no party of the business can tell and which this design now carries, join the nodes around it, and tell the user what went. What a party can tell stays, also where one Aggregate carries it alone. Run `node <this skill's directory>/../../scripts/check-design.mjs docs/ddd-expert --draw`, correct every error, and look into every warning; where an error can be removed only by bending the design, keep the design and report the error. Done when the user has confirmed and every error is corrected or reported.
 
 ## Probes
 
-Ask with a concrete command of this context, about the business.
+Settle a probe from the process and the files. Where they leave open a fact that changes the answer, ask the user for the fact, with a concrete command of this context.
 
-| Probe | The commands hint at it when | Ask | Answer -> action |
+| Probe | Use it on | Settle | Answer -> action |
 |---|---|---|---|
-| Decision | A command can be accepted or refused. | When `<command>` is accepted or refused, which rule decides, and what does it read and change? | What holds the facts that the rule changes, with an identity and a life of its own, is a candidate Root; what the rule only reads from another Root is a reference by identity. |
-| Memory | A course of several steps may stop between two of them. | When `<course>` stops after `<step>`, what must the business remember to go on or to undo it? | Its progress: a candidate Root that holds it, with a state per stage. Nothing: each step reacts to the event before it. |
-| Strength | A rule reads or changes what two candidates hold, and a breach found later would do harm. | If `<rule>` is found broken only afterwards, what goes wrong, and is that acceptable? | Not acceptable: one Aggregate. Acceptable: two Roots, and one follows the other. |
-| Life | A candidate is created inside another, or ends with it. | Does the business refer to `<B>` on its own? | Yes: its own Root. No: an inner concept of `<A>`. |
-| Load | Strength has widened an Aggregate. | How many parties change `<state>` at once, and does what it holds keep growing? | Often, or without bound: keep inside only what the rule needs. Rarely and bounded: keep it. |
-| Same kind | Two candidates go through the same shape of life. | Does the business treat `<A>` and `<B>` under one set of rules, or two? | One: one Root with a type. Two: separate Roots. |
+| Carrier | Each act | In the words of the business, whose act or decision is `<act>`? | That of one thing: a command of that thing, and what it only reads is passed to it. One that means something of its own and belongs to no one thing: a Domain Service, which has each thing change itself by its own command. Neither, it only has several things do their own: each does it by its own command. |
+| Identity | Each act | When `<act>` is done or has stopped half way, does the business still point to this one, to ask after it, to go on, or to undo it? | Yes: a thing remains, an Entity with a state per stage. No: the act leaves nothing but the changes that it made. |
+| Place | Each Entity | Put inside `<Aggregate>`, would the Aggregate still be what its sentence says, and does a rule need the two together? | Both yes: an inner concept. Otherwise: its own Root. |
+| Same kind | Entities with like sentences | Do they differ in what they are, or in what is done with them? | In what they are: separate Roots. In what is done: one Root with a type. |
+| Strength | A course or a rule that spans several Aggregates | In which order does a delay between them cost only waiting, and what becomes of the course when the next step cannot be done? | Such an order exists: each changes on its own, and the next follows from its event; what must be remembered on the way has an Entity. No order achieves it: they change together, or are one Aggregate where a rule binds them at every moment. Name the loss that a delay would do. |
+| Load | An Aggregate that Strength has widened | How many parties change `<state>` at once, and does what it holds keep growing? | Often, or without bound: keep inside only what the rule needs. Rarely and bounded: keep it. |
 
-When two answers pull in opposite directions, the user decides: show what each side costs.
+When two answers pull in opposite directions, compare both designs on the scenario where they differ, choose one, and record what it costs.
 
 <aggregate-template>
 
@@ -46,7 +48,7 @@ When two answers pull in opposite directions, the user decides: show what each s
 
 ## Description
 
-Two or three sentences: what this Aggregate is, what identifies one instance, where its life starts and ends, and the rules that need what it holds together.
+Two or three sentences: first what this Aggregate is, as the business says it, then what identifies one instance, where its life starts and ends, and the rules that need what it holds together.
 
 ## Commands
 
@@ -91,19 +93,19 @@ Each concept inside the Aggregate that a rule names, as an Entity or a Value Obj
 
 ## Aggregates
 
-One line per Aggregate, linked to its file, with what it decides and the answer that shaped its boundary.
+One line per Aggregate, linked to its file, with what it decides and why nothing else in the model could carry it.
 
 - Loan: whether a book may be borrowed, renewed, and returned. Decision: the desk refuses a loan by the member's overdue loans.
 
 ## Domain Services
 
-One line per Domain Service: the decision it makes, and why no Aggregate owns it. Record a Domain-owned Port here only where the decision cannot conclude without another authority, with the answer that requires it and the trade-off for a failure in the middle.
+One line per Domain Service, `- <Name>: ...`: the act or decision that it carries, the Aggregates that it reads and changes, and why no one Aggregate owns it. Where it changes several together, name the loss that a delay would do. Record a Domain-owned Port here only where the decision cannot conclude without another authority, with the answer that requires it and the trade-off for a failure in the middle.
 
 ## Application
 
 ### Query Repositories
 
-Only those that read across Aggregates, or keep a copy of what another authority decides.
+Only those that read across Aggregates, keep a copy of what another authority decides, or show a state to a party that looks for it.
 
 | Query Repository | Reads |
 |---|---|
@@ -120,7 +122,7 @@ One per authority, named after it. A new use of the same authority is one more e
 
 ### Policies
 
-A Policy reacts to a Domain Event, of this context or another, or to a moment on the schedule: one per event. `From` is this context, another context, an external context, or `Schedule`. `Reaction` is `<Aggregate>: <Command>`, `<Application Port>: <what it does>`, or `<Query Repository>: <what it keeps>`, several separated by `;`.
+A Policy reacts to a Domain Event, of this context or another, or to a moment on the schedule: one per event. `From` is this context, another context, an external context, or `Schedule`. `Reaction` is `<Aggregate>: <Command>`, `<Domain Service>: <what it does>`, `<Application Port>: <what it does>`, or `<Query Repository>: <what it keeps>`, several separated by `;`.
 
 | Event | From | Reaction |
 |---|---|---|
@@ -129,7 +131,7 @@ A Policy reacts to a Domain Event, of this context or another, or to a moment on
 
 ## Trade-offs
 
-One line per scenario that the design does not serve: the decision and its reason.
+One line per scenario that the design does not serve, and per change that several Aggregates make together: the decision and its reason.
 
 - A member with an unpaid fine may not borrow. Reason: the desk cannot collect a fine later.
 

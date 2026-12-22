@@ -22,9 +22,9 @@ _Avoid_: deployment pipeline, publish script
 
 ### DDD Expert Workflow
 
-**Story**:
-The Big Picture EventStorming working view of one requirement, told as one concrete case: events in the order of time, with the states and concepts that the requirement leaves implicit, pivotal events, Roles, external systems, and hotspots. `strategic-design` tells it in the conversation and writes only the accepted concepts and contexts.
-_Avoid_: user journey, requirements document, persisted artifact
+**Process**:
+How the business runs, as the people in it live through it: scenarios of nodes, each with who acts, what they do, the state that the business reaches, and who needs to know it. `event-storming` works it out with the user and writes `process.md`; what no party of the business can tell is outside it.
+_Avoid_: story, user journey, technical flow
 
 **Command Table**:
 The commands of an Aggregate Root as rows of command, the condition that can refuse it, what it changes, and its Domain Event. Every command is a row, and a command is the only way Application changes the Aggregate.
@@ -43,7 +43,7 @@ The design-level reaction to a Domain Event, of this context or another, or to a
 _Avoid_: Event Handler (in a design), process manager, saga
 
 **Trade-off**:
-A scenario that the design of a context decided not to serve, or to serve another way, with its reason. The user decides each one.
+A scenario that the design of a context decided not to serve, or to serve another way, or a change that several Aggregates make together, with its reason. The user decides each one.
 _Avoid_: subdomain classification, silent omission
 
 **Gap**:
@@ -69,7 +69,7 @@ An intention-revealing business operation owned by one Aggregate Root. It states
 _Avoid_: state-qualified scenario branch, CRUD operation, method signature, application workflow
 
 **Business Role**:
-A participant whose business decision rights are defined in one Bounded Context. `strategic-design` places the Role in the story without equating it to an IAM identity.
+A participant whose business decision rights are defined in one Bounded Context. `event-storming` places the Role in the process without equating it to an IAM identity.
 _Avoid_: generic Actor, IAM principal, transport identity
 
 **Event-triggered Command**:

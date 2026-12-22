@@ -32,6 +32,21 @@ B=contexts/booking/context.md
 BD=contexts/booking/design.md
 C=contexts/billing/context.md
 CD=contexts/billing/design.md
+# A design written before the process was a file of its own still passes.
+cp -r "$FIXTURE" "$WORK/no-process" && rm "$WORK/no-process/process.md"
+node "$CHECK" "$WORK/no-process" >/dev/null || { echo "a design without process.md must pass"; exit 1; }
+# The happy paths are drawn only on request.
+cp -r "$FIXTURE" "$WORK/draw"
+node "$CHECK" "$WORK/draw" >/dev/null && [ ! -e "$WORK/draw/process-diagrams.md" ] || { echo "nothing is drawn without --draw"; exit 1; }
+node "$CHECK" "$WORK/draw" --draw >/dev/null
+grep -qF 'Owner-)Front_Desk: Appointment Booked' "$WORK/draw/process-diagrams.md" || { echo "the sequence diagram was not drawn"; exit 1; }
+
+P=process.md
+# The process against itself and against the contexts.
+expect_error process-dead-end "$P" 's/^Ends: Invoice Paid, /Ends: /' '"Invoice Paid" is a dead end'
+expect_error process-after    "$P" 's/^| Pet Checked In | Vet |/| Pet Weighed | Vet |/' 'comes after "Pet Weighed", which no node brings about'
+expect_error process-unaware  "$P" 's/| Pet Checked In | Vet |$/| Pet Checked In | Owner |/' 'Vet acts after "Pet Checked In", but does not perceive it'
+expect_error process-event    "$P" 's/Appointment Missed/Owner Absent/g' 'state "Owner Absent" is an event of no context'
 # Each state table against itself and against the commands.
 expect_error dead-end        "$A" 's/^Final: Cancelled, Completed/Final: Cancelled/' 'state "Completed" has no way out'
 expect_error unreachable     "$A" 's/^| Booked | Check in | | Arrived |/| Booked | Check in | | Waiting |/' 'state "Arrived" cannot be reached'
@@ -44,7 +59,7 @@ expect_error event-twice     "$C" 's/^- Invoice Paid$/&\n- Visit Completed/' 'an
 # The seams against the Aggregates and the Context Map.
 expect_error policy-command "$BD" 's/Appointment: Mark no-show/Appointment: Expire/' 'which is no command of Appointment'
 expect_error policy-event    "$CD" 's/^| Visit Completed | Booking |/| Visit Finished | Booking |/' 'Booking lists no event "Visit Finished"'
-expect_error policy-target   "$CD" 's/Invoice: Issue/Bill: Issue/' 'names no Aggregate, no Application Port, and no Query Repository'
+expect_error policy-target   "$CD" 's/Invoice: Issue/Bill: Issue/' 'names no Aggregate, no Domain Service, no Application Port, and no Query Repository'
 expect_error port-authority  "$CD" 's/| Payment Provider | Payment Provider |/| Payment Provider | Card Network |/' 'which is no other context'
 expect_error no-relationship context-map.md '/^| Booking | Billing |/d' 'Relationships lacks Booking > Billing'
 expect_error old-heading     "$CD" 's/^### Policies$/### Event Handlers/' 'rename the heading "Event Handlers" to "Policies"'
@@ -54,5 +69,7 @@ expect_warning open-state    "$A" 's/^Final: Cancelled, Completed/Final: Cancell
 expect_warning event-waiting "$A" '/^| Cancel | | Gives the place back |/d' 'no command leaves "Appointment Cancelled" behind yet'
 expect_warning open-question "$B" 's/^# Booking$/&/' 'open question: How late counts as a no-show?'
 
+expect_warning not-taken-in  "$BD" '/^| Vaccination Reported |/d' 'no Policy of any context takes in "Vaccination Reported"'
+
 cmp -s "$CHECK" "$ROOT/codex-plugins/ddd-expert/scripts/check-design.mjs" || { echo "the Codex copy of the checker differs"; exit 1; }
-echo "PASS ddd-expert design checker (13 seeded defects, 3 judgment warnings)"
+echo "PASS ddd-expert design checker (17 seeded defects, 4 judgment warnings)"

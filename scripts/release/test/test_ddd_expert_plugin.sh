@@ -9,7 +9,7 @@ const path = require("node:path");
 const root = process.argv[2];
 const read = p => fs.readFileSync(p, "utf8");
 const json = p => JSON.parse(read(p));
-const skills = ["codify", "consult", "guard", "setup", "strategic-design", "tactical-design", "using-house-style", "wish"];
+const skills = ["codify", "consult", "event-storming", "guard", "setup", "strategic-design", "tactical-design", "using-house-style", "wish"];
 // These skills are user-invoked; each host declares that in its own invocation mechanism.
 const userInvoked = ["setup", "wish"];
 const claudeOnlyLine = "disable-model-invocation: true\n";

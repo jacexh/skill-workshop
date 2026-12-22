@@ -1,43 +1,39 @@
 ---
 name: strategic-design
-description: Use when a written requirement (a spec, user stories, an issue) or an existing model needs its Bounded Contexts, Ubiquitous Language, or Context Map decided or revised.
+description: Use when a business process worked out in `docs/ddd-expert/process.md`, or an existing model, needs its Bounded Contexts, Ubiquitous Language, or Context Map decided or revised.
 ---
 
-This skill turns a written requirement into the smallest model that explains it: its concepts and their names, its Bounded Contexts, and the Context Map, decided with the user so that `tactical-design` and the code can follow them. Aggregates and everything inside a context are left to `tactical-design`.
+This skill divides the business that `event-storming` designed into the smallest model that explains it: its concepts and their names, its Bounded Contexts, and the Context Map, so that `tactical-design` and the code can follow them. Aggregates and everything inside a context are left to `tactical-design`.
 
-A requirement leaves most of its model implicit, and its words are its least reliable part. So show the user the business early, as a story to correct, make explicit what happens before naming anything, and let the user decide the concepts and the boundaries.
+The process says how the business runs, and its nodes are not its parts: one context may carry several scenarios, and one scenario may cross several contexts. The words of the requirement are its least reliable part, so find what each word stands for in the process before naming it.
 
 Read the [workflow contract](../../references/workflow.md) for how to ask, confirm, and move between steps.
 
 ## Process
 
-1. Read the requirement, and what the repository already holds about it: specs, a glossary, `docs/ddd-expert/`, code.
+1. Read `docs/ddd-expert/process.md`, the requirement for the user's wording, and what the repository already holds about the business. The process is settled; where it cannot be divided soundly, follow the workflow contract.
 
-2. Draft your proposal before asking anything: the business as a Big Picture EventStorming, with the events in the order of time, the Roles and external systems that act, and the hotspots where the requirement contradicts itself or is silent, and the concepts that you would propose. The Bounded Contexts are drawn later, with the user. Make the implicit explicit: the state behind each "after", "only when", or "no longer" and who holds it, how far a course of several steps has come where it may stop between two of them, the concept that a set of states belongs to even where the requirement has no word for it, the values that its rules read, and each word that names more than one concept. Mark what you inferred. Done when every statement of the requirement has its place in the draft.
+2. Settle the concepts at concrete nodes of the scenarios. Make the implicit explicit: the concept that a set of states belongs to even where the user has no word for it, the values that the rules read, and each word that names more than one concept. Propose a name where the user has none. Done when every node of the process speaks of named concepts, and every word of the user names exactly one concept or value.
 
-3. Consult the `ddd-expert:advisor` agent ([advisor](../../agents/advisor.md)) in two calls, so that its view is formed before it sees your draft. First send the requirement, and ask for the best practice of its business model: the concepts of the business and the course of its events, each told as what the business does. Then, in a fresh call, send its view and your draft, and ask where the draft departs from that view. Done when you hold each departure of your draft from its view.
+3. Draw the Bounded Contexts with the probes below: start from one context, and keep a boundary only where a probe separates the two sides. Every context decides something of this business: what the product only carries out through an external system, or only keeps from one, is part of the context that needs it. Assign every state of the process, as an event, to exactly one context; a concept whose events fall on both sides of a boundary is two concepts. What an external system decides, whether a fact that it reports or a rule that it sets, stays with that system and is no event of a context. Done when every context has the fact that keeps it apart.
 
-4. Tell the business back to the user as a story to correct: one concrete case, with a person and real figures, told as what happens, with what you inferred marked where it happens. Hold each hotspot and departure for the step whose decision depends on it. Done when the user has said what in the story is wrong or missing.
+4. Derive the Context Map: which context depends on which, and what each downstream relies on. A party that perceives a state of another context is such a dependency. Every effect that leaves the product, such as money moved or a message sent, is served by a real external system. Done when every relationship and every external system is named, or recorded as an open question.
 
-5. Settle the concepts with the user at concrete moments of the story, asking there each hotspot and departure that a concept depends on, and propose a name where the user has none. Done when every concept has a name that the user accepts, and every word of the requirement names exactly one concept or value.
+5. Send the process, the concepts, and the contexts to the `ddd-expert:advisor` agent ([advisor](../../agents/advisor.md)), and ask it to challenge them. Done when every challenge has changed the model or has its answer.
 
-6. Draw the Bounded Contexts with the probes below: start from one context, and keep a boundary only where the user's answer separates the two sides. Every context decides something of this business: what the product only carries out through an external system, or only keeps from one, is part of the context that needs it. Assign every event to exactly one context; a concept whose events fall on both sides of a boundary is two concepts. What an external system decides, whether a fact that it reports or a rule that it sets, stays with that system and is no event of a context. Done when every context has the answer that keeps it apart.
-
-7. Derive the Context Map: which context depends on which, and what each downstream relies on. Every effect that leaves the product, such as money moved or a message sent, is served by a real external system: ask which one where the requirement does not say. Done when every relationship and every external system is named, or recorded as an open question.
-
-8. Present the whole model once and revise until the user confirms. Write `docs/ddd-expert/context-map.md` and one `docs/ddd-expert/contexts/<context>/context.md` per context that is not external, in English with the templates below; the story stays in the conversation. Run `node <this skill's directory>/../../scripts/check-design.mjs docs/ddd-expert`. Done when the user has confirmed and the checker reports no error.
+6. Present the whole model once, each boundary with the fact that keeps it apart, and revise until the user confirms. Write `docs/ddd-expert/context-map.md` and one `docs/ddd-expert/contexts/<context>/context.md` per context that is not external, in English with the templates below, and move each open question of the process to the context that it concerns. Run `node <this skill's directory>/../../scripts/check-design.mjs docs/ddd-expert`. Done when the user has confirmed and the checker reports no error.
 
 ## Probes
 
-Settle a probe from a fact that the requirement states, and ask the user where it leaves it open. A hotspot that no concept and no boundary depends on is recorded as an open question, unasked.
+Settle a probe from the process, and ask the user only for a fact that it leaves open.
 
-| Probe | The story hints at it when | Ask | Answer -> action |
+| Probe | The process hints at it when | Ask | Answer -> action |
 |---|---|---|---|
 | Purpose | After a pivotal event, another party goes on using a concept. | What does each party need `<concept>` to tell them? | Different questions: two models, each with its own term. The same question: one model. |
 | Authority | Another Role may refuse or reverse a decision. | Who decides `<rule>`, and who may overrule it? | Independent authorities: two contexts, the deciding one upstream. One authority: one context. |
 | Consistency | A boundary stands, and a rule crosses it whose late arrival on the other side would do harm. | If `<B>` learns of `<A>` only later, what goes wrong, and is that acceptable? | Not acceptable: one context, and the boundary falls. Acceptable: the boundary stands, and the downstream follows. |
 
-When two answers pull in opposite directions, first suspect a concept that is still two things. When it is one thing, the user decides: show what each side costs.
+When two answers pull in opposite directions, first suspect a concept that is still two things. When it is one thing, choose by the scenario in which the two sides differ, and say what the choice costs.
 
 <context-map-template>
 
@@ -45,7 +41,7 @@ When two answers pull in opposite directions, first suspect a concept that is st
 
 ## Bounded Contexts
 
-One row per context. Link each name to its `context.md`, and mark an external system `(external)`. `Kept apart by` is the probe and the user's answer that separate the context from its neighbours.
+One row per context. Link each name to its `context.md`, and mark an external system `(external)`. `Kept apart by` is the probe and the fact that separate the context from its neighbours.
 
 | Context | Responsibility | Kept apart by |
 |---|---|---|
@@ -81,7 +77,7 @@ One row per concept of this context, and per value that a rule reads. A rule tha
 
 ## Events
 
-The events of this context in the order of time, names only. `tactical-design` uses these names for its Domain Events.
+The states of `process.md` that this context decides, as events, names only, in the order of time. `tactical-design` uses these names for its Domain Events.
 
 - Book Borrowed
 - Book Returned

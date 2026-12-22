@@ -14,4 +14,4 @@ Where `make verify` passed in a go-jimu service, `jimu lint` has proved what hol
 
 2. Code to design: trace the code in scope back to the design, or to a decision that `codify` reported. Done when all of it is traced or reported.
 
-3. Report each finding with the design line it breaks, the code location, the consequence, and the side to change: `codify` when the code left the design, `strategic-design` or `tactical-design` when the design is missing or wrong.
+3. Report each finding with the design line it breaks, the code location, the consequence, and the side to change: `codify` when the code left the design, the design step that owns it when the design is missing or wrong.

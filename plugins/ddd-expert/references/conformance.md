@@ -12,9 +12,9 @@ A row states what the code does; how a language makes it hold is the [House Styl
 | States | Each move is made by its command, and no other move between stages exists. |
 | Invariants | The Aggregate enforces each one itself. |
 | Inner Concepts | Each listed concept is a Domain type inside its Aggregate, under its term, and changes only through the Aggregate Root. A Value Object is immutable. |
-| Domain Services | Each listed Domain Service is one Domain operation, and no other exists. A Domain-owned Port exists only where the design lists one. |
+| Domain Services | Each listed Domain Service is one Domain operation, and no other exists. It changes an Aggregate only by the Aggregate's own commands. A Domain-owned Port exists only where the design lists one. |
 | Ubiquitous Language | Domain code names each concept by the English term of the table. |
-| Application | Application reaches the Domain only through commands, Domain Services, and Repositories. It fetches facts, calls, saves, and publishes; the Domain makes every business decision. One command changes one Aggregate, and a second Aggregate changes through a Policy. |
+| Application | Application reaches the Domain only through commands, Domain Services, and Repositories. It fetches facts, calls, saves, and publishes; the Domain makes every business decision. One transaction changes one Aggregate, and another follows through a Policy, except where the design says that several change together. |
 | Seams | One Query Repository per Aggregate Root, shared by every client, and the listed ones that read across Aggregates or keep a copy of what another authority decides; such a copy changes only by what that authority gives. One Application Port per authority, which is another context or an external system, covering every call to it. One Policy per Domain Event, of this context or another, and per moment on the schedule that the context reacts to. The endpoints that serve users and other contexts call commands and Query Repositories, and add no seam of their own. |
 | Trade-offs | The code does not serve a scenario that the design decided against. |
 | Tests | Each command row, each state move, and each invariant has a test, through the commands of the Aggregate Root, that fails when it is broken. |
