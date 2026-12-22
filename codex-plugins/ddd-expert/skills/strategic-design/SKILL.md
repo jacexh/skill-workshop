@@ -25,7 +25,7 @@ Read the [workflow contract](../../references/workflow.md) for how to ask, confi
 
 6. Take up the view of the advisor, waiting for it only now, and change what it shows to be better. Then, in a fresh call, send it the requirement, its view, the scenarios, the concepts, the contexts, and the legs, ask it to challenge them, and wait for the answer. Done when every point of its view and every challenge has changed the proposal or has its answer.
 
-7. Present the whole as the workflow contract says: each scenario from end to end, each boundary with the fact that keeps it apart, what each context relies on, and each departure from the requirement with its reason. Ask the questions that remain, and revise until the user confirms. Then write the files with the templates below, in English, and run `node <this skill's directory>/../../scripts/check-design.mjs docs/ddd-expert`. Done when the user has confirmed and the checker reports no error.
+7. Present the whole as the workflow contract says, with the contexts as the parts in the diagrams: each scenario from end to end, each boundary with the fact that keeps it apart, what each context relies on, and each departure from the requirement with its reason. Ask the questions that remain, and revise until the user confirms. Then write the files with the templates below, in English, and run `node <this skill's directory>/../../scripts/check-design.mjs docs/ddd-expert`. Done when the user has confirmed and the checker reports no error.
 
 ## Probes
 
@@ -107,6 +107,25 @@ Ends: Book Returned, Loan Refused, Fine Paid, Fine Waived
 One line per outcome that another context takes up, and per fact that one context looks up at another: what it tells, and what both sides may count on. This is the one place that both read.
 
 - Book Withdrawn, Book Lost: the member, the book, and what it costs to replace.
+
+## Sequences
+
+The sequence diagrams that the user confirmed, one `###` heading each, drawn as the workflow contract says with the contexts as participants.
+
+### A lost book is paid for
+
+```mermaid
+sequenceDiagram
+    actor M as Member
+    participant L as Lending
+    participant F as Fines
+    participant P as Payment Provider
+    M->>L: Borrow a book
+    L->>F: Book Lost<br/>the book is not coming back
+    F->>P: Charge the member's card
+    P->>F: Card Charged
+    F-->>M: Fine Paid
+```
 
 ## Departures
 

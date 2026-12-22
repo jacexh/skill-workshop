@@ -31,8 +31,8 @@ The part of a scenario that one context carries, from the event that it takes up
 _Avoid_: step, saga step, integration flow
 
 **Process**:
-How one context runs its part of the scenarios, as the people in it live through it: who acts, what they do, the state that the business reaches, and who needs to know it. `tactical-design` works it out on the way to the commands and Policies, and writes no file of it.
-_Avoid_: technical flow, persisted artifact
+How one context runs its part of the scenarios, as the people in it live through it: who acts, what they do, the state that the business reaches, and who needs to know it. `tactical-design` works it out on the way to the commands and Policies, and keeps of it only the sequence diagrams of what several Aggregates carry together.
+_Avoid_: technical flow, a file of its own
 
 **Command Table**:
 The commands of an Aggregate Root as rows of command, who issues it, the condition that can refuse it, what it changes, and its Domain Event. Every command is a row, and a command is the only way Application changes the Aggregate.

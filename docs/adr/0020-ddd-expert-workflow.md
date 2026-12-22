@@ -50,11 +50,11 @@ written requirement -> strategic-design -> tactical-design -> codify -> guard
 - Each `context.md` states what the context relies on: whom it asks, which events
   it waits for, and what holds until then. A step on one context reads that and
   its scenarios, not the design of its neighbours.
-- The process of a context is worked out and shown, and gets no file. Once the
+- The process of a context is worked out and shown, and gets no file of its own. Once the
   commands and Policies stood, it told the same course a third time, and neither
   `codify` nor `guard` read it. What only it held moved: who issues a command to
-  the command table, departures to `design.md`. The cost: the whole course of a
-  context is read from its Policies, or drawn by the checker with `--draw`.
+  the command table, departures to `design.md`. The courses
+  that several Aggregates carry are kept as sequence diagrams in `design.md`.
 - A limit, a period, or a list of conditions is told once, in the meaning of the
   term that it defines.
 - Concepts are named last. The words of a requirement are its least reliable
@@ -101,8 +101,20 @@ written requirement -> strategic-design -> tactical-design -> codify -> guard
 - A file under `docs/ddd-expert/` holds only what the user has confirmed and
   carries no status of its own, so whoever reads it can rely on it.
 - Each file under `docs/ddd-expert/` has one step that writes it. The files are
-  for the agents that follow them; the user judges one page that the step
-  presents.
+  for the agents that follow them.
+- The user judges sequence diagrams, in which the contexts or the Aggregates
+  stand among the people and the systems outside. In a trial of 2026-12-22 the
+  user was shown the Aggregates and their reasons, never saw the process, and
+  could not judge the design. Until the confirmation they are served from a
+  temporary file by `preview.mjs`, on the user's machine only, because a terminal
+  draws none.
+- The Markdown files are the design, and the confirmed diagrams are part of them:
+  in the scenario file for what crosses contexts, in `design.md` for what several
+  Aggregates carry. A diagram shows how the parts work together, and no
+  condition, invariant, or full state table, so the tables stay the source for
+  `codify` and `guard`. The checker holds every participant, event, and command
+  of a diagram against the tables, and each arrow between Aggregates against a
+  Policy. The cost: a change of a course changes its diagram too.
 - Architecture Design is removed; the granularity rules of `tactical-design` and
   the check in `guard` serve its purpose.
 - Bounded Contexts carry no Core/Supporting/Generic classification. The agent
@@ -148,6 +160,6 @@ written requirement -> strategic-design -> tactical-design -> codify -> guard
   other requirements, with nobody to answer questions. The structure held and
   the dependencies became readable, while the quality of the remit model was
   about that of the three steps. Dropping the process file, the issuer of a
-  command, and the one-page presentation were not run.
+  command, and the sequence diagrams were not run in this form.
 - Several agents on one board, whose differences become questions for the
   user, is wanted and not designed.

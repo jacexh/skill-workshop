@@ -67,6 +67,34 @@ const labelled = (lines, label) => list((lines ?? []).join("\n").match(new RegEx
 const items = lines => (lines ?? []).filter(line => /^- \S/.test(line)).map(line => line.slice(2).trim());
 const list = cell => (cell ?? "").split(",").map(s => s.trim()).filter(Boolean);
 
+// The sequence diagrams of a file: who takes part, and what one sends to another.
+function sequences(text) {
+  return [...text.matchAll(/^```mermaid\s*\n\s*sequenceDiagram([\s\S]*?)^```/gm)].map(([, body]) => {
+    const parts = {};
+    const messages = [];
+    for (const line of body.split("\n").map(l => l.trim())) {
+      const part = line.match(/^(?:create\s+)?(participant|actor)\s+(\S+)(?:\s+as\s+(.+))?$/);
+      const message = line.match(/^([^\s:]+?)\s*(--?)(?:>>|>|x|\))[+-]?\s*([^\s:]+)\s*:\s*(.*)$/);
+      if (part) parts[part[2]] = { name: (part[3] ?? part[2]).split(/<br\s*\/?>/)[0].trim(), actor: part[1] === "actor" };
+      else if (message) messages.push({ from: message[1], to: message[3], dashed: message[2] === "--", names: message[4].split(/<br\s*\/?>/)[0].split(/→|->/).map(s => s.trim()), text: message[4] });
+    }
+    return { parts, messages };
+  });
+}
+// Each message between two declared participants; `known` says whether the design has a participant.
+function walk(where, text, known, check) {
+  const drawn = sequences(text);
+  for (const { parts, messages } of drawn) {
+    for (const { name, actor } of Object.values(parts)) if (!actor && !known(name)) error(where, `a diagram shows "${name}", which the design does not have`);
+    for (const message of messages) {
+      const missing = [message.from, message.to].find(p => !parts[p]);
+      if (missing) error(where, `a diagram uses "${missing}" without declaring it`);
+      else check({ ...message, from: parts[message.from], to: parts[message.to] });
+    }
+  }
+  return drawn.length;
+}
+
 // Legs that name what they come after and what they bring about, against each other. `known` are the states from elsewhere.
 function follow(where, nodes, { ends, open, known, handedOn }) {
   const states = new Set(nodes.flatMap(n => n.states));
@@ -153,6 +181,12 @@ for (const { name, file, legs, ends, open } of relays) {
     contexts[leg.context].takesUp.set(event, file);
     if (!told.has(event)) error(file, `Handovers does not say what "${event}" tells ${leg.context}`);
   }
+  const drawn = walk(file, read(file), part => part in contexts, ({ from, to, dashed, names: [event] }) => {
+    if (dashed || [from, to].some(p => p.actor || contexts[p.name]?.external !== false)) return;
+    if (!legs.some(l => l.context === from.name && l.states.includes(event))) error(file, `a diagram has ${from.name} send "${event}", with which none of its legs ends`);
+    else if (!legs.some(l => l.context === to.name && l.after.includes(event))) error(file, `a diagram has ${to.name} take up "${event}", which none of its legs comes after`);
+  });
+  if (!drawn && new Set(legs.map(l => l.context)).size > 1) warn(file, "no sequence diagram shows how the contexts work together");
   diagrams.push([`## ${name}`, "", "```mermaid", "sequenceDiagram", ...[...new Set(legs.map(l => l.context))].map(c => `    participant ${id(c)} as ${say(c)}`),
     ...legs.flatMap(leg => [`    Note over ${id(leg.context)}: ${say(leg.name)}`, ...leg.states.map(state => {
       const next = [...new Set(legs.filter(l => l.after.includes(state)).map(l => l.context))];
@@ -300,6 +334,32 @@ for (const [name, context] of own.filter(([, c]) => c.designed)) {
     const says = list(row["Issued by"]).includes("Policy");
     if (row["Issued by"] && says !== called) error(aggregateFile, says ? `"${row.Command}" is issued by a Policy, and none in ${file} calls it` : `a Policy in ${file} calls "${row.Command}", and Issued by does not say so`);
   }
+
+  // The sequence diagrams, against the commands, the events, and the Policies.
+  const root = target => context.aggregates.find(a => a.name === target);
+  const leaves = (aggregate, event) => aggregate.commands.some(row => list(row["Domain Event"]).includes(event));
+  const reacts = (event, target, command) => context.policies.some(p => p.Event === event && p.Reaction.split(";").some(r => {
+    const [who, what] = r.split(/[:：]/).map(s => s.trim());
+    return who === target && (command === undefined || what === command);
+  }));
+  const part = target => root(target) || services.includes(target) || queries.includes(target) || target in contexts || target === "Schedule" || context.ports.some(p => p["Application Port"] === target);
+  const drawn = walk(file, read(file), part, ({ from, to, dashed, names, text }) => {
+    const command = names.at(-1);
+    const event = names.length > 1 ? names[0] : undefined;
+    const sender = root(from.name);
+    if (root(to.name) && from.name !== to.name) {
+      const row = root(to.name).commands.find(r => r.Command === command);
+      if (!row) error(file, `a diagram sends "${text}" to ${to.name}, which has no command "${command}"`);
+      else if (from.actor && !list(row["Issued by"]).includes(from.name)) error(file, `a diagram has ${from.name} issue "${command}" of ${to.name}, and Issued by does not say so`);
+      else if (event === undefined && (sender || from.name === "Schedule" || contexts[from.name]?.external === false)) error(file, `a diagram sends "${command}" from ${from.name} to ${to.name} without the event that leads to it`);
+      else if (event !== undefined && !reacts(event, to.name, command)) error(file, `a diagram shows "${event}" lead to ${to.name}: ${command}, and no Policy does so`);
+    }
+    if (!sender || dashed || to.actor || from.name === to.name) return;
+    if (!leaves(sender, names[0])) error(file, `a diagram has ${from.name} send "${names[0]}", which none of its commands leaves behind`);
+    else if (!root(to.name) && !reacts(names[0], to.name) && !waitsFor(contexts[to.name] ?? {}).some(w => w.on === name && w.event === names[0])) error(file, `a diagram shows "${names[0]}" reach ${to.name}, and nothing there takes it up`);
+  });
+  const relayed = context.policies.some(p => p.From !== "Schedule" && context.aggregates.some(a => reacts(p.Event, a.name) && !leaves(a, p.Event)));
+  if (context.relies && relayed && !drawn) warn(file, "no sequence diagram shows how its Aggregates work together");
 
   const quote = words => `"${words.replace(/"/g, "'")}"`;
   const nodes = {};

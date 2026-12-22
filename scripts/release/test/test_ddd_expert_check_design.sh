@@ -65,6 +65,13 @@ expect_error outcome-left    "$A" 's/| Appointment Missed |$/| |/' 'no command o
 expect_error issuer-missing  "$A" 's/^| Cancel | Owner |/| Cancel | |/' 'Commands does not say who issues "Cancel"'
 expect_error issuer-no-policy "$A" 's/^| Cancel | Owner |/| Cancel | Policy |/' '"Cancel" is issued by a Policy, and none in'
 expect_error issuer-unsaid   "$A" 's/^| Send reminder | Policy |/| Send reminder | Front Desk |/' 'calls "Send reminder", and Issued by does not say so'
+# The sequence diagrams against the legs, the commands, and the Policies.
+expect_error drawn-handover  "$S" 's/K->>B: Visit Completed/K->>B: Visit Finished/' 'a diagram has Booking send "Visit Finished", with which none of its legs ends'
+expect_error drawn-part      "$CD" 's/as Invoice<br/as Bill<br/' 'a diagram shows "Bill", which the design does not have'
+expect_error drawn-command   "$CD" 's/O->>I: Pay/O->>I: Settle/' 'which has no command "Settle"'
+expect_error drawn-issuer    "$CD" 's/actor O as Owner/actor O as Vet/' 'a diagram has Vet issue "Pay" of Invoice, and Issued by does not say so'
+expect_error drawn-policy    "$CD" 's/Visit Completed → Issue/Visit Completed → Pay/' 'lead to Invoice: Pay, and no Policy does so'
+expect_error drawn-no-event  "$CD" 's/Visit Completed → Issue/Issue/' 'without the event that leads to it'
 # Each state table against itself and against the commands.
 expect_error dead-end        "$A" 's/^Final: Cancelled, Completed/Final: Cancelled/' 'state "Completed" has no way out'
 expect_error unreachable     "$A" 's/^| Booked | Check in | | Arrived |/| Booked | Check in | | Waiting |/' 'state "Arrived" cannot be reached'
@@ -86,6 +93,7 @@ expect_warning open-state    "$A" 's/^Final: Cancelled, Completed/Final: Cancell
 expect_warning open-question "$B" 's/^# Booking$/&/' 'open question: How late counts as a no-show?'
 
 expect_warning not-taken-in  "$BD" '/^| Vaccination Reported |/d' 'no Policy takes in "Vaccination Reported"'
+expect_warning not-drawn     "$CD" '/^```mermaid/,/^```$/d' 'no sequence diagram shows how its Aggregates work together'
 
 cmp -s "$CHECK" "$ROOT/codex-plugins/ddd-expert/scripts/check-design.mjs" || { echo "the Codex copy of the checker differs"; exit 1; }
-echo "PASS ddd-expert design checker (26 seeded defects, 3 judgment warnings)"
+echo "PASS ddd-expert design checker (32 seeded defects, 4 judgment warnings)"

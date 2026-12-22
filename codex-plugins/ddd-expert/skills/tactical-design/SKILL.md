@@ -13,7 +13,7 @@ Read the [workflow contract](../../references/workflow.md) for how to ask, confi
 
 1. Read `docs/ddd-expert/contexts/<context>/context.md`, the scenarios that `docs/ddd-expert/context-map.md` says this context carries, and the requirement for the rules of its part. What this context has to know of the others stands there; where it does not, the strategic design lacks it, so follow the workflow contract. Then send the `ddd-expert:advisor` agent ([advisor](../../agents/advisor.md)) the responsibility of the context and its scenarios, without a proposal, and ask for the best practice of how such a part runs and how it is designed. Let it work in the background and go on at once: its view and your proposal are formed apart, and meet in step 6.
 
-2. Unfold the part that this context has in each scenario, happy paths first, into its nodes: who acts, what they do, and the state that the business reaches. Then go through the exceptions, and follow each to its end. An exception tests the happy path first: where it shows a wrong order, a wrong party, or a wrong premise, redesign the happy path; otherwise it becomes a branch. An exception that gives another context something new to answer or to wait for changes the strategic design. A part that serves several scenarios alike is one. Done when every outcome of its legs is reached, everything that it waits for is taken up, every state is one that a party of the business can tell, and each is acted on, ends the part, or is handed over. The process is a means to the design and gets no file: its commands, events, and Policies end up in the files below.
+2. Unfold the part that this context has in each scenario, happy paths first, into its nodes: who acts, what they do, and the state that the business reaches. Then go through the exceptions, and follow each to its end. An exception tests the happy path first: where it shows a wrong order, a wrong party, or a wrong premise, redesign the happy path; otherwise it becomes a branch. An exception that gives another context something new to answer or to wait for changes the strategic design. A part that serves several scenarios alike is one. Done when every outcome of its legs is reached, everything that it waits for is taken up, every state is one that a party of the business can tell, and each is acted on, ends the part, or is handed over. The process is a means to the design and gets no file of its own: its commands, events, Policies, and sequence diagrams end up in the files below.
 
 3. Refine the nodes into the commands of the context: the intent, who issues it, a Role or a reaction to another event, the rule by which the business accepts or refuses it, and what changes when the state is reached. What everyone who perceives a state relies on is an invariant that the model must keep. Done when every state has its command, every state from outside the command that takes it in, and every state its invariant where someone relies on one.
 
@@ -27,7 +27,7 @@ Read the [workflow contract](../../references/workflow.md) for how to ask, confi
 
 8. Design the seams of the context: its Domain Services, and the Application seams by the Seams row of the [conformance table](../../references/conformance.md). Walk every part of the process through the whole context, from what it takes up to each of its ends. Done when every part reaches its ends, everyone who perceives a state is told or finds it in a view that the design names, every handover of the scenarios carries what they promise, every course across Roots goes on or is ended when a step cannot be done, every reaction its Policy, and every authority its Port.
 
-9. Present the context as the workflow contract says: how it runs its part from what it takes up to each end, what each Aggregate is and why it stands, what it costs, and each departure from the requirement. Revise until the user confirms. Then add to the terms of `context.md` those that the rules of this design need, and write `design.md` and one `<aggregate-root>.md` for each Root in `docs/ddd-expert/contexts/<context>/`, in English with the templates below. Run `node <this skill's directory>/../../scripts/check-design.mjs docs/ddd-expert`, correct every error, and look into every warning; where an error can be removed only by bending the design, keep the design and report the error. Done when the user has confirmed and every error is corrected or reported.
+9. Present the context as the workflow contract says, with its Aggregates as the parts in the diagrams: how it runs its part from what it takes up to each end, what each Aggregate is and why it stands, what it costs, and each departure from the requirement. Revise until the user confirms. Then add to the terms of `context.md` those that the rules of this design need, and write `design.md` and one `<aggregate-root>.md` for each Root in `docs/ddd-expert/contexts/<context>/`, in English with the templates below. Run `node <this skill's directory>/../../scripts/check-design.mjs docs/ddd-expert`, correct every error, and look into every warning; where an error can be removed only by bending the design, keep the design and report the error. Done when the user has confirmed and every error is corrected or reported.
 
 ## Probes
 
@@ -134,6 +134,24 @@ A Policy reacts to a Domain Event, of this context or another, or to a moment on
 |---|---|---|
 | Loan Long Overdue | Schedule | Loan: Mark lost |
 | Closing Days Announced | City Calendar | Closing Days: keep the announced days |
+
+## Sequences
+
+The sequence diagrams that the user confirmed, one `###` heading each, drawn as the workflow contract says with the Aggregates as participants. Every arrow stands in the tables above and in the Aggregate files, which alone hold the rules.
+
+### A book is lost
+
+```mermaid
+sequenceDiagram
+    actor M as Member
+    participant S as Schedule
+    participant L as Loan<br/>Aggregate
+    participant F as Fines<br/>context
+    M->>L: Borrow
+    L-->>M: Book Borrowed<br/>with its due date
+    S->>L: Loan Long Overdue → Mark lost
+    L->>F: Book Lost<br/>the member owes the book
+```
 
 ## Trade-offs
 

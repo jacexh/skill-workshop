@@ -30,7 +30,19 @@ Settle each challenge of the advisor by the scenario that it names: change the p
 
 ## Presentation
 
-The files are written for the agents that follow them; the user judges what you show. When a step presents its result, give one page that reads on its own: how the business is divided and runs, what each part decides, and where it leaves the requirement. Put first what would change the model if the user disagreed, and leave the details to the files.
+A user judges a design by watching the business run through it, so a step presents its result as sequence diagrams first. Under each, name what the user can judge by it. After them come what each part is and why it stands, what the design costs, and where it leaves the requirement. The rules of a single part are not in a diagram; tell those that would change the model if the user disagreed.
+
+Draw what several parts have to carry together, because one hands on to another or waits for an answer from outside; what one part does alone stands in its tables. Draw such a scenario from its start to its end, and draw apart each exception that ends it differently and changes who holds what in the end.
+
+A diagram names what the design names:
+
+- **Participants**: the Aggregates and Domain Services of one context, or the contexts in a scenario, among the Roles as `actor`, the external systems, and `Schedule`. The name comes first, and what it is may follow after `<br/>`.
+- **A solid arrow** is an event and the command that it leads to, `<Domain Event> → <Command>`, which is the Policy between them; the command alone where a Role gives it, or where a Domain Service or a Port answers at once; the event alone where another context takes it up. Its meaning for the business may follow after `<br/>`.
+- **A dashed arrow** is what someone sees or reads, from where it stands to who reads it.
+
+A message that has no name shows what the design still lacks.
+
+Until the user confirms, the presentation is Markdown in a temporary file outside the project. Keep [the preview server](../scripts/preview.mjs) running on it in the background with `node <plugin directory>/scripts/preview.mjs <file>`, and give the user the address that it prints. A revision changes the file, and the user reloads the page. In the conversation, say only what would change the model if the user disagreed, and ask for the confirmation. Once confirmed, write the diagrams into the design files with the rest, and stop the server.
 
 Make the current question easy to find. Use these markers with bold labels in the user's language. A question always comes with its recommendation; use the other markers only when the turn needs them:
 
