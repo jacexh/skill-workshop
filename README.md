@@ -91,7 +91,7 @@ installations replace the plugin once, as each track's README describes.
 ├── codex-plugins/
 │   ├── ddd-expert/               # Codex track: standalone DDD/backend skills
 │   └── test-expert/              # Codex track: test design and pruning
-├── CONTEXT.md                    # Project glossary
+├── GLOSSARY.md                   # Project glossary
 ├── docs/
 │   └── agents/                   # Agent workflow configuration
 │       ├── issue-tracker.md
