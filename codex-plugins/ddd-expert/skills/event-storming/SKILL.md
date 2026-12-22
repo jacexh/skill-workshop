@@ -17,7 +17,7 @@ Read the [workflow contract](../../references/workflow.md) for how to ask, confi
 
 3. Consult the `ddd-expert:advisor` agent ([advisor](../../agents/advisor.md)) in two calls, so that its view is formed before it sees your proposal. First send the requirement, and ask for the best practice of how such a business runs. Then, in a fresh call, send the requirement, its view, and the scenarios, and ask it to challenge them. Done when every challenge has changed the process or has its answer.
 
-4. Show the user the whole process in the tables of the template, in the user's language, with what you inferred and each departure from the requirement with its reason. Then ask the questions that remain. Once the user confirms, write `docs/ddd-expert/process.md` in English, and run `node <this skill's directory>/../../scripts/check-design.mjs docs/ddd-expert --draw`, which also draws its sequence diagrams. Done when the user has confirmed and the checker reports no error.
+4. Show the user the whole process in the tables of the template, in the user's language, with what you inferred and each departure from the requirement with its reason. Then ask the questions that remain. Once the user confirms, write `docs/ddd-expert/process.md` in English, and run `node <this skill's directory>/../../scripts/check-design.mjs docs/ddd-expert`. Done when the user has confirmed and the checker reports no error.
 
 <process-template>
 

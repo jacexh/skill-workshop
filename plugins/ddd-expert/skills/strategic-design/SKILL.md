@@ -21,7 +21,7 @@ Read the [workflow contract](../../references/workflow.md) for how to ask, confi
 
 5. Send the process, the concepts, and the contexts to the `ddd-expert:advisor` agent ([advisor](../../agents/advisor.md)), and ask it to challenge them. Done when every challenge has changed the model or has its answer.
 
-6. Present the whole model once, each boundary with the fact that keeps it apart, and revise until the user confirms. Write `docs/ddd-expert/context-map.md` and one `docs/ddd-expert/contexts/<context>/context.md` per context that is not external, in English with the templates below, and move each open question of the process to the context that it concerns. Run `node <this skill's directory>/../../scripts/check-design.mjs docs/ddd-expert --draw`. Done when the user has confirmed and the checker reports no error.
+6. Present the whole model once, each boundary with the fact that keeps it apart, and revise until the user confirms. Then write `docs/ddd-expert/context-map.md` and one `docs/ddd-expert/contexts/<context>/context.md` per context that is not external, in English with the templates below, and move each open question of the process to the context that it concerns. Run `node <this skill's directory>/../../scripts/check-design.mjs docs/ddd-expert`. Done when the user has confirmed and the checker reports no error.
 
 ## Probes
 

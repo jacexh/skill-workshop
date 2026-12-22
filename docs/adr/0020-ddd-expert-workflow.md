@@ -85,6 +85,8 @@ written requirement -> event-storming -> strategic-design -> tactical-design -> 
   the design, and runs by explicit invocation so it does not compete with code
   review.
 - `using-house-style` is its own skill and applies with or without a design.
+- A file under `docs/ddd-expert/` holds only what the user has confirmed and
+  carries no status of its own, so whoever reads it can rely on it.
 - Each file under `docs/ddd-expert/` has one step that writes it. The one
   exception is that `tactical-design` clears internal nodes from `process.md`.
 - Architecture Design is removed; the granularity rules of `tactical-design` and

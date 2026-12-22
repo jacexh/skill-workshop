@@ -19,7 +19,7 @@ Settle each challenge of the advisor by the scenario that it names: change the p
 - Write an answer of the user beside the decision that it carries, in the file that the next step reads. Mark a recommendation that the user followed as followed, apart from a fact that the user gave. `process.md` holds how the business runs, and the later files say who keeps it, without telling it again.
 - Keep each fact in one file. A later step that writes a fact into its own file moves it there, and the earlier file keeps a link in its place.
 - Derive what follows from what the user said. Show a conclusion that you drew from an answer as a 🔄 Change of its own, worded as a consequence for the model and not as a fact of the business, so that the user can reject it.
-- What a file holds is settled once the user has confirmed it; reconfirm only what changed since.
+- A file holds only what the user has confirmed: write it once the user confirms, and not before. What it holds is settled; a later change to it, also one that the checker calls for, is confirmed first when it changes what the user confirmed.
 
 ## Moving between steps
 
