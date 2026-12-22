@@ -11,7 +11,7 @@ Read the [workflow contract](../../references/workflow.md) for how to ask, confi
 
 ## Process
 
-1. Settle whom the business serves, its scale, and its stage, and ask the user where the requirement does not say. Then lay out the process breadth first. From the requirement and what the repository already holds about the business, find every scenario, what a party of the business wants from the moment it sets out, and give each its happy path before going into any of them. Where a solution of the requirement serves a scenario badly, propose a better one. Done when every statement of the requirement has its place in a scenario, or is set aside with a reason, and every happy path reaches what its party wants.
+1. Lay out the process breadth first. From the requirement and what the repository already holds about the business, find every scenario, what a party of the business wants from the moment it sets out, and give each its happy path before going into any of them. Where a solution of the requirement serves a scenario badly, propose a better one. Done when every statement of the requirement has its place in a scenario, or is set aside with a reason, and every happy path reaches what its party wants.
 
 2. Go into each scenario through its exceptions, and follow each to its end. An exception tests the happy path first: where it shows a wrong order, a wrong party, or a wrong premise, go back and redesign the happy path; otherwise it becomes a branch. Done when every exception has changed a happy path or become a branch, and every state is one that a party of the business can tell, and is acted on or ends its scenario.
 
@@ -22,12 +22,6 @@ Read the [workflow contract](../../references/workflow.md) for how to ask, confi
 <process-template>
 
 # Process
-
-## Business
-
-One or two sentences: whom the business serves, its scale, and its stage.
-
-The public library of one town, with two desks and about three thousand members; its first system.
 
 ## Scenarios
 
@@ -46,8 +40,8 @@ A member takes a book home, until it is back on the shelf or lost.
 
 | After | Who | Behaviour | State | Perceived by |
 |---|---|---|---|---|
-| | Member | Borrow a book | Book Borrowed | Desk |
-| Book Borrowed | Member | Hand the book in | Book Handed In | Desk |
+| | Member | Borrow a book | Book Borrowed | Desk, Product |
+| Book Borrowed, Loan Renewed | Member | Hand the book in | Book Handed In | Desk |
 | Book Handed In | Desk | Inspect the book | Book Returned | Member |
 
 Otherwise:
@@ -55,7 +49,8 @@ Otherwise:
 | After | Who | Behaviour | State | Perceived by |
 |---|---|---|---|---|
 | | Member | Borrow a book | An overdue loan: Loan Refused | Member |
-| Book Borrowed | Desk | Give up on a book thirty days overdue | Book Lost | Member, Purchasing |
+| Book Borrowed, Loan Renewed | Member | Ask for more time | Loan Renewed | Desk, Product |
+| Book Borrowed, Loan Renewed | Product | Give up on a book thirty days overdue | Book Lost | Member, Purchasing |
 | Book Handed In | Desk | Inspect the book | Damaged: Book Withdrawn | Member, Purchasing |
 
 Ends: Loan Refused, Book Returned, Book Withdrawn, Book Lost

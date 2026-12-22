@@ -67,9 +67,6 @@ written requirement -> event-storming -> strategic-design -> tactical-design -> 
   coordination. Reason: before this rule two remit runs gave the wallet nine and
   eleven Domain Services, most of which only changed several Aggregates at once;
   the run with it had two, one of which changes several.
-- The design fits the scale and the stage of the business, which `process.md`
-  states. Nearly every challenge of the advisor had added a rule, a record, or a
-  step, as for the most complete product of the field.
 - A context, an event, and an Aggregate each stand for a decision of this
   business. What another authority decides stays with it: no context, event, or
   Root is made of it, its facts are passed to the commands that read them, and a
@@ -104,6 +101,10 @@ written requirement -> event-storming -> strategic-design -> tactical-design -> 
   sees the proposal; `strategic-design` has it challenge the contexts once. The
   step settles each challenge by the scenario that it names and asks the user
   only for a fact of the business; the user confirms the whole of each step.
+- The advisor is pragmatic: it fits its advice to the scale and the stage of the
+  business as far as it can read them, and names what a proposal can do without.
+  Nearly every challenge had added a rule, a record, or a step, as for the most
+  complete product of the field. No step asks the user for the scale.
   Reason: a user who cannot recall an answer can often recognize one among the
   practices of the field, and a view formed apart from the modelling agent
   catches premises the agent made up. A prompt the skill pasted into a subagent
@@ -129,7 +130,7 @@ written requirement -> event-storming -> strategic-design -> tactical-design -> 
   accepts it, and a change to how its business runs enters at `event-storming`.
 - The evidence for the 2026-12-22 amendment is one case, remit, on which the
   drafts were tuned, with one run per draft and nobody to answer questions. The
-  advice by scale and the last wording changes were not run at all. Whether the
+  pragmatic advice and the last wording changes were not run at all. Whether the
   flow serves another requirement as well is open.
 - Several agents on one board, whose differences become questions for the
   user, is wanted and not designed.

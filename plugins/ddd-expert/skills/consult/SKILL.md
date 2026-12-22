@@ -15,13 +15,13 @@ DDD Expert starts from a written requirement: a spec, user stories, an issue, or
 
 1. Read the request, the requirement it names, and what `docs/ddd-expert/` already holds.
 
-2. Choose the earliest step in the table whose "Begin here when" holds. A change to a designed product enters at the earliest file it changes and moves forward from there.
+2. Choose the earliest step in the table whose "Begin here when" holds. A change to a designed product enters at the earliest file it changes and moves forward from there. Where a designed product has no `process.md`, a request that changes how the business runs has only the scenarios that it touches worked out.
 
 3. Tell the user in one line which step this is and why, then open that step's skill and follow it. How the design steps ask, confirm, and move between steps is in the [workflow contract](../../references/workflow.md).
 
 | Step | Writes | Begin here when |
 |---|---|---|
-| [event-storming](../event-storming/SKILL.md) | `process.md` | How the business runs is not worked out yet, or the request changes a scenario or a state. |
+| [event-storming](../event-storming/SKILL.md) | `process.md` | Nothing is designed for the requirement yet, or the request changes a scenario or a state. |
 | [strategic-design](../strategic-design/SKILL.md) | `context-map.md`, `contexts/<context>/context.md` | The process is confirmed and not divided yet, or the request changes a boundary or a term. |
 | [tactical-design](../tactical-design/SKILL.md) | `contexts/<context>/design.md`, `contexts/<context>/<aggregate-root>.md` | The contexts are decided, and the request needs an Aggregate, a command, a rule, or a seam that the design does not hold. |
 | [codify](../codify/SKILL.md) | code and tests | The design holds everything the request needs. |

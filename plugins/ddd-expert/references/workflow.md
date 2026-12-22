@@ -6,7 +6,7 @@ How `event-storming`, `strategic-design`, and `tactical-design` ask, confirm, an
 
 The process and the model are yours to propose whole, to defend with a reason, and to change when a case speaks against them. The user holds the facts of the business, and confirms or rejects what each step presents: how the business runs, how it is divided, and what carries it.
 
-Design for the scale and the stage that `process.md` states under Business, and send them with every consultation of the advisor.
+Settle each challenge of the advisor by the scenario that it names: change the proposal where the scenario goes better without what you proposed, and ask the user only where a fact of the business decides.
 
 ## Asking and confirming
 
@@ -23,7 +23,7 @@ Design for the scale and the stage that `process.md` states under Business, and 
 
 ## Moving between steps
 
-- Each step reads what the earlier steps wrote and writes its own files. What the user confirmed in them is settled.
+- Each step reads what the earlier steps wrote and writes its own files. What the user confirmed in them is settled. A step that is done goes on to the next one in the order of `consult`, and from `tactical-design` on one context at a time.
 - The steps are joined by what they hand over. Every state of `process.md` becomes an event of one context, every behaviour that brings one about has one owner in the design of that context, everyone who perceives a state is served, and every scenario is walked again through the finished design. What finds no place in the next step shows a fault in one of the two.
 - A question that waits for the user is recorded under Open Questions in `process.md`, and from `strategic-design` on in the `context.md` of the context that it concerns, and the step that needs its answer asks it. An answered question leaves the list. One that the user leaves undecided is marked `(left open by the user)`: it holds no step back, nothing is designed on it, no file states it as decided, and what waits for it says so.
 - A step that must change what an earlier step concluded first tells which kind of change it is. One that only registers what the user has confirmed, such as a new term, a name, or a node that `tactical-design` clears from `process.md`, is named to the user and made. One that puts an earlier decision in doubt, such as a scenario, a boundary, an Aggregate, or what a concept means, stops the step: show the user the evidence and ask again with the probes of the step that made the decision. Once the user confirms a change, bring every file that still states the old decision, earlier or later, in line with the new one, and name each code area that no longer matches.

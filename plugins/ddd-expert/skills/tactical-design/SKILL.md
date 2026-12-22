@@ -11,7 +11,7 @@ Read the [workflow contract](../../references/workflow.md) for how to ask, confi
 
 ## Process
 
-1. Read `docs/ddd-expert/process.md`, `docs/ddd-expert/context-map.md`, and `docs/ddd-expert/contexts/<context>/context.md`. When they lack what a rule needs, or the design puts an earlier decision in doubt, follow the workflow contract.
+1. Read `docs/ddd-expert/process.md`, `docs/ddd-expert/context-map.md`, `docs/ddd-expert/contexts/<context>/context.md`, and what its neighbours on the map have written. When they lack what a rule needs, or the design puts an earlier decision in doubt, follow the workflow contract.
 
 2. Take the nodes of the process whose states this context decides or takes in from an external system, and refine them into its commands: the intent, who issues it, a Role or a reaction to another event, the rule by which the business accepts or refuses it, and what changes when the state is reached. What everyone who perceives a state relies on is an invariant that the model must keep. Done when every event of the context has its command, every state from outside the command that takes it in, and every state its invariant where someone relies on one.
 
@@ -19,7 +19,7 @@ Read the [workflow contract](../../references/workflow.md) for how to ask, confi
 
 4. Give each act its carrier with the Carrier, Identity, and Place probes, and then settle with the Strength probe how each course that spans several Aggregates goes from one to the next. Aggregates work together by their Domain Events: each says what became of a command that another waits for, a refusal as well as a success, and the other goes on by its own command. Done when every command has one carrier, every command whose outcome another Aggregate waits for leaves an event, and every Aggregate Root, Domain Service, and Entity still is what its sentence says.
 
-5. Consult the `ddd-expert:advisor` agent ([advisor](../../agents/advisor.md)) in two calls, so that its view is formed before it sees your proposal. First send the scenarios of the process that this context has a part in and its responsibility, and ask for the best practice of its design. Then, in a fresh call, send the same scenarios, its view, the sentences, and the carriers of every command, and ask it to challenge them. Settle each challenge by the scenario that it names, and change the model where the scenario goes better without what you proposed; ask the user only where a fact of the business decides. Done when every challenge has changed the model or has its answer.
+5. Consult the `ddd-expert:advisor` agent ([advisor](../../agents/advisor.md)) in two calls, so that its view is formed before it sees your proposal. First send the scenarios of the process that this context has a part in and its responsibility, and ask for the best practice of its design. Then, in a fresh call, send the same scenarios, its view, the sentences, and the carriers of every command, and ask it to challenge them. Done when every challenge has changed the model or has its answer.
 
 6. Settle the Aggregate Roots one at a time. For each, settle the probes that its boundary depends on, and describe it with the aggregate template: its commands, a state table where the business treats it differently by stage, its invariants, and its inner concepts. Every fact that a rule needs at the moment it decides is held by the Root or passed to the command, and a fact that another context decides is passed. Tell, Don't Ask: a decision that a caller would make by reading the Root is a command of the Root. Walk the scenarios of the process that reach it. Each scenario that it serves badly, and each stage in which it waits for another party, is a trade-off: decide it, and record what it costs. Ask each open question that it depends on, and write `docs/ddd-expert/contexts/<context>/<aggregate-root>.md` in English with the template below. Done when every concept is a written Root, part of one, an act that one or a Domain Service carries, or no decision of this business, and every rule is a condition, a state move, or an invariant of exactly one Root, or belongs to a Domain Service.
 
@@ -52,13 +52,14 @@ Two or three sentences: first what this Aggregate is, as the business says it, t
 
 ## Commands
 
-Every command of the Aggregate Root. `Accepted when` is the rule that can refuse it, decided from what the Aggregate holds and the facts passed in. `Changes` is what it does, in the words of the business. A command that ends differently by case names each Domain Event it may leave, separated by commas. A command that only takes over a decision of another context leaves no Domain Event.
+Every command of the Aggregate Root. `Accepted when` is the rule that can refuse it, decided from what the Aggregate holds and the facts passed in. `Changes` is what it does, in the words of the business. A command that ends differently by case names each Domain Event it may leave, separated by commas. A command that only takes over what another context or an external system decided leaves one only where another Aggregate waits for it.
 
 | Command | Accepted when | Changes | Domain Event |
 |---|---|---|---|
-| Borrow | The member has no overdue loan | Starts the loan with its due date | Book Borrowed |
+| Borrow | The member has no overdue loan | Starts the loan with its due date, or refuses it | Book Borrowed, Loan Refused |
 | Renew | Fewer than two renewals, and not overdue | Moves the due date | Loan Renewed |
-| Return | | Ends the loan with its return date | Book Returned |
+| Hand in | | Keeps the day on which the book came back | Book Handed In |
+| Inspect | Handed in | Ends the loan, and takes a damaged book out of lending | Book Returned, Book Withdrawn |
 | Mark lost | Thirty days overdue | Ends the loan as lost | Book Lost |
 
 ## States
@@ -68,10 +69,13 @@ Only where the business treats the Aggregate differently by stage. One row per m
 | From | Command | When | To |
 |---|---|---|---|
 | (new) | Borrow | | Borrowed |
-| Borrowed | Return | | Returned |
+| Borrowed | Renew | | Borrowed |
+| Borrowed | Hand in | | Handed In |
+| Handed In | Inspect | Sound | Returned |
+| Handed In | Inspect | Damaged | Withdrawn |
 | Borrowed | Mark lost | | Lost |
 
-Final: Returned, Lost
+Final: Returned, Withdrawn, Lost
 
 ## Invariants
 
@@ -105,7 +109,7 @@ One line per Domain Service, `- <Name>: ...`: the act or decision that it carrie
 
 ### Query Repositories
 
-Only those that read across Aggregates, keep a copy of what another authority decides, or show a state to a party that looks for it.
+Those that read across Aggregates or keep a copy of what another authority decides, and that of an Aggregate Root where a party looks for a state in it.
 
 | Query Repository | Reads |
 |---|---|

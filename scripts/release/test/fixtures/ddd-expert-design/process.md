@@ -1,9 +1,5 @@
 # Process
 
-## Business
-
-One small animal clinic with three vets; its first system.
-
 ## Scenarios
 
 ### Visiting the clinic

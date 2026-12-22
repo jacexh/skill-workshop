@@ -17,11 +17,11 @@ Read the [workflow contract](../../references/workflow.md) for how to ask, confi
 
 3. Draw the Bounded Contexts with the probes below: start from one context, and keep a boundary only where a probe separates the two sides. Every context decides something of this business: what the product only carries out through an external system, or only keeps from one, is part of the context that needs it. Assign every state of the process, as an event, to exactly one context; a concept whose events fall on both sides of a boundary is two concepts. What an external system decides, whether a fact that it reports or a rule that it sets, stays with that system and is no event of a context. Done when every context has the fact that keeps it apart.
 
-4. Derive the Context Map: which context depends on which, and what each downstream relies on. A party that perceives a state of another context is such a dependency. Every effect that leaves the product, such as money moved or a message sent, is served by a real external system. Done when every relationship and every external system is named, or recorded as an open question.
+4. Derive the Context Map: which context depends on which, and what each downstream relies on. A party that perceives a state of another context is such a dependency, and so is a state that an external system reports, for the one context that takes it in. Every effect that leaves the product, such as money moved or a message sent, is served by a real external system. Done when every relationship and every external system is named, or recorded as an open question.
 
 5. Send the process, the concepts, and the contexts to the `ddd-expert:advisor` agent ([advisor](../../agents/advisor.md)), and ask it to challenge them. Done when every challenge has changed the model or has its answer.
 
-6. Present the whole model once, each boundary with the fact that keeps it apart, and revise until the user confirms. Write `docs/ddd-expert/context-map.md` and one `docs/ddd-expert/contexts/<context>/context.md` per context that is not external, in English with the templates below, and move each open question of the process to the context that it concerns. Run `node <this skill's directory>/../../scripts/check-design.mjs docs/ddd-expert`. Done when the user has confirmed and the checker reports no error.
+6. Present the whole model once, each boundary with the fact that keeps it apart, and revise until the user confirms. Write `docs/ddd-expert/context-map.md` and one `docs/ddd-expert/contexts/<context>/context.md` per context that is not external, in English with the templates below, and move each open question of the process to the context that it concerns. Run `node <this skill's directory>/../../scripts/check-design.mjs docs/ddd-expert --draw`. Done when the user has confirmed and the checker reports no error.
 
 ## Probes
 
@@ -77,10 +77,14 @@ One row per concept of this context, and per value that a rule reads. A rule tha
 
 ## Events
 
-The states of `process.md` that this context decides, as events, names only, in the order of time. `tactical-design` uses these names for its Domain Events.
+The states of `process.md` that this context decides, as events, names only, in the order of time. `tactical-design` uses these names for its Domain Events, and adds those that only the inside of the context needs.
 
 - Book Borrowed
+- Loan Refused
+- Loan Renewed
+- Book Handed In
 - Book Returned
+- Book Withdrawn
 - Book Lost
 
 ## Open Questions
