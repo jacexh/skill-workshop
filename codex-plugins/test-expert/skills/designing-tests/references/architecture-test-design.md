@@ -17,7 +17,7 @@ For the relevant flow, identify:
 - failure behavior: commit, retry, timeout, compensation, and recovery guarantees
 - qualities: specified consistency, durability, latency, or other measurable goals
 
-Feed these claims into the main skill's Intent and Risk, then Evidence. Missing
+Feed these claims into the main skill's Claims and Risk, then Evidence. Missing
 ownership, ordering, retry, or quality policy is an unresolved expectation;
 implementation evidence alone cannot establish the intended policy.
 

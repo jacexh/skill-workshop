@@ -17,6 +17,7 @@ Load this leaf with [database.md](database.md) in a service on MySQL. The adopte
 - Short bounded text uses `varchar(n)`. `text` is for large text that the record owns and no query path indexes in full.
 - A time column is `bigint` Unix milliseconds in UTC.
 - Ordinary scalar columns are `NOT NULL` with an explicit default: `''` for strings, `0` for numbers and times. `text`, `blob`, and other types whose default support varies by version are `NOT NULL` without a default, and every `INSERT` supplies the value. A column added to a live table may stay nullable until its backfill completes (Online Changes).
+- A column is nullable where its default would not mean the same as no value: a discount that is not set is `NULL`, since `0` is a discount of zero, while `0` in `deleted_at` can only mean an active row.
 - A JSON field that is a query key becomes a generated column with an index.
 - Tables use `utf8mb4_0900_bin`, so identifiers and text compare byte for byte (case-sensitively, `NO PAD`), matching PostgreSQL. A case-insensitive business key is stored normalized in the Domain, or indexed explicitly with `utf8mb4_0900_ai_ci`.
 

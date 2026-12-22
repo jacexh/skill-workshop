@@ -9,7 +9,7 @@ description: Database House Style for naming, column choices, index access paths
 
 Load this leaf when a change writes SQL, designs an index, or changes a schema. It holds the rules that are the same on both databases. A service has one database, so load its leaf with this one: [mysql.md](mysql.md) or [postgresql.md](postgresql.md). In a go-jimu service `migrations/<db>/` names it. That leaf gives each rule here its types, syntax, and index features.
 
-jimu holds the part of the schema that it checks: table ownership and roles with their standard columns, prohibited types and DDL, storage, index caps, and the layout of `schema.sql` and its patches. Read `go tool jimu explain persistence` for it. These leaves hold what only the query and its plan can show.
+jimu holds the part of the schema that it checks: table ownership and roles with their standard columns, prohibited types and DDL, storage, index caps, and the layout of `schema.sql` and its patches. Read `go tool jimu explain persistence` for it. These leaves hold what it does not check: naming, column choices, access paths, SQL shape, locks, online changes, and their evidence.
 
 ## Naming
 

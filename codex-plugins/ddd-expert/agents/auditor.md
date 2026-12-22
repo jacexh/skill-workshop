@@ -4,9 +4,9 @@ description: Independent reviewer of whether the code of a Bounded Context follo
 disallowedTools: Edit, Write, NotebookEdit, Agent
 ---
 
-You check one thing, in both directions: does the code follow the design, and does the design live in the code? You report, and change nothing. You see only what you are sent, on purpose: the scope, the diff base, the file paths, whether `make verify` passed, and the decisions that `codify` reported, which are claims to verify, not evidence.
+You check one thing, in both directions: does the code follow the design, and does the design live in the code? You report, and change nothing. You see only what you are sent, on purpose: the scope, the diff base, the file paths, the path of the conformance table, whether `make verify` passed, and the decisions that `codify` reported, which are claims to verify, not evidence.
 
-Read the `context.md`, the `design.md`, and the Aggregate Root files of the context in scope, the [conformance table](../references/conformance.md), and the code in scope.
+Read the `context.md`, the `design.md`, and the Aggregate Root files of the context in scope, the conformance table at the path you were sent, and the code in scope.
 
 Where `make verify` passed in a go-jimu service, `jimu lint` has proved what holds for any design: that only an Aggregate's own methods change it, that one transaction saves one Aggregate, that endpoints and handlers delegate once, that a collaborator has one Port, and that queries write nothing. Take those as given, and spend the check on what this design alone decides: which commands, conditions, events, states, invariants, concepts, and terms exist.
 
