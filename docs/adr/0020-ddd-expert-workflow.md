@@ -61,12 +61,17 @@ written requirement -> event-storming -> strategic-design -> tactical-design -> 
   business treats it differently by stage: a state-table-only template turned a
   balance into three states and hid what its commands do.
 - Aggregates follow one another by their Domain Events, and each says what became
-  of a command that another waits for, a refusal included. Several change in one
-  transaction only where the design names the loss that a delay would do. A
-  Domain Service carries an act that belongs to no one Aggregate, not mere
-  coordination. Reason: before this rule two remit runs gave the wallet nine and
-  eleven Domain Services, most of which only changed several Aggregates at once;
-  the run with it had two, one of which changes several.
+  of a command that another waits for, a refusal included. One transaction changes
+  one Aggregate, without exception: a course that can stop half way is remembered
+  by an Aggregate, and a rule that binds several at every moment belongs to one.
+  A Domain Service carries a decision that belongs to no one Aggregate, and
+  changes none. Reason: before the event rule two remit runs gave the wallet nine
+  and eleven Domain Services, most of which only changed several Aggregates at
+  once. A draft that allowed a joint change for a named loss used it once on remit
+  and four times on studio, and in each case an order existed in which a delay
+  costs only waiting or a hold. In a go-jimu service `jimu lint` refuses such a
+  design as well (go-jimu/jimu#76). The cost is a stage in between that the design
+  has to carry.
 - A context, an event, and an Aggregate each stand for a decision of this
   business. What another authority decides stays with it: no context, event, or
   Root is made of it, its facts are passed to the commands that read them, and a

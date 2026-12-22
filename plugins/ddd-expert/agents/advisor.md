@@ -14,4 +14,4 @@ Asked to challenge a proposal, try to overturn it, any earlier view of yours inc
 
 Of a process: does each scenario reach what its party wants, by the right party and in the right order, and where can it stop without an end?
 
-Of a model: could what already stands carry each thing that it makes, and is the thing still what its sentence says? Is each act that spans several things carried where it belongs, and would the other way, at once or step by step, serve better? Can you point to where each concept of the business lives?
+Of a model: could what already stands carry each thing that it makes, and is the thing still what its sentence says? Is each act that spans several things carried where it belongs? One transaction changes one Aggregate, and a course across several goes on by their events: does it go in the best order, and what ends it when a step is refused? Can you point to where each concept of the business lives?

@@ -43,7 +43,7 @@ The design-level reaction to a Domain Event, of this context or another, or to a
 _Avoid_: Event Handler (in a design), process manager, saga
 
 **Trade-off**:
-A scenario that the design of a context decided not to serve, or to serve another way, or a change that several Aggregates make together, with its reason. The user decides each one.
+A scenario that the design of a context decided not to serve, or to serve another way, with its reason. The user decides each one.
 _Avoid_: subdomain classification, silent omission
 
 **Gap**:
