@@ -22,12 +22,20 @@ _Avoid_: deployment pipeline, publish script
 
 ### DDD Expert Workflow
 
-**Story**:
-The Big Picture EventStorming working view of one requirement, told as one concrete case: events in the order of time, with the states and concepts that the requirement leaves implicit, pivotal events, Roles, external systems, and hotspots. `strategic-design` tells it in the conversation and writes only the accepted concepts and contexts.
-_Avoid_: user journey, requirements document, persisted artifact
+**Scenario**:
+What a party of the business wants, from the moment it sets out to every way it may end. `context-map.md` lists each one; where several contexts carry it, `strategic-design` writes its legs.
+_Avoid_: story, user journey, use case
+
+**Leg**:
+The part of a scenario that one context carries, from the event that it takes up to the outcomes that it may hand on. How the context does so is its Process.
+_Avoid_: step, saga step, integration flow
+
+**Process**:
+How one context runs its part of the scenarios, as the people in it live through it: who acts, what they do, the state that the business reaches, and who needs to know it. `tactical-design` works it out on the way to the commands and Policies, and keeps of it only the sequence diagrams of what several Aggregates carry together.
+_Avoid_: technical flow, a file of its own
 
 **Command Table**:
-The commands of an Aggregate Root as rows of command, the condition that can refuse it, what it changes, and its Domain Event. Every command is a row, and a command is the only way Application changes the Aggregate.
+The commands of an Aggregate Root as rows of command, who issues it, the condition that can refuse it, what it changes, and its Domain Event. Every command is a row, and a command is the only way Application changes the Aggregate.
 _Avoid_: method list, use case list
 
 **State Table**:
@@ -69,7 +77,7 @@ An intention-revealing business operation owned by one Aggregate Root. It states
 _Avoid_: state-qualified scenario branch, CRUD operation, method signature, application workflow
 
 **Business Role**:
-A participant whose business decision rights are defined in one Bounded Context. `strategic-design` places the Role in the story without equating it to an IAM identity.
+A participant whose business decision rights are defined in one Bounded Context. `tactical-design` names the Role that issues a command without equating it to an IAM identity.
 _Avoid_: generic Actor, IAM principal, transport identity
 
 **Event-triggered Command**:
