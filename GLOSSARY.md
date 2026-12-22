@@ -22,12 +22,20 @@ _Avoid_: deployment pipeline, publish script
 
 ### DDD Expert Workflow
 
+**Scenario**:
+What a party of the business wants, from the moment it sets out to every way it may end. `context-map.md` lists each one; where several contexts carry it, `strategic-design` writes its legs.
+_Avoid_: story, user journey, use case
+
+**Leg**:
+The part of a scenario that one context carries, from the event that it takes up to the outcomes that it may hand on. How the context does so is its Process.
+_Avoid_: step, saga step, integration flow
+
 **Process**:
-How the business runs, as the people in it live through it: scenarios of nodes, each with who acts, what they do, the state that the business reaches, and who needs to know it. `event-storming` works it out with the user and writes `process.md`; what no party of the business can tell is outside it.
-_Avoid_: story, user journey, technical flow
+How one context runs its part of the scenarios, as the people in it live through it: who acts, what they do, the state that the business reaches, and who needs to know it. `tactical-design` works it out on the way to the commands and Policies, and writes no file of it.
+_Avoid_: technical flow, persisted artifact
 
 **Command Table**:
-The commands of an Aggregate Root as rows of command, the condition that can refuse it, what it changes, and its Domain Event. Every command is a row, and a command is the only way Application changes the Aggregate.
+The commands of an Aggregate Root as rows of command, who issues it, the condition that can refuse it, what it changes, and its Domain Event. Every command is a row, and a command is the only way Application changes the Aggregate.
 _Avoid_: method list, use case list
 
 **State Table**:
@@ -69,7 +77,7 @@ An intention-revealing business operation owned by one Aggregate Root. It states
 _Avoid_: state-qualified scenario branch, CRUD operation, method signature, application workflow
 
 **Business Role**:
-A participant whose business decision rights are defined in one Bounded Context. `event-storming` places the Role in the process without equating it to an IAM identity.
+A participant whose business decision rights are defined in one Bounded Context. `tactical-design` names the Role that issues a command without equating it to an IAM identity.
 _Avoid_: generic Actor, IAM principal, transport identity
 
 **Event-triggered Command**:

@@ -26,34 +26,42 @@ question at a time, and one owner per file.
 ### Flow
 
 ```text
-written requirement -> event-storming -> strategic-design -> tactical-design -> codify -> guard
+written requirement -> strategic-design -> tactical-design -> codify -> guard
 ```
 
 - The plugin starts from a written requirement and gathers none itself. It keeps
   no copy of the requirement or its business rules; the requirement and the code
   hold them. `consult` is the entry and picks the step a request begins at.
-- `event-storming` works out how the business runs, at the Process Modelling
-  level of EventStorming, and writes `process.md`. The flow had assumed that a
-  requirement already holds a sound process. On the remit trials it did not: it
-  held contradictions, missing ends, and solutions that served the business
-  badly, and the later steps modelled them as they stood. The step is its own so
-  that no step runs several EventStorming levels at once, as an earlier draft of
-  `strategic-design` did.
-- The process is laid out breadth first, happy paths before exceptions, and an
-  exception may overturn a happy path. Its nodes are who acts, what they do, the
-  state that the business reaches, and who needs to know it. It holds only what
-  a party of the business can tell; `tactical-design` clears from it what turns
-  out to be internal.
-- The steps are joined by what they hand over: a state of the process is an
-  event of one context, a command of its design brings it about, and every
-  scenario is walked again through the finished design.
-- `strategic-design` divides the process and stops at the Bounded Contexts.
-  Standard practice finds Aggregates afterwards, inside one context.
+- Both design steps are EventStorming, at different levels: `strategic-design` at
+  the Big Picture level for the whole product, `tactical-design` at the Process
+  Modelling and Software Design levels for one context at a time. The probes
+  still decide what is divided and what carries it: a design derived from user
+  journeys alone took its contexts from journey names and its Aggregates from
+  nouns.
+- Scenarios and boundaries are found together. A draft of 2026-12-22 had a step
+  of its own, `event-storming`, that wrote one `process.md` for the whole product
+  before it was divided. Every later step went back to change that file, it grew
+  with the product, and it could only name the system "Product", so no one could
+  read from it which context depends on which.
+- A scenario that crosses contexts is a relay of legs. `strategic-design` settles
+  every outcome that a leg may hand on, a refusal included, and what passes at
+  the handover, because no single context owns that. An exception that changes
+  what is handed over belongs here; any other belongs to the context.
+- Each `context.md` states what the context relies on: whom it asks, which events
+  it waits for, and what holds until then. A step on one context reads that and
+  its scenarios, not the design of its neighbours.
+- The process of a context is worked out and shown, and gets no file. Once the
+  commands and Policies stood, it told the same course a third time, and neither
+  `codify` nor `guard` read it. What only it held moved: who issues a command to
+  the command table, departures to `design.md`. The cost: the whole course of a
+  context is read from its Policies, or drawn by the checker with `--draw`.
+- A limit, a period, or a list of conditions is told once, in the meaning of the
+  term that it defines.
 - Concepts are named last. The words of a requirement are its least reliable
   part: a trial that took them as the concepts missed a concept the requirement
   had no word for.
 - Every boundary is a candidate that a probe must separate. The probes are
-  settled from the process, and the user is asked for the facts that it leaves
+  settled from the scenarios, and the user is asked for the facts that it leaves
   open and confirms the whole. The aim is the smallest model that explains the
   business.
 - `tactical-design` says what each concept is, then finds what carries each act.
@@ -92,8 +100,9 @@ written requirement -> event-storming -> strategic-design -> tactical-design -> 
 - `using-house-style` is its own skill and applies with or without a design.
 - A file under `docs/ddd-expert/` holds only what the user has confirmed and
   carries no status of its own, so whoever reads it can rely on it.
-- Each file under `docs/ddd-expert/` has one step that writes it. The one
-  exception is that `tactical-design` clears internal nodes from `process.md`.
+- Each file under `docs/ddd-expert/` has one step that writes it. The files are
+  for the agents that follow them; the user judges one page that the step
+  presents.
 - Architecture Design is removed; the granularity rules of `tactical-design` and
   the check in `guard` serve its purpose.
 - Bounded Contexts carry no Core/Supporting/Generic classification. The agent
@@ -102,12 +111,12 @@ written requirement -> event-storming -> strategic-design -> tactical-design -> 
 
 ### Independent views
 
-- The design steps hold their own proposal against the `advisor` subagent.
-  `event-storming` and `tactical-design` ask it first without the proposal, then
-  in a fresh call with its view and the proposal, so the view forms before it
-  sees the proposal; `strategic-design` has it challenge the contexts once. The
-  step settles each challenge by the scenario that it names and asks the user
-  only for a fact of the business; the user confirms the whole of each step.
+- Both design steps hold their own proposal against the `advisor` subagent. They
+  ask it first without the proposal, in the background while they go on
+  designing, then in a fresh call with its view and the proposal, and wait for
+  that answer. So the two views are formed apart. The step settles each challenge
+  by the scenario that it names and asks the user only for a fact of the
+  business; the user confirms the whole of each step.
 - The advisor is pragmatic: it fits its advice to the scale and the stage of the
   business as far as it can read them, and names what a proposal can do without.
   Nearly every challenge had added a rule, a record, or a step, as for the most
@@ -131,13 +140,14 @@ written requirement -> event-storming -> strategic-design -> tactical-design -> 
 - `scripts/check-design.mjs` checks design files against each other. It reports
   only contradictions as errors and matters of judgment as warnings, so a design
   is never bent to pass it; it proves no guard, invariant, or boundary right.
-- A process costs two advisor calls, a strategic design one, and a tactical
-  design two per context.
-- A design written before 2026-12-22 has no `process.md`. The checker still
-  accepts it, and a change to how its business runs enters at `event-storming`.
-- The evidence for the 2026-12-22 amendment is one case, remit, on which the
-  drafts were tuned, with one run per draft and nobody to answer questions. The
-  pragmatic advice and the last wording changes were not run at all. Whether the
-  flow serves another requirement as well is open.
+- A strategic design costs two advisor calls, and a tactical design two per
+  context.
+- A design written before 2026-12-22 has no scenarios. The checker still accepts
+  it, and a change works out only the scenarios that it touches.
+- The evidence for two steps in place of three is a few runs on remit and on
+  other requirements, with nobody to answer questions. The structure held and
+  the dependencies became readable, while the quality of the remit model was
+  about that of the three steps. Dropping the process file, the issuer of a
+  command, and the one-page presentation were not run.
 - Several agents on one board, whose differences become questions for the
   user, is wanted and not designed.

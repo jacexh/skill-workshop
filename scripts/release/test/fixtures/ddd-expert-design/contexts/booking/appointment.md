@@ -6,17 +6,17 @@ One pet holding one slot. Its life starts when an owner books and ends when the 
 
 ## Commands
 
-| Command | Accepted when | Changes | Domain Event |
-|---|---|---|---|
-| Book | The slot has a free place | Takes one place of the slot | Appointment Booked |
-| Check in | | Records the arrival | Pet Checked In |
-| Cancel | | Gives the place back | Appointment Cancelled |
-| Mark no-show | Thirty minutes past the slot | Gives the place back | Appointment Missed |
-| Reinstate | | Takes the place again | |
-| Start visit | | Records the vet | |
-| Complete visit | The record is written | Closes the record | Visit Completed |
-| Plan reminder | | Sets the day of the reminder | |
-| Send reminder | | Records the sending | Reminder Sent |
+| Command | Issued by | Accepted when | Changes | Domain Event |
+|---|---|---|---|---|
+| Book | Owner | The slot has a free place | Takes one place of the slot | Appointment Booked |
+| Check in | Front Desk | | Records the arrival | Pet Checked In |
+| Cancel | Owner | | Gives the place back | Appointment Cancelled |
+| Mark no-show | Policy | Thirty minutes past the slot | Gives the place back | Appointment Missed |
+| Reinstate | Front Desk | | Takes the place again | |
+| Start visit | Vet | | Records the vet | |
+| Complete visit | Vet | The record is written | Closes the record | Visit Completed |
+| Plan reminder | Front Desk | | Sets the day of the reminder | |
+| Send reminder | Policy | | Records the sending | Reminder Sent |
 
 ## States
 

@@ -1,5 +1,12 @@
 # Context Map
 
+## Scenarios
+
+| Scenario | Who wants what, and how it may end | Carried by |
+|---|---|---|
+| [Visiting the clinic](scenarios/visiting-the-clinic.md) | An owner has a pet seen; it ends paid, cancelled, or missed | Booking, Billing |
+| Keeping vaccinations at hand | The front desk wants to know what a pet is vaccinated against | Booking |
+
 ## Bounded Contexts
 
 | Context | Responsibility | Kept apart by |
@@ -11,8 +18,8 @@
 
 ## Relationships
 
-| Upstream | Downstream | Relationship | The downstream relies on |
-|---|---|---|---|
-| Booking | Billing | Customer-Supplier | Knowing when a visit is completed |
-| Payment Provider | Billing | Conformist | Charging the owner's card |
-| Vaccine Registry | Booking | Conformist | Each vaccination that it reports |
+| Upstream | Downstream | Relationship |
+|---|---|---|
+| Booking | Billing | Customer-Supplier |
+| Payment Provider | Billing | Conformist |
+| Vaccine Registry | Booking | Conformist |
