@@ -1,10 +1,10 @@
 # Skill Workshop
 
-A dual-track [Claude Code](https://claude.ai/code) and Codex CLI plugin marketplace for productivity and development workflow extensions.
+A multi-track [Claude Code](https://claude.ai/code), Codex CLI, and [Google Antigravity](https://antigravity.google) plugin marketplace for productivity and development workflow extensions.
 
 ## Overview
 
-Skill Workshop is a curated collection of plugins that enhance agentic software development workflows. Claude Code remains the primary supported track under `plugins/<name>/`; the experimental Codex CLI track lives under `codex-plugins/<name>/`. Each plugin is self-contained and ships only the skills, optional hooks, references, and documentation it needs.
+Skill Workshop is a curated collection of plugins that enhance agentic software development workflows. Claude Code remains the primary supported track under `plugins/<name>/`; the Codex CLI track lives under `codex-plugins/<name>/`; and the Google Antigravity track lives under `antigravity-plugins/<name>/`. Each plugin is self-contained and ships only the skills, optional hooks, subagents, references, and documentation it needs.
 
 ## Claude Code Usage
 
@@ -41,7 +41,7 @@ By default, third-party marketplaces do not auto-update. To automatically receiv
 
 ## Available Plugins
 
-Current versions are declared in `.claude-plugin/marketplace.json` and each Codex plugin's `.codex-plugin/plugin.json`. The release pipeline bumps those manifests; this README intentionally avoids duplicating version numbers.
+Current versions are declared in `.claude-plugin/marketplace.json`, each Codex plugin's `.codex-plugin/plugin.json`, and each Antigravity plugin's `.antigravity-plugin/plugin.json` (plus `.antigravity-plugin/marketplace.json` for tagged release archives). The release pipeline bumps those manifests; this README intentionally avoids duplicating version numbers.
 
 ### ddd-expert
 
@@ -51,11 +51,12 @@ The plugin starts from a written requirement and gathers none itself. `strategic
 
 The skills settle from the requirement what it answers and ask the user only what the user must decide. They write under `docs/ddd-expert/`: `context-map.md`, `scenarios/<scenario>.md` for each scenario that crosses contexts, and per context `context.md`, `design.md`, and `<aggregate-root>.md`. Each file has one step that writes it, and all are in English. The plugin keeps no copy of the requirement or of its business rules.
 
-`using-house-style` writes Go backend code as a go-jimu service: it leads to the `jimu` CLI, which holds the layout, libraries, and rules at the version the service pins, maps a design onto it, and adds the MySQL and PostgreSQL rules that jimu cannot check. It applies with or without a DDD design. `setup` adds one line to the repository's `AGENTS.md` or `CLAUDE.md` so every agent treats `docs/ddd-expert/` as accepted design. `wish` holds only a wish: extreme goals for the code and the model, whose result stays a correct DDD model, though not necessarily the current one. `setup` and `wish` run by explicit invocation only: Claude declares that with `disable-model-invocation: true` and Codex with `agents/openai.yaml` `allow_implicit_invocation: false`. The advisor and the auditor that `guard` hands its check to are plugin subagents on Claude; the Codex plugin manifest declares skills only, so its skills run the same files in a fresh Codex subagent.
+`using-house-style` writes Go backend code as a go-jimu service: it leads to the `jimu` CLI, which holds the layout, libraries, and rules at the version the service pins, maps a design onto it, and adds the MySQL and PostgreSQL rules that jimu cannot check. It applies with or without a DDD design. `setup` adds one line to the repository's `AGENTS.md`, `CLAUDE.md`, or `GEMINI.md` so every agent treats `docs/ddd-expert/` as accepted design. `wish` holds only a wish: extreme goals for the code and the model, whose result stays a correct DDD model, though not necessarily the current one. `setup` and `wish` run by explicit invocation only: Claude and Antigravity declare that with `disable-model-invocation: true`, and Codex with `agents/openai.yaml` `allow_implicit_invocation: false`. The advisor and the auditor that `guard` hands its check to are native plugin subagents on Claude (`disallowedTools`) and Antigravity (`tools` allowlist); the Codex plugin manifest declares skills only, so its skills run the same files in a fresh Codex subagent.
 
 - **License:** MIT
 - **Claude details:** [plugins/ddd-expert/README.md](plugins/ddd-expert/README.md)
 - **Codex details:** [codex-plugins/ddd-expert/README.md](codex-plugins/ddd-expert/README.md)
+- **Antigravity details:** [antigravity-plugins/ddd-expert/README.md](antigravity-plugins/ddd-expert/README.md)
 
 ### test-expert
 
@@ -73,6 +74,7 @@ installations replace the plugin once, as each track's README describes.
 - **License:** MIT
 - **Claude details:** [plugins/test-expert/README.md](plugins/test-expert/README.md)
 - **Codex details:** [codex-plugins/test-expert/README.md](codex-plugins/test-expert/README.md)
+- **Antigravity details:** [antigravity-plugins/test-expert/README.md](antigravity-plugins/test-expert/README.md)
 
 ---
 
@@ -85,12 +87,17 @@ installations replace the plugin once, as each track's README describes.
 ├── .agents/
 │   └── plugins/
 │       └── marketplace.json      # Codex marketplace catalog
+├── .antigravity-plugin/
+│   └── marketplace.json          # Antigravity release-archive catalog (url + sha256)
 ├── plugins/
 │   ├── ddd-expert/               # Claude track: standalone DDD/backend skills
 │   └── test-expert/              # Test design and pruning guidance
 ├── codex-plugins/
 │   ├── ddd-expert/               # Codex track: standalone DDD/backend skills
 │   └── test-expert/              # Codex track: test design and pruning
+├── antigravity-plugins/
+│   ├── ddd-expert/               # Antigravity track: native manifest + subagent tool allowlists
+│   └── test-expert/              # Antigravity track: test design and pruning
 ├── GLOSSARY.md                   # Project glossary
 ├── docs/
 │   └── agents/                   # Agent workflow configuration
@@ -110,12 +117,13 @@ installations replace the plugin once, as each track's README describes.
 
 1. For Claude Code support, create or update `plugins/<plugin-name>/`, add `.claude-plugin/plugin.json`, and update `.claude-plugin/marketplace.json`.
 2. For Codex support, create or update `codex-plugins/<plugin-name>/`, add `.codex-plugin/plugin.json`, add native hooks under `hooks/hooks.json` when needed, and update `.agents/plugins/marketplace.json`.
-3. For cross-plugin or release/distribution changes, create or update GitHub issues/specs/tickets using `docs/agents/issue-tracker.md`; record ADRs under `docs/adr/` only for long-lived repo or release decisions.
-4. Keep same-named Claude Code and Codex plugin tracks semantically aligned unless the difference is intentionally host-specific.
+3. For Antigravity support, create or update `antigravity-plugins/<plugin-name>/`, add `.antigravity-plugin/plugin.json`, place any native lifecycle hooks at root `hooks.json`, and validate with `agy plugin validate --strict antigravity-plugins/<plugin-name>`. `.antigravity-plugin/marketplace.json` is updated automatically by `scripts/release/package-antigravity.sh` on release.
+4. For cross-plugin or release/distribution changes, create or update GitHub issues/specs/tickets using `docs/agents/issue-tracker.md`; record ADRs under `docs/adr/` only for long-lived repo or release decisions.
+5. Keep same-named Claude Code, Codex, and Antigravity plugin tracks semantically aligned unless the difference is intentionally host-specific.
 
 ### README synchronization rule
 
-When any plugin README under `plugins/<name>/README.md` or `codex-plugins/<name>/README.md` changes, review the root `README.md` in the same change. Update it when install flow, capabilities, marketplace schema, hook behavior, repository structure, release flow, or cross-track support changed. If no root README update is needed, state that explicitly in the PR or change summary.
+When any plugin README under `plugins/<name>/README.md`, `codex-plugins/<name>/README.md`, or `antigravity-plugins/<name>/README.md` changes, review the root `README.md` in the same change. Update it when install flow, capabilities, marketplace schema, hook behavior, repository structure, release flow, or cross-track support changed. If no root README update is needed, state that explicitly in the PR or change summary.
 
 ### Plugin structure requirements
 
@@ -138,6 +146,18 @@ codex-plugins/<plugin-name>/
 │   └── plugin.json           # Required: Codex plugin manifest
 ├── hooks/
 │   └── hooks.json            # Optional: native lifecycle hook config
+├── skills/                   # Optional: skill definitions
+└── ...                       # Plugin-specific files
+```
+
+Antigravity plugins follow the native Antigravity plugin layout:
+
+```
+antigravity-plugins/<plugin-name>/
+├── .antigravity-plugin/
+│   └── plugin.json           # Required: Antigravity plugin manifest
+├── agents/                   # Optional: native subagents with tools allowlists
+├── hooks.json                # Optional: lifecycle hooks at plugin root
 ├── skills/                   # Optional: skill definitions
 └── ...                       # Plugin-specific files
 ```
@@ -173,6 +193,39 @@ capabilities, upgrade flow, and any host-specific migration guidance.
 The Claude Code variants under `plugins/` and the marketplace at
 `.claude-plugin/marketplace.json` remain the primary supported track.
 
+## Antigravity Plugins & Marketplace
+
+This repository also publishes native [Google Antigravity](https://antigravity.google) variants under `antigravity-plugins/`.
+
+### Direct install from GitHub
+
+Install any plugin directly from its repository subdirectory with the `agy` CLI:
+
+```bash
+agy plugin install https://github.com/jacexh/skill-workshop/tree/main/antigravity-plugins/ddd-expert
+agy plugin install https://github.com/jacexh/skill-workshop/tree/main/antigravity-plugins/test-expert
+```
+
+### Release archives & marketplace catalog
+
+Each tagged release builds deterministic `<name>-vX.Y.Z.zip` archives for changed Antigravity plugins, attaches them to the GitHub Release, and records their `url` and `sha256` checksums in `.antigravity-plugin/marketplace.json`.
+
+You can install a specific tagged archive directly:
+
+```bash
+agy plugin install https://github.com/jacexh/skill-workshop/releases/download/vX.Y.Z/ddd-expert-vX.Y.Z.zip
+agy plugin install https://github.com/jacexh/skill-workshop/releases/download/vX.Y.Z/test-expert-vX.Y.Z.zip
+```
+
+Validate any plugin locally with:
+
+```bash
+agy plugin validate --strict antigravity-plugins/ddd-expert
+agy plugin validate --strict antigravity-plugins/test-expert
+```
+
+Each plugin has its own README under `antigravity-plugins/<name>/README.md`.
+
 ## Removed Plugins
 
 `superpowers-memory`, `superpowers-architect`, and `dogfood` are no longer
@@ -197,9 +250,10 @@ This repo uses an automated release pipeline triggered when a pull request merge
    | `breaking/...`, `major/...` | major |
    | `fix/`, `hotfix/`, `bugfix/`, `feat/`, `feature/`, anything else | patch |
 
-3. Detects which plugins changed under `plugins/<name>/` and `codex-plugins/<name>/`. Same-named Claude Code and Codex plugin tracks are synchronized: changing either track bumps both manifests when both tracks exist.
-4. Bumps the matching `version` fields in `marketplace.json`, each affected `plugin.json`, and Codex hook snippets when present. The marketplace's `metadata.version` always advances.
-5. Commits the bump as `github-actions[bot]`, tags the new commit `vX.Y.Z`, and publishes a GitHub Release with auto-generated notes.
+3. Detects which plugins changed under `plugins/<name>/`, `codex-plugins/<name>/`, and `antigravity-plugins/<name>/`. Same-named Claude Code, Codex, and Antigravity plugin tracks are synchronized: changing any track bumps all existing same-named manifests.
+4. Bumps the matching `version` fields in `.claude-plugin/marketplace.json`, `.antigravity-plugin/marketplace.json`, each affected `plugin.json`, and Codex hook snippets when present. The marketplace versions always advance.
+5. Runs `scripts/release/package-antigravity.sh` to build deterministic `<name>-vX.Y.Z.zip` archives for changed (or not-yet-published) Antigravity plugins and updates `.antigravity-plugin/marketplace.json` with their GitHub Release download URLs and SHA-256 digests.
+6. Commits the bump as `github-actions[bot]`, tags the new commit `vX.Y.Z`, and publishes a GitHub Release with auto-generated notes and the packaged Antigravity `.zip` archives attached.
 
 > **Tag naming convention:** only `vX.Y.Z` semver tags should ever be created in this repo. Other tag patterns will confuse the auto-release pipeline's "latest tag" lookup.
 

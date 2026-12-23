@@ -1,12 +1,13 @@
 #!/usr/bin/env bash
-# Detect which Claude/Codex plugins changed between PREV_REF and HEAD.
-# Same-name dual-track rule: raw path changes are detected independently, then
-# existing same-name counterparts are synchronized across Claude/Codex outputs.
+# Detect which Claude/Codex/Antigravity plugins changed between PREV_REF and HEAD.
+# Same-name multi-track rule: raw path changes are detected independently, then
+# existing same-name counterparts are synchronized across all tracks.
 # Inputs:
 #   $1 — PREV_REF (any git rev: tag, sha, branch)
 # Outputs (stdout):
 #   CLAUDE_PLUGINS=<space-separated names, sorted; empty if none>
 #   CODEX_PLUGINS=<space-separated names, sorted; empty if none>
+#   ANTIGRAVITY_PLUGINS=<space-separated names, sorted; empty if none>
 set -euo pipefail
 
 PREV="${1:-}"
@@ -27,16 +28,17 @@ extract() {
 
 sync_existing_counterparts() {
   local own_prefix="$1"
-  local other_prefix="$2"
-  local own_list="$3"
-  local other_list="$4"
+  local own_list="$2"
+  shift 2
 
   {
     for name in $own_list; do
       printf '%s\n' "$name"
     done
-    for name in $other_list; do
-      [ -d "$own_prefix/$name" ] && printf '%s\n' "$name"
+    for other_list in "$@"; do
+      for name in $other_list; do
+        [ -d "$own_prefix/$name" ] && printf '%s\n' "$name"
+      done
     done
     true
   } | sort -u | tr '\n' ' ' | sed 's/ $//'
@@ -44,9 +46,12 @@ sync_existing_counterparts() {
 
 CLAUDE_RAW=$(extract plugins || true)
 CODEX_RAW=$(extract codex-plugins || true)
+ANTIGRAVITY_RAW=$(extract antigravity-plugins || true)
 
-CLAUDE=$(sync_existing_counterparts plugins codex-plugins "$CLAUDE_RAW" "$CODEX_RAW")
-CODEX=$(sync_existing_counterparts codex-plugins plugins "$CODEX_RAW" "$CLAUDE_RAW")
+CLAUDE=$(sync_existing_counterparts plugins "$CLAUDE_RAW" "$CODEX_RAW" "$ANTIGRAVITY_RAW")
+CODEX=$(sync_existing_counterparts codex-plugins "$CODEX_RAW" "$CLAUDE_RAW" "$ANTIGRAVITY_RAW")
+ANTIGRAVITY=$(sync_existing_counterparts antigravity-plugins "$ANTIGRAVITY_RAW" "$CLAUDE_RAW" "$CODEX_RAW")
 
 echo "CLAUDE_PLUGINS=$CLAUDE"
 echo "CODEX_PLUGINS=$CODEX"
+echo "ANTIGRAVITY_PLUGINS=$ANTIGRAVITY"

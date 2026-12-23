@@ -64,11 +64,11 @@ Strong success criteria let you loop independently. Weak criteria ("make it work
 
 ## Project conventions
 
-### Dual-track plugin changes
+### Multi-track plugin changes
 
-When changing a plugin under `plugins/<name>/` or `codex-plugins/<name>/`, update the same-named counterpart track in the same change. The Claude track and Codex track must stay semantically aligned.
+When changing a plugin under `plugins/<name>/`, `codex-plugins/<name>/`, or `antigravity-plugins/<name>/`, update the same-named counterpart tracks in the same change. The Claude, Codex, and Antigravity tracks must stay semantically aligned.
 
-The exception is host-specific capability support. If a capability cannot be aligned because Claude Code and Codex CLI expose different mechanisms, such as incompatible hook protocols, keep the behavior aligned where possible and document why the implementation differs.
+The exception is host-specific capability support. If a capability cannot be aligned because Claude Code, Codex CLI, and Antigravity expose different mechanisms — such as incompatible hook protocols or subagent tool-permission schemas (`disallowedTools` vs `tools` allowlist) — keep the behavior aligned where possible and document why the implementation differs.
 
 ### Skill writing
 
@@ -82,7 +82,7 @@ Documentation-only changes may use targeted checks, but the final summary must s
 
 ### Root README sync
 
-When changing plugin README files or user-visible install, capability, marketplace, hook, repository-structure, or release behavior, review the root `README.md` in the same change.
+When changing plugin README files (`plugins/<name>/README.md`, `codex-plugins/<name>/README.md`, `antigravity-plugins/<name>/README.md`) or user-visible install, capability, marketplace, hook, repository-structure, or release behavior, review the root `README.md` in the same change.
 
 Update the root README when needed. If no root README update is needed, state that explicitly in the final summary.
 
