@@ -206,20 +206,28 @@ agy plugin install https://github.com/jacexh/skill-workshop/tree/main/antigravit
 agy plugin install https://github.com/jacexh/skill-workshop/tree/main/antigravity-plugins/test-expert
 ```
 
-### Release archives & marketplace catalog
-
-Each tagged release builds deterministic `<name>-vX.Y.Z.zip` archives for changed Antigravity plugins, attaches them to the GitHub Release, and records their `url` and `sha256` checksums in `.antigravity-plugin/marketplace.json`.
-
-You can install a specific tagged archive directly:
+To pin a specific release tag (for example `v1.24.0`), replace `main` with the tag:
 
 ```bash
-agy plugin install https://github.com/jacexh/skill-workshop/releases/download/vX.Y.Z/ddd-expert-vX.Y.Z.zip
-agy plugin install https://github.com/jacexh/skill-workshop/releases/download/vX.Y.Z/test-expert-vX.Y.Z.zip
+agy plugin install https://github.com/jacexh/skill-workshop/tree/vX.Y.Z/antigravity-plugins/ddd-expert
+agy plugin install https://github.com/jacexh/skill-workshop/tree/vX.Y.Z/antigravity-plugins/test-expert
 ```
 
-Validate any plugin locally with:
+Or install from a local clone:
 
 ```bash
+agy plugin install ./antigravity-plugins/ddd-expert
+agy plugin install ./antigravity-plugins/test-expert
+```
+
+### Release archives & marketplace catalog
+
+Each tagged release builds deterministic `<name>-vX.Y.Z.zip` archives for changed Antigravity plugins, attaches them to the GitHub Release, and records their `url` and `sha256` checksums in `.antigravity-plugin/marketplace.json` for catalog validation and distribution (`agy plugin install` treats GitHub URLs as git clones, so use `/tree/<branch-or-tag>/...` above rather than `/releases/download/.../*.zip`, or unzip a downloaded archive and install the extracted directory locally).
+
+Validate the published catalog or local plugins with:
+
+```bash
+agy plugin validate --strict https://raw.githubusercontent.com/jacexh/skill-workshop/main/.antigravity-plugin/marketplace.json
 agy plugin validate --strict antigravity-plugins/ddd-expert
 agy plugin validate --strict antigravity-plugins/test-expert
 ```

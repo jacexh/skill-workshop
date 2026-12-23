@@ -60,16 +60,25 @@ for plugin_dir in "$ROOT"/antigravity-plugins/*; do
     exit 1
   fi
 
-  # Published docs must include the direct GitHub subdirectory install command.
+  # Published docs must include the direct GitHub subdirectory install command
+  # and must not tell users to pass a GitHub Release .zip URL to `agy plugin install`.
   expected_install="agy plugin install https://github.com/jacexh/skill-workshop/tree/main/antigravity-plugins/${name}"
   if [ -f "$ROOT_README" ] && ! grep -Fq "$expected_install" "$ROOT_README"; then
     echo "FAIL root README missing Antigravity install command: $expected_install"
+    exit 1
+  fi
+  if [ -f "$ROOT_README" ] && grep -Eq 'agy plugin install https://github\.com/.*/releases/download/' "$ROOT_README"; then
+    echo "FAIL root README must not instruct installing GitHub Release .zip URLs with agy plugin install"
     exit 1
   fi
   readme="$plugin_dir/README.md"
   [ -f "$readme" ] || { echo "FAIL $name missing README.md"; exit 1; }
   if ! grep -Fq "$expected_install" "$readme"; then
     echo "FAIL $name README missing Antigravity install command: $expected_install"
+    exit 1
+  fi
+  if grep -Eq 'agy plugin install https://github\.com/.*/releases/download/' "$readme"; then
+    echo "FAIL $name README must not instruct installing GitHub Release .zip URLs with agy plugin install"
     exit 1
   fi
 

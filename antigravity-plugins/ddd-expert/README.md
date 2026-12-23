@@ -10,12 +10,18 @@ Model a user's requirement rigorously with Domain-Driven Design, and make sure t
 agy plugin install https://github.com/jacexh/skill-workshop/tree/main/antigravity-plugins/ddd-expert
 ```
 
-### Install from a Release archive
-
-Each tagged release attaches a `ddd-expert-vX.Y.Z.zip` archive to the GitHub Release and records its `url` and `sha256` in `.antigravity-plugin/marketplace.json`:
+To pin a specific release tag:
 
 ```bash
-agy plugin install https://github.com/jacexh/skill-workshop/releases/download/vX.Y.Z/ddd-expert-vX.Y.Z.zip
+agy plugin install https://github.com/jacexh/skill-workshop/tree/vX.Y.Z/antigravity-plugins/ddd-expert
+```
+
+### Release archive & local install
+
+Each tagged release also attaches a checksum-verified `ddd-expert-vX.Y.Z.zip` archive to the GitHub Release and records its `url` and `sha256` in `.antigravity-plugin/marketplace.json`. To install from a local clone or an extracted archive directory:
+
+```bash
+agy plugin install ./antigravity-plugins/ddd-expert
 ```
 
 ## Workflow
