@@ -4,6 +4,27 @@
     "name": "xuhao"
   },
   "description": "A marketplace for Antigravity productivity and development plugins",
-  "version": "1.23.0",
-  "plugins": []
+  "version": "1.24.0",
+  "plugins": [
+    {
+      "name": "ddd-expert",
+      "description": "Model a user's requirement rigorously with Domain-Driven Design, and make sure the code faithfully follows the business model",
+      "version": "1.24.0",
+      "source": {
+        "source": "url",
+        "url": "https://github.com/jacexh/skill-workshop/releases/download/v1.24.0/ddd-expert-v1.24.0.zip",
+        "sha256": "5b413839123177545de845f0c8812187abb19910b8951f8a14106e494d33ceb8"
+      }
+    },
+    {
+      "name": "test-expert",
+      "description": "Evidence-first design for regression-protective tests, integration boundaries, formal and architecture verification, hand-off evidence, and test-suite pruning",
+      "version": "1.24.0",
+      "source": {
+        "source": "url",
+        "url": "https://github.com/jacexh/skill-workshop/releases/download/v1.24.0/test-expert-v1.24.0.zip",
+        "sha256": "d4792bc6fae5f8f996ddec866ec68dc92bb9b9427d451fcb71030511449d215c"
+      }
+    }
+  ]
 }

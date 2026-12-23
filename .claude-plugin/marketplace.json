@@ -5,14 +5,14 @@
   },
   "metadata": {
     "description": "A marketplace for Claude Code productivity and development plugins",
-    "version": "1.23.0"
+    "version": "1.24.0"
   },
   "plugins": [
     {
       "name": "ddd-expert",
       "source": "./plugins/ddd-expert",
       "description": "Model a user's requirement rigorously with Domain-Driven Design, and make sure the code faithfully follows the business model",
-      "version": "1.23.0",
+      "version": "1.24.0",
       "author": {
         "name": "xuhao"
       },
@@ -28,7 +28,7 @@
       "name": "test-expert",
       "source": "./plugins/test-expert",
       "description": "Evidence-first design for regression-protective tests, integration boundaries, formal and architecture verification, hand-off evidence, and test-suite pruning",
-      "version": "1.22.4",
+      "version": "1.24.0",
       "author": {
         "name": "xuhao"
       },
