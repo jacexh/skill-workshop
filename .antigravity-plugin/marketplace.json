@@ -1,0 +1,9 @@
+{
+  "name": "skill-workshop-antigravity",
+  "owner": {
+    "name": "xuhao"
+  },
+  "description": "A marketplace for Antigravity productivity and development plugins",
+  "version": "1.23.0",
+  "plugins": []
+}

@@ -1,0 +1,22 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "test-expert",
+  "displayName": "Test Expert",
+  "version": "1.22.4",
+  "description": "Evidence-first design for regression-protective tests, integration boundaries, formal and architecture verification, hand-off evidence, and test-suite pruning",
+  "author": {
+    "name": "xuhao"
+  },
+  "license": "MIT",
+  "repository": "https://github.com/jacexh/skill-workshop",
+  "keywords": [
+    "testing",
+    "test-design",
+    "quality",
+    "regression",
+    "antigravity"
+  ],
+  "suggestedPrompts": [
+    "Use /test-expert:designing-tests to choose verification evidence and design regression-protective tests for this change."
+  ]
+}

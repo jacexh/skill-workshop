@@ -1,0 +1,21 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "ddd-expert",
+  "displayName": "DDD Expert",
+  "version": "1.23.0",
+  "description": "Model a user's requirement rigorously with Domain-Driven Design, and make sure the code faithfully follows the business model",
+  "author": {
+    "name": "xuhao"
+  },
+  "license": "MIT",
+  "repository": "https://github.com/jacexh/skill-workshop",
+  "keywords": [
+    "ddd",
+    "backend",
+    "architecture",
+    "antigravity"
+  ],
+  "suggestedPrompts": [
+    "Use /ddd-expert:consult to find the DDD Expert step this request begins at, from the request and the files under docs/ddd-expert, and follow that step."
+  ]
+}
