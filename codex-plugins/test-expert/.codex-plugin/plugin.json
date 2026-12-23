@@ -1,6 +1,6 @@
 {
   "name": "test-expert",
-  "version": "1.24.0",
+  "version": "1.24.1",
   "description": "Evidence-first design for regression-protective tests, integration boundaries, formal and architecture verification, hand-off evidence, and test-suite pruning",
   "author": {
     "name": "xuhao"

@@ -4,26 +4,26 @@
     "name": "xuhao"
   },
   "description": "A marketplace for Antigravity productivity and development plugins",
-  "version": "1.24.0",
+  "version": "1.24.1",
   "plugins": [
     {
       "name": "ddd-expert",
       "description": "Model a user's requirement rigorously with Domain-Driven Design, and make sure the code faithfully follows the business model",
-      "version": "1.24.0",
+      "version": "1.24.1",
       "source": {
         "source": "url",
-        "url": "https://github.com/jacexh/skill-workshop/releases/download/v1.24.0/ddd-expert-v1.24.0.zip",
-        "sha256": "5b413839123177545de845f0c8812187abb19910b8951f8a14106e494d33ceb8"
+        "url": "https://github.com/jacexh/skill-workshop/releases/download/v1.24.1/ddd-expert-v1.24.1.zip",
+        "sha256": "ad01310a8e048a242e73a5f7b31dc582882d0f8c003918e68d864a2f21d282d2"
       }
     },
     {
       "name": "test-expert",
       "description": "Evidence-first design for regression-protective tests, integration boundaries, formal and architecture verification, hand-off evidence, and test-suite pruning",
-      "version": "1.24.0",
+      "version": "1.24.1",
       "source": {
         "source": "url",
-        "url": "https://github.com/jacexh/skill-workshop/releases/download/v1.24.0/test-expert-v1.24.0.zip",
-        "sha256": "d4792bc6fae5f8f996ddec866ec68dc92bb9b9427d451fcb71030511449d215c"
+        "url": "https://github.com/jacexh/skill-workshop/releases/download/v1.24.1/test-expert-v1.24.1.zip",
+        "sha256": "d3060a69977d745e5885e469d288de8d6d043c8c03b1c3ff85745526462fe811"
       }
     }
   ]
