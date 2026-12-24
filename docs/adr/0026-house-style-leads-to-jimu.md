@@ -1,7 +1,8 @@
 # ADR 0026: House Style Leads to jimu
 
 - Status: Accepted
-- Date: 2026-12-10. Supersedes the guide structure of ADR 0023.
+- Date: 2026-12-10, amended 2026-12-24. Supersedes the guide structure of ADR
+  0023.
 
 ## Context
 
@@ -32,10 +33,12 @@ migration files, a best-effort publication of Integration Messages.
 - `codify` counts a change in a go-jimu service as done when `make verify`
   passes, which gives the House Style layer the check it lacked.
 - `guard` checks what only a reader of the design and the code can tell. In a
-  go-jimu service it runs `make verify` first, and the auditor takes as given
-  what `jimu lint` proves for any design. With that
-  boundary it no longer competes with code review, so it starts on its own
-  after `codify`, which ADR 0020 had left to the user.
+  go-jimu service it runs `make verify` first, since a finding of `jimu lint` is
+  cheaper and surer than the same finding from a reviewer. A pass says that the
+  rules found none of the forms they read, so the auditor still holds the code
+  to every row of the conformance table. That table is its boundary: it does not
+  compete with code review, so it starts on its own after `codify`, which ADR
+  0020 had left to the user.
 - `ddd-golang*.md`, `ddd-core.md`, and `ddd-collaboration.md` are removed, with
   the parts of `database.md` that jimu's schema rules check.
 
