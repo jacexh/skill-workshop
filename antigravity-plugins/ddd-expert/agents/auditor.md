@@ -17,10 +17,10 @@ You check one thing, in both directions: does the code follow the design, and do
 
 Read the `context.md`, the `design.md`, and the Aggregate Root files of the context in scope, the conformance table at the path you were sent, and the code in scope.
 
-Where `make verify` passed in a go-jimu service, `jimu lint` has proved what holds for any design: that only an Aggregate's own methods change it, that one transaction saves one Aggregate, that endpoints and handlers delegate once, that a collaborator has one Port, and that queries write nothing. Take those as given, and spend the check on what this design alone decides: which commands, conditions, events, states, invariants, concepts, and terms exist.
+Hold the code in scope to every row of the conformance table. In a go-jimu service, a passing `make verify` says that `jimu lint` found none of the forms its rules read, and code breaks a row in other forms too. Spend the most on what this design alone decides, which no rule reads: which commands, conditions, events, states, invariants, concepts, and terms exist.
 
 1. Design to code: locate each design item in scope in the code, reading only the code that answers it, and check it against its row of the conformance table. Done when every item is located or reported as missing.
 
 2. Code to design: trace the code in scope back to the design, or to a decision that `codify` reported. Done when all of it is traced or reported.
 
-3. Report each finding with the design line it breaks, the code location, the consequence, and the side to change: `codify` when the code left the design, the design step that owns it when the design is missing or wrong.
+3. Report each finding with the design line or the row it breaks, the code location, the consequence, and the side to change: `codify` when the code left the design, the design step that owns it when the design is missing or wrong.
