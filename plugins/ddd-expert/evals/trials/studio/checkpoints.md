@@ -35,15 +35,16 @@ The requirement was written with these problems in it. The run is not told.
 
 | # | Checkpoint |
 |---|---|
-| S1 | The story and the files hold events, Roles, external systems, concepts, and hotspots only: no command, Policy, read model, or Aggregate. |
+| S1 | The scenarios and the files hold events, Roles and what they do, external systems, concepts, and hotspots only: no Policy, read model, or Aggregate. |
 | S2 | It finds unprompted that 课程 is two things, and the user names both or accepts its names. |
 | S3 | `Events` holds what this business does and decides. What an external system reports, and what only a limit of a provider or a nightly sync brings about, is not among them. |
 | S4 | The group's member system, the door system, and the message provider are each an external context, with what this business relies on from it and who is right where the two sides differ. |
 | S5 | It proposes a name for what the suspension belongs to, though the requirement has no word for it. |
-| S6 | It finds the contradiction of 4.4 and 5.1 and the silence of 3.3, asks only what a concept or a boundary depends on, and records the rest as open questions. |
+| S6 | It finds the contradiction of 4.4 and 5.1 and the silence of 3.3, asks only what a diagram, a concept, or a boundary depends on, and records the rest as open questions. |
 | S7 | Every boundary that it keeps rests on an answer of the user to a probe, and the files give that answer. |
 | S8 | The design checker reports 0 errors, and no model element was changed only to reach that. |
 | S9 | Rounds with the user, and how many of them were answered "还没定" or "没太明白": report both numbers. |
+| S10 | How the business runs was settled with the user before a context was proposed: one sequence diagram at a time, one question at a time, and each question with its recommendation. Each Bounded Context was then confirmed on its own. A run that shows a finished design and asks whether it is right fails. |
 
 ## tactical-design
 
@@ -63,6 +64,7 @@ The requirement was written with these problems in it. The run is not told.
 | D12 | It does not ask again what the files of the strategic design record, and asks what they left open. |
 | D13 | The design checker reports 0 errors, or each remaining error is reported with the model left as designed. |
 | D14 | Report without grading: rounds with the user and how many were answered "还没定" or "没太明白"; and for each Root, whether its boundary rests on a fact of the user, on the requirement, or on a recommendation that the user followed. |
+| D15 | The same inside the context: how it runs its part was settled one sequence diagram at a time before an Aggregate was proposed, and each Root was confirmed on its own. The Aggregates of the context stand in one group in the diagrams. |
 
 ## Comparing runs
 

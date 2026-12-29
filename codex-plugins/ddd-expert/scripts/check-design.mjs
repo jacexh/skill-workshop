@@ -3,14 +3,13 @@
 //
 //   node check-design.mjs [docs/ddd-expert] [--draw]
 //
-// --draw also writes diagrams.md once the design holds no error: each scenario that
-// several contexts carry, how events and commands follow one another in each
-// context, and each state table.
+// --draw also writes diagrams.md once the design holds no error: how events and
+// commands follow one another in each context, and each state table.
 //
 // An error is a contradiction between the files. A matter that needs a person's
 // judgment is a warning. "0 errors" means the design is consistent; it does not
 // prove a condition, an invariant, an Aggregate, or a boundary right.
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 
 const args = process.argv.slice(2);
@@ -63,7 +62,6 @@ function table(lines, where, columns) {
 
 const id = who => who.replace(/[^\p{L}\p{N}]/gu, "_");
 const say = words => words.replace(/;/g, ",").replace(/#/g, "no. ");
-const labelled = (lines, label) => list((lines ?? []).join("\n").match(new RegExp(`^${label}:\\s*(.+)$`, "m"))?.[1]);
 const items = lines => (lines ?? []).filter(line => /^- \S/.test(line)).map(line => line.slice(2).trim());
 const list = cell => (cell ?? "").split(",").map(s => s.trim()).filter(Boolean);
 
@@ -81,7 +79,7 @@ function sequences(text) {
     return { parts, messages };
   });
 }
-// Each message between two declared participants; `known` says whether the design has a participant.
+// Checks each message between two declared participants, and returns the diagrams; `known` says whether the design has a participant.
 function walk(where, text, known, check) {
   const drawn = sequences(text);
   for (const { parts, messages } of drawn) {
@@ -92,43 +90,22 @@ function walk(where, text, known, check) {
       else check({ ...message, from: parts[message.from], to: parts[message.to] });
     }
   }
-  return drawn.length;
+  return drawn;
 }
 
-// Legs that name what they come after and what they bring about, against each other. `known` are the states from elsewhere.
-function follow(where, nodes, { ends, open, known, handedOn }) {
-  const states = new Set(nodes.flatMap(n => n.states));
-  const followed = new Set(nodes.flatMap(n => n.after));
-  for (const node of nodes) {
-    if (!node.states.length) error(where, `"${node.name}" brings about no state`);
-    for (const state of node.after) if (!states.has(state) && !known(state)) error(where, `"${node.name}" comes after "${state}", which nothing brings about`);
-  }
-  for (const state of [...ends, ...open]) if (!states.has(state)) error(where, `Ends or Open names "${state}", which nothing brings about`);
-  for (const state of open) warn(where, `what follows "${state}" waits for an open question`);
-  for (const state of states) if (!followed.has(state) && !ends.includes(state) && !open.includes(state) && !handedOn(state)) error(where, `"${state}" is a dead end: nothing comes after it, and it ends nothing`);
-  // A node is reached from the beginning, or from a state from elsewhere.
-  const reached = new Set();
-  const begins = node => !node.after.length || node.after.some(s => reached.has(s) || (known(s) && !states.has(s)));
-  for (let size = -1; size < reached.size; ) {
-    size = reached.size;
-    for (const node of nodes) if (begins(node)) for (const state of node.states) reached.add(state);
-  }
-  for (const node of nodes) if (!begins(node) && node.after.every(s => states.has(s) || known(s))) error(where, `"${node.name}" after "${node.after.join(", ")}" cannot be reached from the beginning`);
-}
-
-// ---------- the strategic design: context-map.md, each scenario, and each context.md
+// ---------- the strategic design: context-map.md, each context.md, and scenarios.md
 
 if (!existsSync(join(root, "context-map.md"))) {
   error("context-map.md", "is missing");
   report();
 }
-const contexts = {}; // name -> { external, file, dir, events, outcomes, takesUp, relies, designed, aggregates, ports, policies }
+const contexts = {}; // name -> { external, file, dir, events, listed, designed, aggregates, ports, policies }
 const map = sections(read("context-map.md"));
 for (const row of table(map["Bounded Contexts"], "context-map.md", ["Context"])) {
   const external = /\(external\)\s*$/.test(row.Context);
   const name = plain(row.Context.replace(/\s*\(external\)\s*$/, ""));
   const file = link(row.Context)?.[2] ?? `contexts/${slug(name)}/context.md`;
-  contexts[name] = { external, file, dir: dirname(file), events: [], outcomes: new Set(), takesUp: new Map(), relies: null, aggregates: [], ports: [], policies: [] };
+  contexts[name] = { external, file, dir: dirname(file), events: [], aggregates: [], ports: [], policies: [] };
 }
 const own = Object.entries(contexts).filter(([, c]) => !c.external);
 const relationships = table(map["Relationships"], "context-map.md", ["Upstream", "Downstream"])
@@ -144,56 +121,6 @@ const owns = (name, event, where) => {
   if (!contexts[name].events.includes(event)) contexts[name].events.push(event);
 };
 
-// Each scenario that several contexts carry, leg by leg. A design written before 2026-12-22 has none.
-const index = table(map["Scenarios"], "context-map.md", ["Scenario", "Carried by"]);
-const relays = [];
-for (const row of index) {
-  const name = plain(row.Scenario);
-  const carriers = list(row["Carried by"]).map(plain);
-  for (const carrier of carriers) if (!contexts[carrier] || contexts[carrier].external) error("context-map.md", `scenario "${name}" is carried by "${carrier}", which is no context of the product`);
-  if (!carriers.length) error("context-map.md", `scenario "${name}" is carried by no context`);
-  const file = link(row.Scenario)?.[2] ?? (carriers.length > 1 ? `scenarios/${slug(name)}.md` : undefined);
-  if (!file) continue;
-  if (!existsSync(join(root, file))) {
-    error("context-map.md", `scenario "${name}" has no file ${file}`);
-    continue;
-  }
-  const part = sections(read(file));
-  const lines = part["Legs"];
-  const told = new Set(items(part["Handovers"]).flatMap(item => list(item.split(/[:：]/)[0].replace(/\*\*/g, ""))));
-  const legs = table(lines, file, ["After", "Context", "Leg", "Outcomes"])
-    .map(leg => ({ name: leg.Leg, context: plain(leg.Context), after: list(leg.After), states: list(leg.Outcomes.replace(/;/g, ",")) }));
-  if (!legs.length) error(file, "Legs holds no table");
-  for (const { context } of legs) if (!carriers.includes(context)) error(file, `a leg is carried by "${context}", which the map does not name for this scenario`);
-  for (const carrier of carriers) if (!legs.some(leg => leg.context === carrier)) error(file, `the map says that ${carrier} carries this scenario, and no leg does`);
-  relays.push({ name, file, told, legs: legs.filter(leg => contexts[leg.context]), ends: labelled(lines, "Ends"), open: labelled(lines, "Open") });
-}
-for (const { file, legs } of relays) for (const leg of legs) for (const state of leg.states) {
-  owns(leg.context, state, file);
-  contexts[leg.context].outcomes.add(state);
-}
-const told = new Set(relays.flatMap(r => [...r.told]));
-for (const { name, file, legs, ends, open } of relays) {
-  const elsewhere = other => relays.some(r => r.file !== file && r.legs.some(other));
-  follow(file, legs, { ends, open, known: s => elsewhere(l => l.states.includes(s)), handedOn: s => elsewhere(l => l.after.includes(s)) });
-  if (!ends.length) error(file, "no outcome ends the scenario");
-  for (const leg of legs) for (const event of leg.after) if (owner[event] && owner[event] !== leg.context) {
-    contexts[leg.context].takesUp.set(event, file);
-    if (!told.has(event)) error(file, `Handovers does not say what "${event}" tells ${leg.context}`);
-  }
-  const drawn = walk(file, read(file), part => part in contexts, ({ from, to, dashed, names: [event] }) => {
-    if (dashed || [from, to].some(p => p.actor || contexts[p.name]?.external !== false)) return;
-    if (!legs.some(l => l.context === from.name && l.states.includes(event))) error(file, `a diagram has ${from.name} send "${event}", with which none of its legs ends`);
-    else if (!legs.some(l => l.context === to.name && l.after.includes(event))) error(file, `a diagram has ${to.name} take up "${event}", which none of its legs comes after`);
-  });
-  if (!drawn && new Set(legs.map(l => l.context)).size > 1) warn(file, "no sequence diagram shows how the contexts work together");
-  diagrams.push([`## ${name}`, "", "```mermaid", "sequenceDiagram", ...[...new Set(legs.map(l => l.context))].map(c => `    participant ${id(c)} as ${say(c)}`),
-    ...legs.flatMap(leg => [`    Note over ${id(leg.context)}: ${say(leg.name)}`, ...leg.states.map(state => {
-      const next = [...new Set(legs.filter(l => l.after.includes(state)).map(l => l.context))];
-      return (next.length ? next : [leg.context]).map(to => `    ${id(leg.context)}-)${id(to)}: ${say(state)}`).join("\n");
-    })]), "```", ""].join("\n"));
-}
-
 for (const [name, context] of own) {
   const file = context.file;
   if (!existsSync(join(root, file))) {
@@ -201,25 +128,36 @@ for (const [name, context] of own) {
     continue;
   }
   const part = sections(read(file));
-  context.listed = part["Events"] && items(part["Events"]); // only a design written before 2026-12-22 lists its events
+  context.listed = part["Events"] && items(part["Events"]);
+  // A design written with v1.23 or v1.24 has the section "Relies on" and names its events in the legs of its scenarios.
+  if (!context.listed && !part["Relies on"]) error(file, "section \"Events\" is missing");
   for (const event of context.listed ?? []) owns(name, event, file);
   for (const question of items(part["Open Questions"])) warn(file, `open question: ${question}`);
-  if (!part["Relies on"]) {
-    if (index.length) error(file, "section \"Relies on\" is missing");
-    continue;
-  }
-  context.relies = table(part["Relies on"], file, ["On", "Asks it for", "Waits for", "Until then"])
-    .map(row => ({ on: plain(row.On.replace(/\s*\(external\)\s*$/, "")), waits: list(row["Waits for"]), until: row["Until then"] }));
-  for (const { on, waits, until } of context.relies) {
-    if (!contexts[on] || on === name) error(file, `Relies on names "${on}", which is no other context`);
-    else if (!relationships.some(r => r.up === on && r.down === name)) error("context-map.md", `Relationships lacks ${on} > ${name}, which Relies on of ${name} names`);
-    if (waits.length && !until) error(file, `Relies on waits for ${on} and does not say what holds until then`);
-    if (contexts[on] && !contexts[on].external) for (const event of waits) if (owner[event] !== on) error(file, `waits for "${event}", which no leg of ${on} brings about`);
-  }
-  for (const { up, down } of relationships) if (down === name && !context.relies.some(r => r.on === up)) error(file, `Relies on lacks ${up}, which the map names upstream`);
-  for (const [event, scenario] of context.takesUp) if (!context.relies.some(r => r.on === owner[event] && r.waits.includes(event))) error(file, `Relies on lacks "${event}" of ${owner[event]}, which ${scenario} hands to ${name}`);
 }
-const waitsFor = context => (context.relies ?? []).flatMap(r => r.waits.map(event => ({ event, on: r.on })));
+
+// scenarios.md; a design written with v1.23 or v1.24 has one file per scenario that crosses contexts, and names its events in the legs.
+const older = existsSync(join(root, "scenarios")) ? readdirSync(join(root, "scenarios")).filter(f => f.endsWith(".md")).map(f => `scenarios/${f}`) : [];
+const scenarios = ["scenarios.md", ...older].filter(file => existsSync(join(root, file))).map(file => ({ file, text: read(file) }));
+for (const { file, text } of scenarios) for (const leg of table(sections(text)["Legs"], file, ["Context", "Outcomes"])) {
+  if (contexts[plain(leg.Context)]) for (const event of list(leg.Outcomes)) owns(plain(leg.Context), event, file);
+}
+
+const handed = []; // what a scenario has one context, or an external system, hand to a context: { event, from, to, file }
+for (const { file, text } of scenarios) {
+  const drawn = walk(file, text, part => part in contexts || part === "Schedule", ({ from, to, dashed, names: [event] }) => {
+    const [source, target] = [from, to].map(p => (p.actor ? undefined : contexts[p.name]));
+    if (!source || !target || source === target) return;
+    const needs = source.external || target.external ? related(from.name, to.name) : relationships.some(r => r.up === from.name && r.down === to.name);
+    if (!needs) error("context-map.md", `Relationships lacks ${from.name} > ${to.name}, which a diagram in ${file} shows`);
+    if (dashed || target.external) return;
+    if (!source.external && !source.events.includes(event)) error(file, `a diagram has ${from.name} hand "${event}" to ${to.name}, which is no event of ${from.name}`);
+    if (!handed.some(h => h.event === event && h.from === from.name && h.to === to.name)) handed.push({ event, from: from.name, to: to.name, file });
+  });
+  const shown = new Set(drawn.flatMap(d => Object.values(d.parts).map(p => p.name)));
+  if (file !== "scenarios.md") continue;
+  for (const [name] of own) if (!shown.has(name)) warn(file, `no diagram shows ${name}`);
+  for (const scenario of text.split(/^## /m).slice(1)) if (!sequences(scenario).length) warn(file, `no sequence diagram shows how "${scenario.split("\n")[0].trim()}" runs`);
+}
 
 // ---------- the tactical design of each context: design.md and its Aggregate files
 
@@ -249,7 +187,7 @@ for (const [name, context] of own) {
     const parts = sections(read(aggregateFile));
     const commands = table(parts["Commands"], aggregateFile, ["Command", "Accepted when", "Changes", "Domain Event"]);
     if (!commands.length) error(aggregateFile, "Commands lists no command");
-    if (context.relies) for (const row of commands) if (!row["Issued by"]) error(aggregateFile, `Commands does not say who issues "${row.Command}"`);
+    for (const row of commands) if (row["Issued by"] === "") error(aggregateFile, `Commands does not say who issues "${row.Command}"`);
     const machines = [];
     for (const [heading, lines] of Object.entries(parts)) {
       const header = lines.find(l => l.trim().startsWith("|")) ?? "";
@@ -274,12 +212,13 @@ for (const [name, context] of own) {
       owns(name, event, aggregate.file);
     }
   }
-  if (context.relies) for (const event of context.outcomes) if (!left.has(event)) error(file, `no command of ${name} leaves "${event}" behind, with which one of its legs ends`);
-  // Whether such an event waits for an open question or was forgotten needs a person's judgment.
-  for (const event of context.listed ?? []) {
-    if (!left.has(event)) warn(file, `no command of ${name} leaves "${event}" behind yet`);
+  for (const event of context.events) {
+    if (left.has(event)) continue;
+    const handover = handed.find(h => h.from === name && h.event === event);
+    if (handover) error(file, `no command of ${name} leaves "${event}" behind, which ${handover.file} hands to ${handover.to}`);
+    // Whether such an event waits for an open question or was forgotten needs a person's judgment.
+    else warn(file, `no command of ${name} leaves "${event}" behind yet`);
   }
-
 }
 
 // ---------- the seams, once the events of every context are known
@@ -290,7 +229,6 @@ for (const [name, context] of own.filter(([, c]) => c.designed)) {
     const authority = port.Authority;
     if (!contexts[authority] || authority === name) error(file, `Application Port "${port["Application Port"]}" names "${authority}", which is no other context`);
     else if (!related(authority, name)) error("context-map.md", `Relationships lacks ${authority} and ${name}, which Application Port "${port["Application Port"]}" needs`);
-    else if (context.relies && !context.relies.some(r => r.on === authority)) error(context.file, `Relies on lacks ${authority}, which Application Port "${port["Application Port"]}" needs`);
   }
 
   for (const policy of context.policies) {
@@ -316,16 +254,15 @@ for (const [name, context] of own.filter(([, c]) => c.designed)) {
     if (!source.external && !source.events.includes(policy.Event)) {
       error(file, `${policy.From} brings about no event "${policy.Event}"`);
     }
-    if (policy.From !== name && context.relies && !waitsFor(context).some(w => w.on === policy.From && w.event === policy.Event)) {
-      error(context.file, `Relies on lacks "${policy.Event}" of ${policy.From}, to which a Policy reacts`);
+    if (policy.From !== name && !source.external && scenarios.length && !handed.some(h => h.from === policy.From && h.to === name && h.event === policy.Event)) {
+      warn(file, `a Policy reacts to "${policy.Event}" of ${policy.From}, and no scenario shows it reach ${name}`);
     }
   }
 
-  for (const { event, on } of waitsFor(context)) {
-    if (context.policies.some(p => p.Event === event && p.From === on)) continue;
+  for (const { event, from, file: scenario } of handed.filter(h => h.to === name)) {
+    if (context.policies.some(p => p.Event === event && p.From === from)) continue;
     // An answer that a Port gives at once needs no Policy, so for an external system this is for a person to judge.
-    if (contexts[on]?.external) warn(file, `no Policy takes in "${event}", for which ${name} waits on ${on}`);
-    else error(file, `no Policy takes in "${event}", for which ${name} waits on ${on}`);
+    (contexts[from].external ? warn : error)(file, `no Policy takes in "${event}", which ${from} hands to ${name} in ${scenario}`);
   }
 
   // Who issues a command, against the Policies.
@@ -347,7 +284,7 @@ for (const [name, context] of own.filter(([, c]) => c.designed)) {
     const command = names.at(-1);
     const event = names.length > 1 ? names[0] : undefined;
     const sender = root(from.name);
-    if (root(to.name) && from.name !== to.name) {
+    if (!dashed && root(to.name) && from.name !== to.name) {
       const row = root(to.name).commands.find(r => r.Command === command);
       if (!row) error(file, `a diagram sends "${text}" to ${to.name}, which has no command "${command}"`);
       else if (from.actor && !list(row["Issued by"]).includes(from.name)) error(file, `a diagram has ${from.name} issue "${command}" of ${to.name}, and Issued by does not say so`);
@@ -355,11 +292,13 @@ for (const [name, context] of own.filter(([, c]) => c.designed)) {
       else if (event !== undefined && !reacts(event, to.name, command)) error(file, `a diagram shows "${event}" lead to ${to.name}: ${command}, and no Policy does so`);
     }
     if (!sender || dashed || to.actor || from.name === to.name) return;
+    // A Port that answers at once is asked by the command alone.
+    if (event === undefined && !leaves(sender, command) && context.ports.some(p => [p["Application Port"], p.Authority].includes(to.name))) return;
     if (!leaves(sender, names[0])) error(file, `a diagram has ${from.name} send "${names[0]}", which none of its commands leaves behind`);
-    else if (!root(to.name) && !reacts(names[0], to.name) && !waitsFor(contexts[to.name] ?? {}).some(w => w.on === name && w.event === names[0])) error(file, `a diagram shows "${names[0]}" reach ${to.name}, and nothing there takes it up`);
+    else if (!root(to.name) && !reacts(names[0], to.name) && !handed.some(h => h.from === name && h.to === to.name && h.event === names[0]) && !contexts[to.name]?.policies.some(p => p.From === name && p.Event === names[0])) error(file, `a diagram shows "${names[0]}" reach ${to.name}, and nothing there takes it up`);
   });
   const relayed = context.policies.some(p => p.From !== "Schedule" && context.aggregates.some(a => reacts(p.Event, a.name) && !leaves(a, p.Event)));
-  if (context.relies && relayed && !drawn) warn(file, "no sequence diagram shows how its Aggregates work together");
+  if (scenarios.length && relayed && !drawn.length) warn(file, "no sequence diagram shows how its Aggregates work together");
 
   const quote = words => `"${words.replace(/"/g, "'")}"`;
   const nodes = {};
