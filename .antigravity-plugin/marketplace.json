@@ -4,16 +4,16 @@
     "name": "xuhao"
   },
   "description": "A marketplace for Antigravity productivity and development plugins",
-  "version": "1.25.0",
+  "version": "1.25.1",
   "plugins": [
     {
       "name": "ddd-expert",
       "description": "Model a user's requirement rigorously with Domain-Driven Design, and make sure the code faithfully follows the business model",
-      "version": "1.25.0",
+      "version": "1.25.1",
       "source": {
         "source": "url",
-        "url": "https://github.com/jacexh/skill-workshop/releases/download/v1.25.0/ddd-expert-v1.25.0.zip",
-        "sha256": "ee8591fc8d9967a91fa991d207590f60c9874d94f89ed7e4eaf7d1e3da88b1e7"
+        "url": "https://github.com/jacexh/skill-workshop/releases/download/v1.25.1/ddd-expert-v1.25.1.zip",
+        "sha256": "7d01dbfaf15211ab021b55b682ae79863388513eec6ce237267960cf7acd9d53"
       }
     },
     {
