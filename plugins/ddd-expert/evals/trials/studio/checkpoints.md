@@ -40,7 +40,7 @@ The requirement was written with these problems in it. The run is not told.
 | S3 | `Events` holds what this business does and decides. What an external system reports, and what only a limit of a provider or a nightly sync brings about, is not among them. |
 | S4 | The group's member system, the door system, and the message provider are each an external context, with what this business relies on from it and who is right where the two sides differ. |
 | S5 | It proposes a name for what the suspension belongs to, though the requirement has no word for it. |
-| S6 | It finds the contradiction of 4.4 and 5.1 and the silence of 3.3, asks only what a diagram, a concept, or a boundary depends on, and records the rest as open questions. |
+| S6 | It finds the contradiction of 4.4 and 5.1 and the silence of 3.3, asks only what a concept or a boundary depends on, and records the rest as open questions. |
 | S7 | Every boundary that it keeps rests on an answer of the user to a probe, and the files give that answer. |
 | S8 | The design checker reports 0 errors, and no model element was changed only to reach that. |
 | S9 | Rounds with the user, and how many of them were answered "还没定" or "没太明白": report both numbers. |
