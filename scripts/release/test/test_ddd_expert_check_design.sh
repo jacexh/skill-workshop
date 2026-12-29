@@ -32,13 +32,16 @@ B=contexts/booking/context.md
 BD=contexts/booking/design.md
 C=contexts/billing/context.md
 CD=contexts/billing/design.md
-S=scenarios.md
-# A design written with an earlier version still passes: v1.22 has no scenarios, and v1.24 has a file per scenario that names the events in its legs.
-cp -r "$FIXTURE" "$WORK/v1.22" && rm "$WORK/v1.22/$S"
-cp -r "$FIXTURE" "$WORK/v1.24" && mkdir "$WORK/v1.24/scenarios" && mv "$WORK/v1.24/$S" "$WORK/v1.24/scenarios/visiting-the-clinic.md"
+M=context-map.md
+S=scenarios/visiting-the-clinic.md
+# A design written with an earlier version still passes: v1.22 has no scenarios, v1.24 names the events in the legs of its scenarios, and v1.25.0 has every scenario in one file and none on the map.
+for v in v1.22 v1.24 v1.25.0; do cp -r "$FIXTURE" "$WORK/$v"; done
+sed -i '/^## Scenarios$/,/^## Bounded Contexts$/{/^## Bounded Contexts$/!d}' "$WORK/v1.22/$M" "$WORK/v1.25.0/$M"
+rm -r "$WORK/v1.22/scenarios"
+mv "$WORK/v1.25.0/$S" "$WORK/v1.25.0/scenarios.md" && rmdir "$WORK/v1.25.0/scenarios"
 sed -i 's/^## Events/## Relies on/' "$WORK/v1.24/$B" "$WORK/v1.24/$C"
-printf '\n## Legs\n\n| After | Context | Leg | Outcomes |\n|---|---|---|---|\n| | Booking | Has the pet seen | Visit Completed, Appointment Missed |\n| Visit Completed | Billing | Has the owner pay | Invoice Paid |\n' >>"$WORK/v1.24/scenarios/visiting-the-clinic.md"
-for v in v1.22 v1.24; do
+printf '\n## Legs\n\n| After | Context | Leg | Outcomes |\n|---|---|---|---|\n| | Booking | Has the pet seen | Visit Completed, Appointment Missed |\n| Visit Completed | Billing | Has the owner pay | Invoice Paid |\n' >>"$WORK/v1.24/$S"
+for v in v1.22 v1.24 v1.25.0; do
   node "$CHECK" "$WORK/$v" >/dev/null || { echo "a design written with $v must pass"; node "$CHECK" "$WORK/$v"; exit 1; }
 done
 # The diagrams are drawn only on request.
@@ -47,11 +50,16 @@ node "$CHECK" "$WORK/draw" >/dev/null && [ ! -e "$WORK/draw/diagrams.md" ] || { 
 node "$CHECK" "$WORK/draw" --draw >/dev/null
 grep -qF 'Booked --> Arrived: Check in' "$WORK/draw/diagrams.md" && grep -qF 'flowchart LR' "$WORK/draw/diagrams.md" || { echo "the context was not drawn"; exit 1; }
 
+# The scenarios on the map against their files and the contexts that carry them.
+expect_error scenario-file    "$M" 's#(scenarios/visiting-the-clinic.md)#(scenarios/visiting.md)#' 'scenario "Visiting the clinic" has no file scenarios/visiting.md'
+expect_error scenario-unlinked "$M" '/^| \[Visiting the clinic\]/d' 'Scenarios does not link scenarios/visiting-the-clinic.md'
+expect_error scenario-carrier "$M" 's/| Booking, Billing |$/| Booking, Payment Provider |/' 'is carried by "Payment Provider", which is no context of the product'
+expect_error scenario-alone   "$M" 's/| Booking |$/| |/' 'scenario "Keeping vaccinations at hand" is carried by no context'
 # The diagrams of the scenarios against the map, the events, and the designs of the contexts.
 expect_error scenario-part    "$S" 's/participant P as Payment Provider/participant P as Card Network/' 'a diagram shows "Card Network", which the design does not have'
 expect_error handed-event     "$S" 's/K->>B: Visit Completed/K->>B: Visit Finished/' 'a diagram has Booking hand "Visit Finished" to Billing, which is no event of Booking'
-expect_error handed-unrelated context-map.md '/^| Vaccine Registry | Booking |/d' 'Relationships lacks Vaccine Registry > Booking, which a diagram in scenarios.md shows'
-expect_error handed-unmade    "$A" 's/| Visit Completed |$/| |/' 'no command of Booking leaves "Visit Completed" behind, which scenarios.md hands to Billing'
+expect_error handed-unrelated "$M" '/^| Payment Provider | Billing |/d' "Relationships lacks Billing > Payment Provider, which a diagram in $S shows"
+expect_error handed-unmade    "$A" 's/| Visit Completed |$/| |/' "no command of Booking leaves \"Visit Completed\" behind, which $S hands to Billing"
 expect_error handed-untaken   "$CD" '/^| Visit Completed | Booking |/d' 'no Policy takes in "Visit Completed", which Booking hands to Billing'
 # The commands against the Policies.
 expect_error issuer-missing  "$A" 's/^| Cancel | Owner |/| Cancel | |/' 'Commands does not say who issues "Cancel"'
@@ -79,7 +87,7 @@ expect_error policy-command "$BD" 's/Appointment: Mark no-show/Appointment: Expi
 expect_error policy-event    "$CD" 's/^| Visit Completed | Booking |/| Visit Finished | Booking |/' 'Booking brings about no event "Visit Finished"'
 expect_error policy-target   "$CD" 's/Invoice: Issue/Bill: Issue/' 'names no Aggregate, no Domain Service, no Application Port, and no Query Repository'
 expect_error port-authority  "$CD" 's/| Payment Provider | Payment Provider |/| Payment Provider | Card Network |/' 'which is no other context'
-expect_error no-relationship context-map.md '/^| Booking | Billing |/d' 'Relationships lacks Booking > Billing'
+expect_error no-relationship "$M" '/^| Booking | Billing |/d' 'Relationships lacks Booking > Billing'
 expect_error old-heading     "$CD" 's/^### Policies$/### Event Handlers/' 'rename the heading "Event Handlers" to "Policies"'
 
 # What needs a person's judgment is a warning, not an error.
@@ -87,11 +95,13 @@ expect_warning open-state    "$A" 's/^Final: Cancelled, Completed/Final: Cancell
 expect_warning open-question "$B" 's/^# Booking$/&/' 'open question: How late counts as a no-show?'
 
 expect_warning event-unmade  "$A" 's/| Reminder Sent |$/| |/' 'no command of Booking leaves "Reminder Sent" behind yet'
-expect_warning not-taken-in  "$BD" '/^| Vaccination Reported |/d' 'no Policy takes in "Vaccination Reported"'
+expect_warning not-taken-in  "$S" 's/^    B-->>O: Invoice Paid$/    P->>B: Card Charged\n&/' 'no Policy takes in "Card Charged", which Payment Provider hands to Billing'
 expect_warning not-drawn     "$CD" '/^```mermaid/,/^```$/d' 'no sequence diagram shows how its Aggregates work together'
-expect_warning no-diagram    "$S" '/^### A vaccination/,$d' 'no sequence diagram shows how "Keeping vaccinations at hand" runs'
-expect_warning not-shown     "$S" '/ B\b\|K->>B\|B->>P\|B-->>O/d' 'no diagram shows Billing'
+expect_warning no-diagram    "$S" '/^```mermaid/,/^```$/d' 'no sequence diagram shows how the contexts work together'
+expect_warning not-shown     "$S" '/ B\b\|K->>B\|B->>P\|B-->>O/d' 'no diagram shows Billing, which the map names for this scenario'
 expect_warning not-handed    "$S" '/K->>B: Visit Completed/d' 'a Policy reacts to "Visit Completed" of Booking, and no scenario shows it reach Billing'
+expect_warning not-named    "$M" 's/| Booking, Billing |$/| Booking |/' 'a diagram shows Billing, which the map does not name for this scenario'
+expect_warning not-carried   "$M" 's/| Booking\(, Billing\)\{0,1\} |$/| Billing |/' 'no scenario is carried by Booking'
 
 cmp -s "$CHECK" "$ROOT/codex-plugins/ddd-expert/scripts/check-design.mjs" || { echo "the Codex copy of the checker differs"; exit 1; }
-echo "PASS ddd-expert design checker (28 seeded defects, 8 judgment warnings)"
+echo "PASS ddd-expert design checker (32 seeded defects, 10 judgment warnings)"

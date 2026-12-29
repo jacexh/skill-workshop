@@ -1,5 +1,12 @@
 # Context Map
 
+## Scenarios
+
+| Scenario | Who wants what, and every way it may end | Carried by |
+|---|---|---|
+| [Visiting the clinic](scenarios/visiting-the-clinic.md) | An owner has a pet seen; it ends paid, cancelled, or missed | Booking, Billing |
+| Keeping vaccinations at hand | The front desk wants to know what a pet is vaccinated against | Booking |
+
 ## Bounded Contexts
 
 | Context | Responsibility | Kept apart by |

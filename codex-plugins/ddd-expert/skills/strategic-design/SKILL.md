@@ -25,7 +25,7 @@ Read the [workflow contract](../../references/workflow.md) for how to ask, confi
 
 7. Derive the Context Map from every course that crosses a boundary, also an ending that was only named so far, each drawn with the contexts and settled with the user in turn: which context depends on which, and what each downstream relies on, a refusal as well as a success. Every effect that leaves the product, such as money moved or a message sent, is served by a real external system: ask which one where the requirement does not say. Done when every relationship and every external system is named, or recorded as an open question.
 
-8. Present the whole model once and revise until the user confirms. Write `docs/ddd-expert/context-map.md`, `docs/ddd-expert/scenarios.md` with the diagrams of every scenario, and one `docs/ddd-expert/contexts/<context>/context.md` per context that is not external, in English with the templates below. Run `node <this skill's directory>/../../scripts/check-design.mjs docs/ddd-expert`. Done when the user has confirmed and the checker reports no error.
+8. Present the whole model once and revise until the user confirms. Write `docs/ddd-expert/context-map.md`, one `docs/ddd-expert/scenarios/<scenario>.md` per scenario that several contexts carry, and one `docs/ddd-expert/contexts/<context>/context.md` per context that is not external, in English with the templates below. Run `node <this skill's directory>/../../scripts/check-design.mjs docs/ddd-expert`. Done when the user has confirmed and the checker reports no error.
 
 ## Probes
 
@@ -42,6 +42,15 @@ When two answers pull in opposite directions, first suspect a concept that is st
 <context-map-template>
 
 # Context Map
+
+## Scenarios
+
+One row per scenario of the product. `Carried by` names each context of the product that has a part in it. Link the name of a scenario that several contexts carry to its own file. How one context carries a scenario alone is left to `tactical-design`, so what the user answered about it goes to the terms of that context.
+
+| Scenario | Who wants what, and every way it may end | Carried by |
+|---|---|---|
+| Borrowing a book | A member takes a book home, until it is back, or until the fine for a late return is paid or waived | Lending, Fines |
+| Announcing a closing day | The city closes the library for a day, and no loan falls due on it | Lending |
 
 ## Bounded Contexts
 
@@ -68,17 +77,13 @@ One row per upstream and downstream pair, each context under its bare name witho
 
 </context-map-template>
 
-<scenarios-template>
+<scenario-template>
 
-# Scenarios
+One file per scenario that several contexts carry, `docs/ddd-expert/scenarios/<scenario>.md`, with one `##` heading per confirmed diagram that crosses a boundary, drawn as the workflow contract says with the contexts as participants. Below the diagram stands one line for each answer that it rests on and that neither it nor another file shows, and for each departure from the requirement.
 
-One `##` heading per scenario, with who wants what and every way it may end, drawn or not. Under it, one `###` heading per diagram that the user confirmed, drawn as the workflow contract says with the contexts as participants, and below the diagram one line for each answer that it rests on and that neither it nor another file shows, and for each departure from the requirement.
+# Borrowing a book
 
-## Borrowing a book
-
-A member takes a book home, until it is back, or until the fine for a late return is paid or waived.
-
-### The book comes back late
+## The book comes back late
 
 ```mermaid
 sequenceDiagram
@@ -96,7 +101,7 @@ sequenceDiagram
 
 - When the card is declined, the fine stays open until the member pays at the desk (followed).
 
-</scenarios-template>
+</scenario-template>
 
 <context-template>
 

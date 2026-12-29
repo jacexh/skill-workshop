@@ -8,7 +8,7 @@ Decides whether a slot can be taken, from an owner asking for a slot until the v
 
 | Term | The user's wording | Meaning |
 |---|---|---|
-| Appointment | 预约 | One pet holding one slot |
+| Appointment | 预约 | One pet holding one slot. A missed one costs nothing (followed) |
 
 ## Events
 
