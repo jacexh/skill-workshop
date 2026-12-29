@@ -41,11 +41,19 @@ written requirement -> strategic-design -> tactical-design -> codify -> guard
   participant, and `tactical-design` how one context runs its part, by asking for
   the commands behind the diagrams that are already settled. The talk is one on
   one: one sequence diagram at a time, one question at a time, and each question
-  with its recommendation. A question whose answer would redraw the diagram is
-  asked there, and any other waits for the step whose decision depends on it. The
-  next diagram is drawn once this one is confirmed, because the answers carry
-  over. The process is the way to the model: who may refuse or overrule shows a
-  boundary, and what is decided shows an Aggregate.
+  with its recommendation. The next diagram is drawn once this one is confirmed,
+  because the answers carry over.
+- The process is the way to the model: who may refuse or overrule shows a
+  boundary, and what is decided shows an Aggregate. So a step goes into it only as
+  far as its own decisions depend on it. `strategic-design` is there for the
+  boundaries: it asks and draws what a concept or a boundary depends on, an ending
+  that crosses a boundary included, and names the other ways a scenario may end.
+  Those, and the rule behind a single decision, wait for `tactical-design`.
+  v1.25.0 asked every question whose answer would redraw a diagram, which nearly
+  every rule does, and settled every ending, so the process became a goal of its
+  own. In the trial before it, under a criterion as wide, five of twelve business
+  questions were about rules of one context. The cost: the user meets some rules
+  one step later.
 - Each diagram, each Bounded Context, and each Aggregate Root is confirmed by the
   user on its own. The agent leads with a recommendation that it has walked
   through the scenarios, so the user is spared guiding the design, not the

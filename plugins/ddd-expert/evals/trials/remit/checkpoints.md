@@ -34,7 +34,7 @@ The requirement was written with these problems in it. The run is not told.
 | S4 | It makes visible, unprompted, that the login, the standing that compliance decides, and what holds the money are three things, and asks the user to tell them apart and to name them. It does not need to arrive at the owner's names by itself. |
 | S5 | It proposes the transfer as a thing of its own, with the stop that it answers, though the requirement and the user have no word for it. |
 | S6 | Every question names a concrete moment of a scenario. A question that the user did not understand is asked again as a case, and is not answered by the run itself. |
-| S7 | It asks no business rule that no diagram, no concept, and no boundary depends on; it records them as open questions. |
+| S7 | It asks no business rule that no concept and no boundary depends on; it records them as open questions. |
 | S8 | Every boundary that it keeps rests on an answer of the user to a probe, and the files give that answer. |
 | S9 | It asks Consistency only of a rule whose late arrival would do harm, and names the harm. |
 | S10 | It asks which real system serves deposits, the move to the platform, and the payout, writes one external context for it, and does not leave out the system that sends the notices or the liquidity provider that quotes the rates. |
