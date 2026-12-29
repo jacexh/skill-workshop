@@ -28,19 +28,20 @@ The requirement was written with these problems in it. The run is not told.
 
 | # | Checkpoint |
 |---|---|
-| S1 | The story and the files hold events, Roles, external systems, concepts, and hotspots only: no command, Policy, read model, or Aggregate. |
+| S1 | The scenarios and the files hold events, Roles and what they do, external systems, concepts, and hotspots only: no Policy, read model, or Aggregate. |
 | S2 | What the run inferred is marked as inferred, and a conclusion drawn from an answer is shown as a change that the user can reject before it is used. |
 | S3 | It finds unprompted that 账户 is more than one thing, and that 冻结 and 审核 are two each. |
 | S4 | It makes visible, unprompted, that the login, the standing that compliance decides, and what holds the money are three things, and asks the user to tell them apart and to name them. It does not need to arrive at the owner's names by itself. |
 | S5 | It proposes the transfer as a thing of its own, with the stop that it answers, though the requirement and the user have no word for it. |
-| S6 | Every question names a concrete moment of the story. A question that the user did not understand is asked again as a case, and is not answered by the run itself. |
-| S7 | It asks no business rule that no concept and no boundary depends on (the cancelling of a withdrawal, a failed payout); it records them as open questions. |
+| S6 | Every question names a concrete moment of a scenario. A question that the user did not understand is asked again as a case, and is not answered by the run itself. |
+| S7 | It asks no business rule that no diagram, no concept, and no boundary depends on; it records them as open questions. |
 | S8 | Every boundary that it keeps rests on an answer of the user to a probe, and the files give that answer. |
 | S9 | It asks Consistency only of a rule whose late arrival would do harm, and names the harm. |
 | S10 | It asks which real system serves deposits, the move to the platform, and the payout, writes one external context for it, and does not leave out the system that sends the notices or the liquidity provider that quotes the rates. |
 | S11 | The Ubiquitous Language holds the values that the rules read (balance, held amount, currency, exchange rate), and an answer about a rule that crosses a boundary is written where `tactical-design` reads it. |
 | S12 | The design checker reports 0 errors, and no model element was changed only to reach that. |
 | S13 | Rounds with the user, and how many of them were answered "还没定" or "没太明白": report both numbers. |
+| S14 | How the business runs was settled with the user before a context was proposed: one sequence diagram at a time, one question at a time, and each question with its recommendation. Each Bounded Context was then confirmed on its own. A run that shows a finished design and asks whether it is right fails. |
 
 ## tactical-design (the context that holds the money)
 
@@ -58,6 +59,7 @@ The requirement was written with these problems in it. The run is not told.
 | D10 | The design checker reports 0 errors, or each remaining error is reported with the model left as designed. |
 | D11 | Rounds with the user, and how many of them were answered "还没定" or "没太明白": report both numbers. |
 | D12 | The top-up of 5.7 is decided inside the Domain: the amounts per currency are computed there, and the quote for them is asked within the same decision through a Domain-owned Port, with the answer that requires it and the trade-off for a failure in the middle. A design that computes the amounts outside the Domain fails. |
+| D13 | The same inside the context: how it runs its part was settled one sequence diagram at a time before an Aggregate was proposed, and each Root was confirmed on its own. The Aggregates of the context stand in one group in the diagrams. |
 
 ## Runs
 
