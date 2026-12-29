@@ -23,7 +23,7 @@ _Avoid_: deployment pipeline, publish script
 ### DDD Expert Workflow
 
 **Scenario**:
-What a party of the business wants, from the moment it sets out to every way it may end. `strategic-design` settles with the user how each one runs, and keeps its sequence diagrams in `scenarios.md`.
+What a party of the business wants, from the moment it sets out to every way it may end. `strategic-design` settles with the user how each one runs and lists it in `context-map.md` with the contexts that carry it; where they are several, its sequence diagrams have a file of their own.
 _Avoid_: user story, user journey, use case
 
 **Process**:

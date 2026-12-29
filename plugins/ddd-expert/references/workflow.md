@@ -34,7 +34,7 @@ While a process is being settled, the messages say in the user's words what some
 
 A message that has no name shows what the design still lacks. Draw a scenario from its start to its end, and an exception that ends it differently in a diagram of its own. The rules of a single part are not in a diagram: tell beside it those that would change the model if the user disagreed.
 
-The diagrams are Markdown in a temporary file outside the project, which holds the one being settled on top, the confirmed ones below it, and no other. From the first one on, keep [the preview server](../scripts/preview.mjs) running on it in the background with `node <plugin directory>/scripts/preview.mjs <file>`, and give the user the address that it prints. Each answer changes the file, and the user reloads the page; the conversation tells the moment that the question is about, so that it can be answered without the page. Once the confirmed diagrams are in the design files, stop the server.
+The diagrams are Markdown in a temporary file outside the project, which holds the one being settled on top, the confirmed ones below it, and no other. From the first one on, keep [the preview server](../scripts/preview.mjs) running on it in the background with `node <plugin directory>/scripts/preview.mjs <file>`, and give the user the address that it prints. Each answer changes the file, and the user reloads the page; the conversation tells the moment that the question is about, so that it can be answered without the page. Once the design files are written, stop the server.
 
 Make the current question easy to find. Use these markers with bold labels in the user's language. A question always comes with its recommendation; use the other markers only when the turn needs them:
 

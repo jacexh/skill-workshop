@@ -69,11 +69,18 @@ written requirement -> strategic-design -> tactical-design -> codify -> guard
   the Context Map names in one line what a downstream relies on. Two rules that
   came with those versions stay: a refusal is an outcome that others may wait
   for, and one transaction changes one Aggregate.
-- The confirmed diagrams of the whole business stand together in one file,
-  `scenarios.md`, because the owner wants few files. A draft of 2026-12-22 had
-  one `process.md` that every later step went back to change and that could only
-  name the system "Product". `scenarios.md` is drawn with the contexts, and one
-  step writes it. The diagrams inside a context stand in its `design.md`.
+- The Context Map lists every scenario with the contexts that carry it. One that
+  several contexts carry has a file of its own with the diagrams of its courses
+  across them, and the diagrams inside a context stand in its `design.md`. So a
+  request opens the map and the files that it touches, and no other. Two forms
+  with one file failed: the `process.md` of a draft of 2026-12-22, which every
+  later step went back to change, and the `scenarios.md` of v1.25.0, meant to have
+  few files. In the trial of v1.25.1 five scenarios of a single context took 235
+  lines of it, more than half of the design; every later requirement would have
+  added to it, and `consult` read it whole. The owner had the form of v1.24
+  restored, without its tables. The cost: of a scenario that one context carries
+  alone, the strategic design keeps the answers of the user and not the diagrams,
+  and `tactical-design` draws them again.
 - Concepts are named last. The words of a requirement are its least reliable
   part: a trial that took them as the concepts missed a concept the requirement
   had no word for.
@@ -174,11 +181,16 @@ written requirement -> strategic-design -> tactical-design -> codify -> guard
 - A strategic design costs two advisor calls, and a tactical design two per
   context.
 - The checker still accepts a design written with an earlier version: v1.22 has
-  no scenarios, and v1.23 and v1.24 have one file per scenario that crosses
-  contexts. A change works out only the scenarios that it touches.
+  no scenarios, v1.23 and v1.24 name the events of a context in the legs of its
+  scenarios, and v1.25.0 and v1.25.1 have every scenario in one file. A change
+  works out only the scenarios that it touches.
 - More rounds with the user than v1.22 needed: a course is settled with the
   product as one participant, again with the contexts where it crosses a
   boundary, and again with the Aggregates where several carry it.
-- The form of 2026-12-29 has not been run on a trial yet.
+- The form of 2026-12-29 has been tried in parts, with a user who followed every
+  recommendation: the strategic design of studio once from end to end with
+  v1.25.1; then, with the scenario files as they are now, its last step twice from
+  a written record of the talk, and the first four turns of a tactical design. No
+  tactical design has been run to its end.
 - Several agents on one board, whose differences become questions for the
   user, is wanted and not designed.

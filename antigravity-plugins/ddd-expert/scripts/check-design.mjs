@@ -93,7 +93,7 @@ function walk(where, text, known, check) {
   return drawn;
 }
 
-// ---------- the strategic design: context-map.md, each context.md, and scenarios.md
+// ---------- the strategic design: context-map.md, each context.md, and the file of each scenario that several contexts carry
 
 if (!existsSync(join(root, "context-map.md"))) {
   error("context-map.md", "is missing");
@@ -135,9 +135,21 @@ for (const [name, context] of own) {
   for (const question of items(part["Open Questions"])) warn(file, `open question: ${question}`);
 }
 
-// scenarios.md; a design written with v1.23 or v1.24 has one file per scenario that crosses contexts, and names its events in the legs.
-const older = existsSync(join(root, "scenarios")) ? readdirSync(join(root, "scenarios")).filter(f => f.endsWith(".md")).map(f => `scenarios/${f}`) : [];
-const scenarios = ["scenarios.md", ...older].filter(file => existsSync(join(root, file))).map(file => ({ file, text: read(file) }));
+// A design written with v1.22 has no scenarios, and one written with v1.25.0 or v1.25.1 has them all in scenarios.md and none on its map.
+const index = table(map["Scenarios"], "context-map.md", ["Scenario", "Carried by"]).map(row => {
+  const [name, carriers] = [plain(row.Scenario), list(row["Carried by"]).map(plain)];
+  return { name, carriers, file: link(row.Scenario)?.[2] ?? (carriers.length > 1 ? `scenarios/${slug(name)}.md` : undefined) };
+});
+for (const { name, carriers, file } of index) {
+  if (!carriers.length) error("context-map.md", `scenario "${name}" is carried by no context`);
+  for (const carrier of carriers) if (contexts[carrier]?.external !== false) error("context-map.md", `scenario "${name}" is carried by "${carrier}", which is no context of the product`);
+  if (file && !existsSync(join(root, file))) error("context-map.md", `scenario "${name}" has no file ${file}`);
+}
+if (index.length) for (const [name] of own) if (!index.some(s => s.carriers.includes(name))) warn("context-map.md", `no scenario is carried by ${name}`);
+
+const written = existsSync(join(root, "scenarios")) ? readdirSync(join(root, "scenarios")).filter(f => f.endsWith(".md")).map(f => `scenarios/${f}`) : [];
+const scenarios = ["scenarios.md", ...written].filter(file => existsSync(join(root, file))).map(file => ({ file, text: read(file) }));
+// v1.23 and v1.24 name the events of a context in the legs of its scenarios.
 for (const { file, text } of scenarios) for (const leg of table(sections(text)["Legs"], file, ["Context", "Outcomes"])) {
   if (contexts[plain(leg.Context)]) for (const event of list(leg.Outcomes)) owns(plain(leg.Context), event, file);
 }
@@ -153,10 +165,18 @@ for (const { file, text } of scenarios) {
     if (!source.external && !source.events.includes(event)) error(file, `a diagram has ${from.name} hand "${event}" to ${to.name}, which is no event of ${from.name}`);
     if (!handed.some(h => h.event === event && h.from === from.name && h.to === to.name)) handed.push({ event, from: from.name, to: to.name, file });
   });
+  if (!index.length || file === "scenarios.md") continue;
+  const scenario = index.find(s => s.file === file);
+  if (!scenario) {
+    error("context-map.md", `Scenarios does not link ${file}`);
+    continue;
+  }
+  if (!drawn.length) warn(file, "no sequence diagram shows how the contexts work together");
   const shown = new Set(drawn.flatMap(d => Object.values(d.parts).map(p => p.name)));
-  if (file !== "scenarios.md") continue;
-  for (const [name] of own) if (!shown.has(name)) warn(file, `no diagram shows ${name}`);
-  for (const scenario of text.split(/^## /m).slice(1)) if (!sequences(scenario).length) warn(file, `no sequence diagram shows how "${scenario.split("\n")[0].trim()}" runs`);
+  for (const [name] of own) {
+    if (shown.has(name) && !scenario.carriers.includes(name)) warn(file, `a diagram shows ${name}, which the map does not name for this scenario`);
+    if (drawn.length && !shown.has(name) && scenario.carriers.includes(name)) warn(file, `no diagram shows ${name}, which the map names for this scenario`);
+  }
 }
 
 // ---------- the tactical design of each context: design.md and its Aggregate files
