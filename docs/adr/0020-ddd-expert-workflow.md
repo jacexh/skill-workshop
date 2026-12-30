@@ -2,7 +2,7 @@
 
 - Status: Accepted
 - Date: 2026-12-03, consolidated 2026-12-07 from ADR 0016, 0020, and 0021,
-  amended 2026-12-21, 2026-12-22, and 2026-12-29.
+  amended 2026-12-21, 2026-12-22, 2026-12-29, and 2026-12-30.
   Earlier ddd-expert ADRs (0001, 0003-0019) are superseded; read them in git
   history.
 
@@ -124,6 +124,15 @@ written requirement -> strategic-design -> tactical-design -> codify -> guard
   carries no status of its own, so whoever reads it can rely on it.
 - Each file under `docs/ddd-expert/` has one step that writes it. The files are
   for the agents that follow them.
+- Each fact stands in one file. What the user answers before there is a Root waits
+  in the terms of `context.md` and moves with its mark to the Root that keeps it,
+  and what stays in a term stays true when a rule changes. The workflow contract
+  asks for one file per fact, but a talk reaches its Roots some twenty rounds after
+  the contract was read: in all four designs of Booking that were compared, three
+  of v1.22.2 and one of v1.25.2, most limits of the Roots still stood in the terms
+  as well, where a later change finds one and misses the other. So
+  `tactical-design` names the move where it writes a Root. The cost: whoever reads
+  a term follows a link to its rules.
 - The user judges sequence diagrams, in which the contexts or the Aggregates
   stand among the people and the systems outside, and the parts of one context in
   one group. In a trial of 2026-12-22 the user was shown the Aggregates and their
@@ -187,10 +196,11 @@ written requirement -> strategic-design -> tactical-design -> codify -> guard
 - More rounds with the user than v1.22 needed: a course is settled with the
   product as one participant, again with the contexts where it crosses a
   boundary, and again with the Aggregates where several carry it.
-- The form of 2026-12-29 has been tried in parts, with a user who followed every
-  recommendation: the strategic design of studio once from end to end with
-  v1.25.1; then, with the scenario files as they are now, its last step twice from
-  a written record of the talk, and the first four turns of a tactical design. No
-  tactical design has been run to its end.
+- The form of 2026-12-29 has been tried on studio alone, with a stand-in for the
+  user: the strategic design once from end to end with v1.25.1, by a user who
+  followed every recommendation, and its last step twice from a written record of
+  the talk with the scenario files as they are now; and the tactical design of
+  Booking three times from end to end, once with v1.25.2 and twice while the move
+  of the rules was worded. The Runs table of that trial has the outcomes.
 - Several agents on one board, whose differences become questions for the
   user, is wanted and not designed.
